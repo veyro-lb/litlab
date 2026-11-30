@@ -8,7 +8,7 @@ const SESSION_KEY='litlabSupabaseSession';
 const RETURN_KEY='litlabAuthReturnHash';
 const ERROR_KEY='litlabAuthError';
 const REMINDER_KEY='ibdplabsSignInReminderSeen';
-const SIGN_IN_TITLE='Sign in to ibdplabs';
+const SIGN_IN_TITLE='Sign in to IBDPLabs';
 
 type StoredSession={access_token:string;refresh_token:string;expires_at:number;token_type:string};
 type AuthUser={id:string;email?:string;user_metadata?:{full_name?:string;name?:string;avatar_url?:string;picture?:string}};
