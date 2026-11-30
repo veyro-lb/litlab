@@ -32,7 +32,8 @@ try{
   await page.waitForURL('**/#books');
   await dialog.waitFor({state:'hidden'});
   assert.equal(await page.locator('[data-auth-modal]').count(),0);
-  assert.equal(await launcher.count(),0,'No tour launcher on resource pages');
+  await launcher.waitFor({state:'detached'});
+  assert.equal(await launcher.count(),0,'No intro launcher on resource pages');
   await page.reload();
   await page.waitForTimeout(850);
   assert.equal(await dialog.isVisible(),false,'Guide must not automatically reopen after completion');
