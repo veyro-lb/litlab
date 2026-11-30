@@ -172,7 +172,7 @@ function feedbackPanel(data:FeedbackData){
       <label><span>Rating</span><select data-feedback-rating><option value="">All ratings</option>${[5,4,3,2,1].map(n=>`<option value="${n}">${n}/5</option>`).join('')}</select></label>
     </div>
     <div class="admin-feedback-count" data-feedback-count>${(data.items||[]).length} response${(data.items||[]).length===1?'':'s'} shown</div>
-    <div class="admin-feedback-list">${(data.items||[]).length?(data.items||[]).map(feedbackCard).join(''):'<div class="admin-feedback-empty"><b>No feedback yet.</b><span>New submissions from the LitLab feedback button will appear here.</span></div>'}</div>
+    <div class="admin-feedback-list">${(data.items||[]).length?(data.items||[]).map(feedbackCard).join(''):'<div class="admin-feedback-empty"><b>No feedback yet.</b><span>New submissions from the website feedback button will appear here.</span></div>'}</div>
   </div>`;
 }
 
@@ -191,7 +191,7 @@ function technicalPanel(data:TechnicalData){
       <label><span>Severity</span><select data-tech-severity-filter><option value="">All severities</option><option value="blocked">Blocked</option><option value="major">Major</option><option value="minor">Minor</option></select></label>
     </div>
     <div class="admin-feedback-count" data-tech-count>${(data.items||[]).length} report${(data.items||[]).length===1?'':'s'} shown</div>
-    <div class="admin-feedback-list">${(data.items||[]).length?(data.items||[]).map(technicalCard).join(''):'<div class="admin-feedback-empty"><b>No technical reports yet.</b><span>Bug reports submitted by LitLab users will appear here with debugging context.</span></div>'}</div>
+    <div class="admin-feedback-list">${(data.items||[]).length?(data.items||[]).map(technicalCard).join(''):'<div class="admin-feedback-empty"><b>No technical reports yet.</b><span>Bug reports submitted by IBDPLabs users will appear here with debugging context.</span></div>'}</div>
   </div>`;
 }
 
