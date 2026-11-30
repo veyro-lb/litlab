@@ -29,7 +29,7 @@ const resources:Record<Lab,Resource[]> = {
 const labName=(lab:Lab)=>lab==='biology'?'BioLab':'LitLab';
 function wasSeen(){try{return seenInSession||localStorage.getItem(SEEN)==='1'}catch{return seenInSession}}
 function markSeen(){seenInSession=true;try{localStorage.setItem(SEEN,'1')}catch{/* Session fallback. */}}
-const publicRoute=(page:string)=>! /^(admin|contribut|account|auth)/i.test(page);
+const publicRoute=(page:string)=>!/^(admin|contribut|account|auth)/i.test(page);
 
 export default function FirstVisitGuide({biology,page,go}:{biology:boolean;page:string;go:(route:string)=>void}){
   const [lab,setLab]=useState<Lab>(biology?'biology':'english');
@@ -50,6 +50,7 @@ export default function FirstVisitGuide({biology,page,go}:{biology:boolean;page:
     setStage('welcome');
     opened.current=true;
     el.showModal();
+    requestAnimationFrame(()=>heading.current?.focus({preventScroll:true}));
   }
   function close(){
     markSeen();
@@ -70,7 +71,7 @@ export default function FirstVisitGuide({biology,page,go}:{biology:boolean;page:
   },[page,biology]);
   useEffect(()=>{
     if(dialog.current?.open)heading.current?.focus({preventScroll:true});
-  },[stage,lab]);
+  },[stage]);
   function onClose(){
     markSeen();
     if(!navigated.current){
