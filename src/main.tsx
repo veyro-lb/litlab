@@ -2,6 +2,7 @@ import React,{lazy,Suspense,useEffect,useMemo,useRef,useState}from'react';
 import BiologyBoundary from './biology/components/BiologyBoundary';
 import {isBiologyRoute} from './biology/routes';
 import './subject-navigation.css';
+import FirstVisitGuide from './FirstVisitGuide';
 import './biolab-launch.css';
 const BiologyEntry=lazy(()=>import('./biology/entry')); 
 import{createRoot}from'react-dom/client';
@@ -55,6 +56,7 @@ function App(){
     <a href="#home" aria-current={!biology?'page':undefined} aria-label="LitLab — English"><BookOpen size={17} aria-hidden="true"/><span>LitLab</span></a>
     <a href="#biology" aria-current={biology?'page':undefined} aria-label="BioLab — Biology"><FlaskConical size={17} aria-hidden="true"/><span>BioLab</span></a>
    </nav>
+   <FirstVisitGuide biology={biology} page={page} go={go}/>
   </div>
   {menu&&(biology
    ? <nav className="mobile-menu biolab-section-navigation" aria-label="BioLab course navigation">{courseLinks}</nav>
