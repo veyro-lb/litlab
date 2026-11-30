@@ -1,6 +1,7 @@
 import {chromium} from '@playwright/test';
 import assert from 'node:assert/strict';
 import {spawn} from 'node:child_process';
+import {existsSync} from 'node:fs';
 const origin='http://127.0.0.1:4179';
 const server=spawn(process.execPath,['node_modules/vite/bin/vite.js','preview','--host','127.0.0.1','--port','4179','--strict-port'],{stdio:'inherit'});
 let browser;
@@ -10,7 +11,8 @@ try{
     if(i===79)throw Error('Preview server unavailable');
     await new Promise(resolve=>setTimeout(resolve,250));
   }
-  browser=await chromium.launch();
+  const executablePath=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser'].filter(Boolean).find(existsSync);
+  browser=await chromium.launch({headless:true,...(executablePath?{executablePath}:{}),args:['--no-sandbox','--disable-dev-shm-usage']});
   const context=await browser.newContext({viewport:{width:1280,height:900}});
   const page=await context.newPage();
   const dialog=page.locator('.fv-guide');
