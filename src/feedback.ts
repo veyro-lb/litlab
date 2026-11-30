@@ -56,7 +56,7 @@ function feedbackForm(){
       <label><input type="radio" name="recommend" value="no"/><span>No</span></label>
     </div></fieldset>
     <label class="ll-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
-    <p class="ll-feedback-privacy">Please do not include passwords, private account information, or personal student data. Feedback is stored securely for the LitLab team to review.</p>
+    <p class="ll-feedback-privacy">Please do not include passwords, private account information, or personal student data. Feedback is stored securely for the IBDPLabs team to review.</p>
     <div class="ll-feedback-actions"><p id="ll-feedback-status" role="status" aria-live="polite"></p><button class="ll-feedback-submit" type="submit">Send feedback</button></div>
   </form>`;
 }
@@ -92,7 +92,7 @@ function technicalForm(){
     <label><span>How can we reproduce it? <small>(optional)</small></span><textarea name="steps_to_reproduce" maxlength="3000" rows="3" placeholder="Example: Open Paper 1 → tap Analysis Lab → press Next → nothing happens."></textarea></label>
     <label><span>What did you expect to happen? <small>(optional)</small></span><textarea name="expected_behavior" maxlength="2000" rows="3" placeholder="Tell us what should have happened instead."></textarea></label>
     <label class="ll-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off" /></label>
-    <p class="ll-feedback-privacy">Technical details are attached only to help the LitLab developers diagnose the issue. Do not include passwords, private account information, or personal student data.</p>
+    <p class="ll-feedback-privacy">Technical details are attached only to help the IBDPLabs developers diagnose the issue. Do not include passwords, private account information, or personal student data.</p>
     <div class="ll-feedback-actions"><p id="ll-technical-status" role="status" aria-live="polite"></p><button class="ll-feedback-submit ll-technical-submit" type="submit">Send technical report</button></div>
   </form>`;
 }
@@ -132,7 +132,7 @@ function setMode(root:HTMLElement,mode:'feedback'|'technical'){
   const product=root.dataset.feedbackProduct==='BioLab'?'BioLab':'LitLab';
   if(heading)heading.textContent=mode==='technical'?'Report a technical problem.':'Tell us how '+product+' can be better.';
   if(intro)intro.textContent=mode==='technical'
-    ?'Send the LitLab developers enough detail to reproduce and fix the issue.'
+    ?'Send the IBDPLabs developers enough detail to reproduce and fix the issue.'
     :'Your feedback helps us decide what to improve, clarify and build next.';
 }
 
