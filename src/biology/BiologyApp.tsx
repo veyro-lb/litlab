@@ -23,7 +23,7 @@ export default function BiologyApp({hash}:{hash:string}) {
   const topic=route.kind==='topic'?topics.find(t=>t.id===route.id):undefined;
   useEffect(()=>{
     const title=route.kind==='topic'&&topic?topic.id+' '+topic.title+(resource==='cheat-sheets'?' · Cheat Sheet':''):route.kind==='theme'?themes[route.id].title:route.kind==='sources'?'Sources':resource==='cheat-sheets'?'Cheat Sheets':'Curriculum';
-    document.title='BioLab — '+title+' | LitLab';
+    document.title='BioLab — '+title+' | IBDPLabs';
     if(previousHash.current!==hash){
       const previousPath=previousHash.current.split('?')[0];
       focusRef.current?.focus({preventScroll:true});
@@ -46,6 +46,6 @@ export default function BiologyApp({hash}:{hash:string}) {
     :route.kind==='theme'&&resource==='cheat-sheets'?<><ResourceNav active={resource} theme={route.id}/><CheatSheetsHub key={route.id} theme={route.id} level={level}/></>
     :route.kind==='theme'?<>{resource!=='flashcards'&&<><a className="bio-back" href="#biology"><ArrowLeft size={16} aria-hidden="true"/>All themes</a><header className={'bio-theme-intro bio-theme-intro-'+route.id}><span className="bio-kicker">THEME {route.id} · IB BIOLOGY</span><h1>{themes[route.id].title}</h1><p>{themes[route.id].description}</p></header></>}<ResourceNav active={resource} theme={route.id}/>{resource==='practice'?<PracticeHub key={hash} theme={route.id} level={level} hash={hash}/>:resource==='drawing'?<DrawingCatalogue key={route.id} theme={route.id} level={level}/>:<CurriculumOverview key={route.id} theme={route.id} level={level} resource={resource}/>}</>
     :<BiologyDashboard level={level} hash={hash}/>}
-    <div className="bio-disclaimer">BioLab is an independent student-made educational resource by LitLab. It is not affiliated with or endorsed by the International Baccalaureate Organization.</div>
+    <div className="bio-disclaimer">BioLab is an independent student-made educational resource by IBDPLabs. It is not affiliated with or endorsed by the International Baccalaureate Organization.</div>
   </div>;
 }
