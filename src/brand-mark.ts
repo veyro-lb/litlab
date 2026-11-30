@@ -2,7 +2,7 @@ export function createLitLabMark(className='litlab-ll-mark',labelled=false){
   const image=document.createElement('img');
   image.className=className;
   image.src='/ibdplabs-mark.png?v=2';
-  image.alt=labelled?'ibdplabs':'';
+  image.alt=labelled?'IBDPLabs':'';
   image.decoding='async';
   image.draggable=false;
   if(!labelled)image.setAttribute('aria-hidden','true');
@@ -13,7 +13,7 @@ export function createLitLabLogo(className='litlab-brand-horizontal',labelled=tr
   const image=document.createElement('img');
   image.className=className;
   image.src='/ibdplabs-logo.avif?v=2';
-  image.alt=labelled?'ibdplabs':'';
+  image.alt=labelled?'IBDPLabs':'';
   image.decoding='async';
   image.draggable=false;
   if(!labelled)image.setAttribute('aria-hidden','true');
