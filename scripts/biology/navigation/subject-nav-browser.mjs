@@ -13,6 +13,7 @@ const results=[];
 
 async function verifySignedInStudyAccess(){
  const context=await browser.newContext({viewport:{width:390,height:844},reducedMotion:'reduce'});
+ await context.addInitScript(()=>localStorage.setItem('ibdplabs:first-visit-guide:v1','1'));
  const page=await context.newPage();
  const displayName='Study Access Student With a Long Display Name';
  const lesson='#biology/topic/A1.1/learn?understanding=A1.1.2';
@@ -75,7 +76,7 @@ try {
  await verifySignedInStudyAccess();
  for(const theme of ['light','dark'])for (const {name,width,height} of [{name:'desktop',width:1440,height:900},{name:'tablet',width:768,height:1024},{name:'mobile',width:390,height:844},{name:'small-mobile',width:320,height:720}]) {
   const context=await browser.newContext({viewport:{width,height},hasTouch:name.includes('mobile'),reducedMotion:'reduce'});
-  await context.addInitScript(theme=>localStorage.litlabTheme=theme,theme);
+  await context.addInitScript(theme=>{localStorage.litlabTheme=theme;localStorage.setItem('ibdplabs:first-visit-guide:v1','1')},theme);
   const page=await context.newPage();
   const errors=[];
   page.on('pageerror',err=>errors.push(String(err)));
