@@ -20,6 +20,8 @@ function remindAfterNavigation(){
 }
 
 document.addEventListener('click',event=>{
+  // Onboarding is available to guests and must not open a competing sign-in prompt.
+  if(event.composedPath().some(node=>node instanceof Element&&node.hasAttribute('data-first-visit-guide')))return;
   if(event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey||!shouldShowSignInReminder())return;
   const control=event.composedPath().find(node=>node instanceof HTMLButtonElement||node instanceof HTMLAnchorElement);
   if(!control)return;
