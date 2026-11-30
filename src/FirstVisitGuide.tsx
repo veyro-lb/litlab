@@ -30,7 +30,9 @@ const resources:Record<Lab,Resource[]> = {
 const labName=(lab:Lab)=>lab==='biology'?'BioLab':'LitLab';
 function wasSeen(){try{return seenInSession||localStorage.getItem(SEEN)==='1'}catch{return seenInSession}}
 function markSeen(){seenInSession=true;try{localStorage.setItem(SEEN,'1')}catch{/* Session fallback. */}}
-const publicRoute=(page:string)=>!/^(admin|contribut|account|auth)/i.test(page);
+const publicRoute=(page:string)=>!/^(admin|contribut|account|auth|access_token=|error=)/i.test(page);
+const busy=()=>Boolean(document.querySelector('[data-auth-modal],[data-auth-role-setup],.modal[aria-modal=true]'));
+function signedIn(){try{return Boolean(JSON.parse(localStorage.getItem('litlabSupabaseSession')||'null')?.access_token)}catch{return false}}
 
 export function FirstVisitGuideLauncher(){
   return <section className="fv-home-launcher" aria-labelledby="fv-home-title">
@@ -49,7 +51,7 @@ export default function FirstVisitGuide({page,go}:{page:string;go:(route:string)
 
   function open(){
     const el=dialog.current;
-    if(!el||el.open||document.querySelector('[data-auth-modal]'))return;
+    if(!el||el.open||busy())return;
     navigated.current=false;
     initialFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
     opened.current=true;
@@ -72,9 +74,9 @@ export default function FirstVisitGuide({page,go}:{page:string;go:(route:string)
     return()=>window.removeEventListener(OPEN,open);
   },[]);
   useEffect(()=>{
-    if(wasSeen()||opened.current||!publicRoute(page))return;
+    if(wasSeen()||opened.current||signedIn()||!publicRoute(page))return;
     const timer=window.setTimeout(()=>{
-      if(!wasSeen()&&!location.search.includes('code='))open();
+      if(!wasSeen()&&!signedIn()&&!busy()&&!location.search.includes('code=')&&!location.hash.includes('access_token='))open();
     },450);
     return()=>window.clearTimeout(timer);
   },[page]);
