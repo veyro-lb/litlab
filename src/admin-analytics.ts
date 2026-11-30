@@ -85,11 +85,11 @@ function pageLabel(page:string){
 
 function renderAccessState(main:HTMLElement,kind:'signin'|'denied'|'loading'){
   const copy=kind==='signin'
-    ?'<h1>Developer sign-in required.</h1><p>Sign in with an approved ibdplabs developer Google account, then return to this page.</p>'
+    ?'<h1>Developer sign-in required.</h1><p>Sign in with an approved IBDPLabs developer Google account, then return to this page.</p>'
     :kind==='denied'
-      ?'<h1>Developer access only.</h1><p>This account can use LitLab normally, but it is not on the developer analytics allowlist.</p>'
-      :'<h1>Opening developer analytics…</h1><p>Checking your LitLab developer access and loading current metrics.</p>';
-  main.innerHTML=`<section class="admin-gate" data-litlab-admin-page><div class="admin-gate-card"><span class="admin-kicker">LITLAB • INTERNAL</span>${copy}<button type="button" data-admin-home>Back to LitLab</button></div></section>`;
+      ?'<h1>Developer access only.</h1><p>This account can use IBDPLabs normally, but it is not on the developer analytics allowlist.</p>'
+      :'<h1>Opening developer analytics…</h1><p>Checking your IBDPLabs developer access and loading current metrics.</p>';
+  main.innerHTML=`<section class="admin-gate" data-litlab-admin-page><div class="admin-gate-card"><span class="admin-kicker">IBDPLABS • INTERNAL</span>${copy}<button type="button" data-admin-home>Back to IBDPLabs</button></div></section>`;
   main.querySelector<HTMLButtonElement>('[data-admin-home]')?.addEventListener('click',()=>{location.hash='home'});
 }
 
@@ -116,7 +116,7 @@ function topPages(rows:PagePoint[]){
 
 function recentUsers(rows:RecentUser[]){
   if(!rows.length)return '<div class="admin-empty">No signed-up users yet.</div>';
-  return `<div class="admin-user-table-wrap"><table class="admin-user-table"><thead><tr><th>User</th><th>Provider</th><th>Joined</th><th>Last Google sign-in</th><th>Last seen in LitLab</th></tr></thead><tbody>${rows.map(user=>`<tr><td><b>${escapeHTML(user.display_name||'Student')}</b><small>${escapeHTML(user.email||'No email available')}</small></td><td><span class="admin-provider">${escapeHTML(user.provider||'unknown')}</span></td><td>${escapeHTML(fmt(user.created_at))}</td><td>${escapeHTML(fmt(user.last_sign_in_at))}</td><td>${escapeHTML(fmt(user.last_seen_at))}</td></tr>`).join('')}</tbody></table></div>`;
+  return `<div class="admin-user-table-wrap"><table class="admin-user-table"><thead><tr><th>User</th><th>Provider</th><th>Joined</th><th>Last Google sign-in</th><th>Last seen on IBDPLabs</th></tr></thead><tbody>${rows.map(user=>`<tr><td><b>${escapeHTML(user.display_name||'Student')}</b><small>${escapeHTML(user.email||'No email available')}</small></td><td><span class="admin-provider">${escapeHTML(user.provider||'unknown')}</span></td><td>${escapeHTML(fmt(user.created_at))}</td><td>${escapeHTML(fmt(user.last_sign_in_at))}</td><td>${escapeHTML(fmt(user.last_seen_at))}</td></tr>`).join('')}</tbody></table></div>`;
 }
 
 function providers(rows:ProviderPoint[]){
@@ -128,25 +128,25 @@ function renderDashboard(main:HTMLElement,data:Analytics){
   const t=data.totals;
   main.innerHTML=`<section class="admin-page" data-litlab-admin-page>
     <header class="admin-hero">
-      <div><span class="admin-kicker">LITLAB • DEVELOPER ANALYTICS</span><h1>What is happening inside LitLab?</h1><p>Private operational analytics for the LitLab developers. Student passwords are never available here.</p></div>
+      <div><span class="admin-kicker">IBDPLABS • DEVELOPER ANALYTICS</span><h1>What is happening inside IBDPLabs?</h1><p>Private operational analytics for the IBDPLabs developers. Student passwords are never available here.</p></div>
       <div class="admin-hero-actions"><button type="button" data-admin-refresh>Refresh data</button><button type="button" class="quiet" data-admin-home>Back to site</button></div>
     </header>
     <div class="admin-freshness">Updated ${escapeHTML(fmt(data.generated_at))} <span>•</span> “Online now” means active within roughly 5 minutes.</div>
     <section class="admin-metrics">
-      ${metricCard('Total accounts',t.users,'Google-authenticated ibdplabs accounts')}
+      ${metricCard('Total accounts',t.users,'Google-authenticated IBDPLabs accounts')}
       ${metricCard('New • 7 days',t.new_users_7d,'Accounts created in the last week')}
       ${metricCard('Signed in • 24h',t.users_signed_in_24h,'Accounts with a recent Google sign-in')}
       ${metricCard('Online now',t.online_now,'Tracked sessions active in ~5 min')}
       ${metricCard('Visitors • 24h',t.visitors_24h,'Unique browser sessions seen today')}
-      ${metricCard('Page views • 7d',t.views_7d,'Tracked LitLab page opens this week')}
+      ${metricCard('Page views • 7d',t.views_7d,'Tracked website page opens this week')}
     </section>
     <section class="admin-grid two">
       <article class="admin-panel"><header><div><span>ACCOUNT GROWTH</span><h2>New users • 14 days</h2></div><strong>${t.new_users_30d}<small> new / 30d</small></strong></header>${growthChart(data.growth||[])}</article>
       <article class="admin-panel"><header><div><span>TRAFFIC</span><h2>Most-used pages • 30 days</h2></div><strong>${t.visitors_7d}<small> visitors / 7d</small></strong></header>${topPages(data.top_pages||[])}</article>
     </section>
     <section class="admin-grid side">
-      <article class="admin-panel admin-users"><header><div><span>MEMBERS</span><h2>Recent ibdplabs accounts</h2></div><strong>${t.users}<small> total</small></strong></header>${recentUsers(data.recent_users||[])}</article>
-      <aside class="admin-panel"><header><div><span>AUTH</span><h2>Sign-in providers</h2></div></header>${providers(data.providers||[])}<div class="admin-privacy"><b>What this page does not collect</b><p>No Google passwords, Gmail messages, Drive files, precise location, or browsing outside LitLab. Visitor tracking is a random LitLab browser-session ID plus page and timestamp.</p></div></aside>
+      <article class="admin-panel admin-users"><header><div><span>MEMBERS</span><h2>Recent IBDPLabs accounts</h2></div><strong>${t.users}<small> total</small></strong></header>${recentUsers(data.recent_users||[])}</article>
+      <aside class="admin-panel"><header><div><span>AUTH</span><h2>Sign-in providers</h2></div></header>${providers(data.providers||[])}<div class="admin-privacy"><b>What this page does not collect</b><p>No Google passwords, Gmail messages, Drive files, precise location, or browsing outside IBDPLabs. Visitor tracking is a random LitLab browser-session ID plus page and timestamp.</p></div></aside>
     </section>
   </section>`;
   main.querySelector<HTMLButtonElement>('[data-admin-home]')?.addEventListener('click',()=>{location.hash='home'});
@@ -164,7 +164,7 @@ async function loadDashboard(forceAccess=false){
     const data=await rpc<Analytics>('get_litlab_admin_analytics');
     renderDashboard(main,data);
   }catch{
-    main.innerHTML='<section class="admin-gate" data-litlab-admin-page><div class="admin-gate-card"><span class="admin-kicker">LITLAB • INTERNAL</span><h1>Analytics could not load.</h1><p>Your developer access is valid, but the dashboard request failed. Reload LitLab and try again.</p><button type="button" data-admin-retry>Try again</button></div></section>';
+    main.innerHTML='<section class="admin-gate" data-litlab-admin-page><div class="admin-gate-card"><span class="admin-kicker">IBDPLABS • INTERNAL</span><h1>Analytics could not load.</h1><p>Your developer access is valid, but the dashboard request failed. Reload IBDPLabs and try again.</p><button type="button" data-admin-retry>Try again</button></div></section>';
     main.querySelector<HTMLButtonElement>('[data-admin-retry]')?.addEventListener('click',()=>void loadDashboard(true));
   }
 }
