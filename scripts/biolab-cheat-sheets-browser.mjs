@@ -1,13 +1,16 @@
 import {chromium, expect} from '@playwright/test';
 import {readFile} from 'node:fs/promises';
+import {existsSync} from 'node:fs';
 
 const origin = process.env.CHEAT_SHEETS_PREVIEW_URL ?? 'http://127.0.0.1:4173/';
 const registry = JSON.parse(await readFile(new URL('../src/biology/curriculum/registry.json', import.meta.url), 'utf8'));
-const browser = await chromium.launch({executablePath: process.env.CHROME_BIN, args: ['--no-sandbox']});
+const executablePath=[process.env.CHROME_BIN,'/usr/bin/google-chrome','/usr/bin/google-chrome-stable','/usr/bin/chromium','/usr/bin/chromium-browser'].filter(Boolean).find(existsSync);
+const browser = await chromium.launch({executablePath, args: ['--no-sandbox']});
 
 async function openContext(theme, level, width) {
   const context = await browser.newContext({viewport: {width, height: 900}, reducedMotion: 'reduce', serviceWorkers: 'block'});
   await context.addInitScript(({theme, level}) => {
+    localStorage.setItem('ibdplabs:first-visit-guide:v1','1');
     localStorage.setItem('litlabTheme', theme);
     localStorage.setItem('litlab:biology:preferences:v1', level);
     localStorage.setItem('ibdplabsSignInReminderSeen', 'true');
