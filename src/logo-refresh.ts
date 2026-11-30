@@ -30,7 +30,7 @@ function refreshLogo(logo:HTMLElement){
 
   if(compact){
     logo.replaceChildren(createLitLabMark('litlab-brand-icon'));
-    logo.setAttribute('aria-label','LitLab');
+    logo.setAttribute('aria-label','IBDPLabs');
     return;
   }
 
