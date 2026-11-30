@@ -21,3 +21,4 @@ jobs:
       - run: npm ci
       - run: node --test src/biology/learning/drawing-practice/*.test.mjs
       - run: npm run build
+      - run: node scripts/first-visit-guide-test.mjs

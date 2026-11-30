@@ -12,6 +12,7 @@ let checks=0;
 try {
  for(const viewport of [{name:'desktop',width:1440,height:900},{name:'mobile',width:390,height:844}]){
   const context=await browser.newContext({viewport:{width:viewport.width,height:viewport.height},reducedMotion:'reduce'});
+  await context.addInitScript(()=>localStorage.setItem('ibdplabs:first-visit-guide:v1','1'));
   const posts=[];
   const page=await context.newPage();
   const errors=[];

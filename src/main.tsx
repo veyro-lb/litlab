@@ -2,6 +2,7 @@ import React,{lazy,Suspense,useEffect,useMemo,useRef,useState}from'react';
 import BiologyBoundary from './biology/components/BiologyBoundary';
 import {isBiologyRoute} from './biology/routes';
 import './subject-navigation.css';
+import FirstVisitGuide,{FirstVisitGuideLauncher} from './FirstVisitGuide';
 import './biolab-launch.css';
 const BiologyEntry=lazy(()=>import('./biology/entry')); 
 import{createRoot}from'react-dom/client';
@@ -56,6 +57,7 @@ function App(){
     <a href="#biology" aria-current={biology?'page':undefined} aria-label="BioLab — Biology"><FlaskConical size={17} aria-hidden="true"/><span>BioLab</span></a>
    </nav>
   </div>
+  <FirstVisitGuide page={page} go={go}/>
   {menu&&(biology
    ? <nav className="mobile-menu biolab-section-navigation" aria-label="BioLab course navigation">{courseLinks}</nav>
    : <div className="mobile-menu">{nav.map(([slug,label])=><button key={slug} onClick={()=>go(slug)}>{label}<ChevronRight/></button>)}<button onClick={()=>setSearchOpen(true)}>Search<Search/></button></div>)}
@@ -69,6 +71,7 @@ function SearchModal({query,setQuery,results,close,go}:{query:string;setQuery:(v
 
 function Home({go,done}:{go:Go;done:string[]}){const[tipIndex,setTipIndex]=useState(0);return <>
  <section className="hero home-hero"><div className="hero-grid"></div><div className="hero-glow one"></div><div className="hero-glow two"></div><div className="hero-copy reveal"><span className="eyebrow"><Sparkles/> Student-made DP English guide</span><h1>English can feel complicated.<br/><em>LitLab makes it clearer.</em></h1><p>Explore the key parts of DP English, understand how they connect, discover useful strategies and find the section you need without digging through pages of notes.</p><div className="button-row"><button className="btn primary" onClick={()=>document.getElementById('compass')?.scrollIntoView({behavior:'smooth'})}>Start exploring <ArrowRight/></button><button className="btn secondary" onClick={()=>go('start')}>I'm new — Start Here</button></div><p className="creator-line">Created by <b>Rayan Sayed Ahmad</b> & <b>Elena Bizri</b></p></div><HeroLabArt/></section>
+ <FirstVisitGuideLauncher/>
  <BioLabShowcase go={go}/>
  <section id="compass" className="section compass-section"><SectionHead eyebrow="LitLab Compass" title="Where are you trying to go?" text="Choose a direction. Nothing is locked, and you can jump straight to what you need."/><Compass go={go}/></section>
  <section className="section"><div className="quick-strip"><span>Quick access</span>{[['What is Paper 1?','paper-1'],['Paper 1 vs Paper 2','papers'],['What is the IO?','io'],['Analysis vs Summary','start#analysis'],['Authorial Choices','start#choices'],['What is an EE?','ee']].map(([l,to])=><button key={l} onClick={()=>go(to)}>{l}<ArrowRight/></button>)}</div></section>
