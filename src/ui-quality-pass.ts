@@ -20,7 +20,7 @@ function replaceText(element:HTMLElement|null,from:string,to:string){
 function polishAuthCopy(){
   document.querySelectorAll<HTMLElement>('.litlab-account-status b').forEach(element=>{if(element.textContent?.trim()==='Google account connected')element.textContent='Account connected'});
   document.querySelectorAll<HTMLElement>('.litlab-account-status small').forEach(element=>{
-    if(element.textContent?.includes('Progress sync can be added next'))element.textContent='Your saved LitLab tools and progress are connected to this account.';
+    if(element.textContent?.includes('Progress sync can be added next'))element.textContent='Your saved learning tools and progress are connected to this account.';
   });
 }
 
@@ -29,9 +29,9 @@ function polishAccountCenter(){
   if(!card)return;
   const connected=card.querySelector<HTMLElement>('.litlab-account-center-head i');if(connected?.textContent?.trim()==='Google connected')connected.textContent='Account connected';
   const identity=card.querySelector<HTMLElement>('.litlab-account-center-head p');if(identity?.textContent?.trim()==='Google account')identity.textContent='Signed-in account';
-  replaceText(card.querySelector<HTMLElement>('.litlab-account-center-explain'),'stored with your Google account','stored with your ibdplabs account');
+  replaceText(card.querySelector<HTMLElement>('.litlab-account-center-explain'),'stored with your Google account','stored with your IBDPLabs account');
   const message=card.querySelector<HTMLElement>('[data-account-message]');
-  if(message?.textContent?.includes('Your Google password and other Google data'))message.textContent='Only LitLab learning progress is included. Your sign-in password and external account data are never stored by LitLab.';
+  if(message?.textContent?.includes('Your Google password and other Google data'))message.textContent='Only LitLab learning progress is included. Your sign-in password and external account data are never stored by IBDPLabs.';
 }
 
 function polishAdminCopy(){
