@@ -5,7 +5,7 @@ import {createLitLabLogo} from './brand-mark';
 let scanTimer=0;
 let scanAttempts=0;
 
-function isContributorPage(){return location.hash.replace(/^#/,'').split('#')[0]==='contribute'}
+function isContributorPage(){return location.hash.slice(1).split(/[?#]/)[0]==='contribute'}
 
 function enhanceBrand(root:HTMLElement){
   const brand=root.querySelector<HTMLButtonElement>('.ll-contrib-brand');

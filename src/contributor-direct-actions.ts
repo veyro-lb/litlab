@@ -1,3 +1,4 @@
+import {activeContributionSubject, contributionLink, contributionSubject, type ContributionSubject} from './contributor-subject';
 const SUPABASE_URL='https://qdqseajcukfdbfikjptu.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_FNjxRB0rtl5TwnC8NtCDGg_RHEpSZLN';
 const SESSION_KEY='litlabSupabaseSession';
@@ -8,7 +9,7 @@ const MAX_ATTEMPTS=65;
 
 type StoredSession={access_token?:string};
 type IntentKind='user-chat'|'user-workspace'|'user-history'|'admin-chat'|'admin-application'|'admin-workspace';
-type Intent={kind:IntentKind;applicationId:string;title?:string;createdAt:number};
+type Intent={kind:IntentKind;applicationId:string;title?:string;subject?:ContributionSubject;createdAt:number};
 type UserUnread={application_id:string;topics?:string;created_at?:string};
 type AdminUnread={application_id:string;full_name?:string;topics?:string;created_at:string};
 type App={id:string;created_at:string;status_updated_at?:string|null;full_name?:string;topics?:string};
@@ -107,7 +108,15 @@ function scheduleAttempt(reset=false){
 function openIntent(intent:Omit<Intent,'createdAt'>){
   const full:Intent={...intent,createdAt:Date.now()};saveIntent(full);stopAttempts();
   const targetRoute=desiredRoute(full);
-  if(route()!==targetRoute){location.hash=targetRoute;return}
+  if (targetRoute==='contribute' && full.subject) {
+    if (route()!==targetRoute || activeContributionSubject()!==full.subject) {
+      location.hash=contributionLink(full.subject);
+      return;
+    }
+  } else if (route()!==targetRoute) {
+    location.hash=targetRoute;
+    return;
+  }
   scheduleAttempt(true);
 }
 
@@ -128,25 +137,27 @@ async function resolveClick(button:HTMLButtonElement,kind:'user-notice'|'user-en
       const notice=button.closest<HTMLElement>('#ll-contributor-status-notice');
       const exactId=noticeApplicationId(button);
       const noticeKind=notice?.dataset.noticeKind||'';
-      if(exactId){openIntent({kind:noticeKind==='chat'?'user-chat':'user-workspace',applicationId:exactId,title:notice?.dataset.title||'Contributor update'});return}
+      const subject=notice?.dataset.contributionSubject==='biology'?'biology':'english';
+      if(exactId){openIntent({kind:noticeKind==='chat'?'user-chat':'user-workspace',applicationId:exactId,subject,title:notice?.dataset.title||'Contributor update'});return}
       if(notice?.classList.contains('status-chat')){
-        const item=await newestUserChat();if(item){openIntent({kind:'user-chat',applicationId:item.application_id,title:item.topics||'Contributor conversation'});return}
+        const item=await newestUserChat();if(item){openIntent({kind:'user-chat',applicationId:item.application_id,subject:contributionSubject(item),title:item.topics||'Contributor conversation'});return}
       }
-      const app=await newestUserApp();if(app){openIntent({kind:'user-workspace',applicationId:app.id,title:app.topics||'Contributor workspace'});return}
+      const app=await newestUserApp();if(app){openIntent({kind:'user-workspace',applicationId:app.id,subject:contributionSubject(app),title:app.topics||'Contributor workspace'});return}
       location.hash='contribute';return;
     }
     if(kind==='user-entry'){
       const item=await newestUserChat();
-      if(item){openIntent({kind:'user-chat',applicationId:item.application_id,title:item.topics||'Contributor conversation'});return}
-      const app=await newestUserApp();if(app){openIntent({kind:'user-workspace',applicationId:app.id,title:app.topics||'Contributor workspace'});return}
+      if(item){openIntent({kind:'user-chat',applicationId:item.application_id,subject:contributionSubject(item),title:item.topics||'Contributor conversation'});return}
+      const app=await newestUserApp();if(app){openIntent({kind:'user-workspace',applicationId:app.id,subject:contributionSubject(app),title:app.topics||'Contributor workspace'});return}
       location.hash='contribute';return;
     }
     if(kind==='user-workspace'){
       const notice=button.closest<HTMLElement>('#ll-user-workspace-update-notice');
       const exactId=noticeApplicationId(button);
       const updateKind=notice?.dataset.updateKind||'';
-      if(exactId){openIntent({kind:updateKind==='certificate'?'user-history':'user-workspace',applicationId:exactId,title:notice?.dataset.title||'Contributor update'});return}
-      const item=await newestUserWorkspaceUpdate();if(item){openIntent({kind:item.kind==='certificate'?'user-history':'user-workspace',applicationId:item.application_id,title:item.topics||item.label||'Contributor workspace'});return}
+      const subject=notice?.dataset.contributionSubject==='biology'?'biology':'english';
+      if(exactId){openIntent({kind:updateKind==='certificate'?'user-history':'user-workspace',applicationId:exactId,subject,title:notice?.dataset.title||'Contributor update'});return}
+      const item=await newestUserWorkspaceUpdate();if(item){openIntent({kind:item.kind==='certificate'?'user-history':'user-workspace',applicationId:item.application_id,subject:contributionSubject(item),title:item.topics||item.label||'Contributor workspace'});return}
       location.hash='contribute';return;
     }
     if(kind==='admin-workspace'){
@@ -159,6 +170,7 @@ async function resolveClick(button:HTMLButtonElement,kind:'user-notice'|'user-en
     const notice=button.closest<HTMLElement>('#ll-admin-contributor-update-notice');
     const exactId=noticeApplicationId(button);
     const updateKind=notice?.dataset.updateKind||'';
+      const subject=notice?.dataset.contributionSubject==='biology'?'biology':'english';
     if(exactId){openIntent({kind:updateKind==='message'?'admin-chat':'admin-application',applicationId:exactId,title:notice?.dataset.title||'Contributor update'});return}
     const isMessage=Boolean(notice?.textContent?.toLowerCase().includes('message'));
     if(isMessage){const item=await newestAdminChat();if(item){openIntent({kind:'admin-chat',applicationId:item.application_id,title:`${item.full_name||'Contributor'} — ${item.topics||'Contributor conversation'}`});return}}

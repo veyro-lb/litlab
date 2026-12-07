@@ -1,3 +1,4 @@
+import {contributionLink, contributionSubject} from './contributor-subject';
 import './contributor-status-notifications.css';
 
 const SUPABASE_URL='https://qdqseajcukfdbfikjptu.supabase.co';
@@ -10,7 +11,7 @@ const STATUS_POLL_MS=20_000;
 
 type StoredSession={access_token?:string};
 type ApplicationStatus='new'|'reviewing'|'accepted'|'declined'|'completed';
-type Application={id:string;created_at:string;status:ApplicationStatus;status_updated_at?:string|null;contribution_type:string;full_name:string};
+type Application={id:string;created_at:string;status:ApplicationStatus;status_updated_at?:string|null;contribution_type:string;full_name:string;topics?:string|null;source_page?:string|null};
 type UnreadChatMessage={message_id:string;application_id:string;body:string;created_at:string;topics:string;contribution_type:string;status:ApplicationStatus};
 type NoticeKind='status'|'chat'|null;
 
@@ -79,12 +80,13 @@ function showStatusNotice(app:Application){
   notice.className=`ll-contributor-status-notice status-${app.status}`;
   notice.dataset.applicationId=app.id;
   notice.dataset.noticeKind='status';
+  notice.dataset.contributionSubject=contributionSubject(app);
   notice.dataset.title='Contributor status update';
   notice.setAttribute('role','status');
   notice.setAttribute('aria-live','polite');
   notice.innerHTML=`<button type="button" class="ll-contributor-status-close" aria-label="Dismiss contributor status update">×</button><span class="ll-contributor-status-kicker">CONTRIBUTOR APPLICATION</span><div class="ll-contributor-status-row"><span class="ll-contributor-status-icon">${app.status==='accepted'||app.status==='completed'?'✓':app.status==='declined'?'×':app.status==='reviewing'?'!':'•'}</span><div><b>${statusLabel(app.status)}</b><p>${esc(statusCopy(app.status))}</p></div></div><button type="button" class="ll-contributor-status-open">Open contributor page →</button>`;
   notice.querySelector<HTMLButtonElement>('.ll-contributor-status-close')?.addEventListener('click',()=>closeNotice(true));
-  notice.querySelector<HTMLButtonElement>('.ll-contributor-status-open')?.addEventListener('click',()=>{markSeen(app);closeNotice(false);location.hash='contribute'});
+  notice.querySelector<HTMLButtonElement>('.ll-contributor-status-open')?.addEventListener('click',()=>{markSeen(app);closeNotice(false);location.hash=contributionLink(contributionSubject(app))});
   document.body.appendChild(notice);
   requestAnimationFrame(()=>requestAnimationFrame(()=>notice.classList.add('is-visible')));
 }
@@ -99,6 +101,7 @@ function showChatNotice(message:UnreadChatMessage){
   notice.className='ll-contributor-status-notice status-chat';
   notice.dataset.applicationId=message.application_id;
   notice.dataset.noticeKind='chat';
+  notice.dataset.contributionSubject=contributionSubject(message);
   notice.dataset.title=message.topics?.trim()||'Contributor conversation';
   notice.setAttribute('role','status');
   notice.setAttribute('aria-live','polite');
@@ -108,7 +111,7 @@ function showChatNotice(message:UnreadChatMessage){
   notice.querySelector<HTMLButtonElement>('.ll-contributor-status-open')?.addEventListener('click',()=>{
     markChatNoticeSeen(message);
     closeNotice(false);
-    location.hash='contribute';
+    location.hash=contributionLink(contributionSubject(message));
   });
   document.body.appendChild(notice);
   requestAnimationFrame(()=>requestAnimationFrame(()=>notice.classList.add('is-visible')));

@@ -1,3 +1,4 @@
+import {activeContributionSubject, reviewSubjectCopy} from './contributor-subject';
 import './contributor-reviewer-specialization.css';
 
 const SUPABASE_URL='https://qdqseajcukfdbfikjptu.supabase.co';
@@ -29,7 +30,7 @@ const COPY:Record<ReviewerSpecialization,SpecCopy>={
     detailHelp:'Describe the DP English course, texts, assessments or skills you are qualified to review.',
     detailPlaceholder:'e.g. DP English A: Language & Literature — Paper 1, IO, HL Essay',
     subjectPrefix:'English Teacher',
-    scope:'Academic DP English review only. This role does not approve a student’s school CAS record.',
+    scope:'Review academic work in the discipline you are qualified to teach. Your school sets its CAS approval requirements.',
     steps:[['1. Review the latest DOCX','Check the student’s current version for academic DP English quality.'],['2. Give academic feedback','Score the academic rubric and give precise revision guidance without rewriting the student’s work.'],['3. Make the academic decision','Request changes or approve the academic review and send that version to LitLab admin.']]
   },
   cas_supervisor:{
@@ -83,7 +84,7 @@ async function rpc<T>(name:string,body:Record<string,unknown>={}):Promise<T>{
 function specialization(){return state?.role==='teacher'?(state.reviewer_specialization||null):null}
 function closeGate(){document.querySelector('[data-reviewer-specialization-modal]')?.remove();const host=root();if(host)host.inert=false;document.documentElement.classList.remove('ll-reviewer-specialization-required')}
 
-function gateMarkup(){return `<div class="ll-reviewer-specialization-modal" data-reviewer-specialization-modal><section class="ll-reviewer-specialization-dialog" role="dialog" aria-modal="true" aria-labelledby="ll-reviewer-specialization-title"><span>FINISH TEACHER ACCOUNT SETUP</span><h2 id="ll-reviewer-specialization-title">What kind of LitLab reviewer are you?</h2><p>Your Teacher / Reviewer account already exists. Choose the reviewer role that matches your real responsibility. LitLab saves this choice to your account and uses it to show the correct application, dashboard, rubric and approval language.</p><div class="ll-reviewer-specialization-options"><button type="button" class="ll-reviewer-specialization-option" data-set-reviewer-specialization="english_teacher"><i>E</i><span><b>English / Language & Literature Teacher</b><small>I review academic DP English content, clarity, terminology, relevance, student ownership and source use.</small><em>Academic application • English review workspace • academic testimony</em></span></button><button type="button" class="ll-reviewer-specialization-option" data-set-reviewer-specialization="cas_supervisor"><i>C</i><span><b>CAS Supervisor / Coordinator</b><small>I review the student’s CAS process, participation, initiative, reflection, evidence and authenticity.</small><em>CAS application • CAS evidence workspace • CAS testimony</em></span></button><button type="button" class="ll-reviewer-specialization-option" data-set-reviewer-specialization="both"><i>+</i><span><b>Both English Teacher + CAS Supervisor</b><small>I genuinely hold both responsibilities and may review a student from either or both perspectives.</small><em>Dual application • perspective selector • both workspaces</em></span></button></div><div class="ll-reviewer-specialization-lock"><b>Choose the role you actually hold.</b><span>This becomes the specialization of this LitLab reviewer account. Contact LitLab if it ever needs to be corrected.</span></div><p class="ll-reviewer-specialization-status" data-reviewer-specialization-status role="status" aria-live="polite"></p></section></div>`}
+function gateMarkup(){return `<div class="ll-reviewer-specialization-modal" data-reviewer-specialization-modal><section class="ll-reviewer-specialization-dialog" role="dialog" aria-modal="true" aria-labelledby="ll-reviewer-specialization-title"><span>FINISH TEACHER ACCOUNT SETUP</span><h2 id="ll-reviewer-specialization-title">What kind of CASLab reviewer are you?</h2><p>Your Teacher / Reviewer account already exists. Choose the reviewer role that matches your real responsibility. LitLab saves this choice to your account and uses it to show the correct application, dashboard, rubric and approval language.</p><div class="ll-reviewer-specialization-options"><button type="button" class="ll-reviewer-specialization-option" data-set-reviewer-specialization="english_teacher"><i>E</i><span><b>Academic teacher / reviewer</b><small>I review the subjects I am qualified to teach, including accuracy, terminology and source use.</small><em>Academic application and review</em></span></button><button type="button" class="ll-reviewer-specialization-option" data-set-reviewer-specialization="cas_supervisor"><i>C</i><span><b>CAS Supervisor / Coordinator</b><small>I review the student’s CAS process, participation, initiative, reflection, evidence and authenticity.</small><em>CAS application • CAS evidence workspace • CAS testimony</em></span></button><button type="button" class="ll-reviewer-specialization-option" data-set-reviewer-specialization="both"><i>+</i><span><b>Academic reviewer and CAS supervisor</b><small>I genuinely hold both responsibilities and may review a student from either or both perspectives.</small><em>Dual application • perspective selector • both workspaces</em></span></button></div><div class="ll-reviewer-specialization-lock"><b>Choose the role you actually hold.</b><span>This becomes the specialization of this LitLab reviewer account. Contact LitLab if it ever needs to be corrected.</span></div><p class="ll-reviewer-specialization-status" data-reviewer-specialization-status role="status" aria-live="polite"></p></section></div>`}
 
 function showGate(){
   if(document.querySelector('[data-reviewer-specialization-modal]'))return;
@@ -140,7 +141,7 @@ function application(copy:SpecCopy,spec:ReviewerSpecialization){
   if(detail){detail.placeholder=copy.detailPlaceholder;const label=detail.closest('label');const title=label?.querySelector<HTMLElement>(':scope > span,span');if(title)title.textContent=copy.detailLabel;let help=label?.querySelector<HTMLElement>('[data-account-specialization-help]');if(!help&&label){help=document.createElement('small');help.dataset.accountSpecializationHelp='true';label.appendChild(help)}if(help)help.textContent=copy.detailHelp}
   const hidden=teacher.querySelector<HTMLInputElement>('input[name="subject_taught"]');
   if(hidden)hidden.value=`${copy.subjectPrefix} — ${detail?.value.trim()||copy.name}`;
-  if(detail&&detail.dataset.specializationWired!=='true'){detail.dataset.specializationWired='true';detail.addEventListener('input',()=>{const current=COPY[specialization()||spec];const target=teacher.querySelector<HTMLInputElement>('input[name="subject_taught"]');if(target)target.value=`${current.subjectPrefix} — ${detail.value.trim()||current.name}`})}
+  if(detail&&detail.dataset.specializationWired!=='true'){detail.dataset.specializationWired='true';detail.addEventListener('input',()=>{const current=copyForSubject(specialization()||spec);const target=teacher.querySelector<HTMLInputElement>('input[name="subject_taught"]');if(target)target.value=`${current.subjectPrefix} — ${detail.value.trim()||current.name}`})}
 }
 
 function workspaceContext(form:HTMLFormElement,spec:ReviewerSpecialization){
@@ -150,7 +151,7 @@ function workspaceContext(form:HTMLFormElement,spec:ReviewerSpecialization){
     const value=current?.value==='academic'||current?.value==='cas'||current?.value==='combined'?current.value:'combined';
     current?.remove();
     const criteria=form.querySelector<HTMLElement>('[data-role-criteria]');
-    const label=document.createElement('label');label.dataset.accountReviewPerspective='true';label.innerHTML=`<span>Review perspective</span><select name="review_context" data-review-context><option value="academic">Academic DP English review</option><option value="cas">CAS supervision review</option><option value="combined">Combined academic + CAS review</option></select>`;
+    const label=document.createElement('label');label.dataset.accountReviewPerspective='true';label.innerHTML=`<span>Review perspective</span><select name="review_context" data-review-context><option value="academic">${reviewSubjectCopy('Academic DP English review')}</option><option value="cas">CAS supervision review</option><option value="combined">Combined academic + CAS review</option></select>`;
     const select=label.querySelector<HTMLSelectElement>('select')!;select.value=value==='academic'||value==='cas'||value==='combined'?value:'combined';
     if(criteria)criteria.before(label);else form.prepend(label);
     form.dataset.roleWorkspaceContext='';
@@ -175,9 +176,39 @@ function workspace(copy:SpecCopy,spec:ReviewerSpecialization){
   document.querySelectorAll<HTMLFormElement>('form[data-role-aware-review]').forEach(form=>workspaceContext(form,spec));
 }
 
+function copyForSubject(spec:ReviewerSpecialization):SpecCopy{
+  const copy=COPY[spec];
+  if(activeContributionSubject()!=='biology')return copy;
+  const fields = Object.entries(copy).filter(([key])=>key!=='steps') as [string,string][];
+  const biology = Object.fromEntries(fields.map(([key,value])=>[key,reviewSubjectCopy(value)]));
+  const steps=copy.steps.map(([title,detail]):[string,string]=>[title,reviewSubjectCopy(detail)]);
+  return {
+    ...copy,
+    ...biology,
+    steps,
+    ...(spec==='english_teacher'?{
+      name:'Academic teacher / reviewer',
+      kicker:'BIOLAB ACADEMIC REVIEW',
+      title:'Academic review for BioLab',
+      applicationTitle:'Biology teacher reviewer application',
+      applicationCopy:'Tell BioLab about your IB Biology qualifications and the topics or skills you can review.',
+      detailLabel:'Biology teaching and review experience',
+      detailHelp:'Describe the IB Biology levels, syllabus topics and skills you are qualified to review.',
+      detailPlaceholder:'e.g. IB Biology SL and HL teacher with experience reviewing data-based questions',
+    }:{}),
+    ...(spec==='both'?{
+      name:'Academic reviewer and CAS supervisor',
+      title:'Academic and CAS review for BioLab',
+      applicationTitle:'Biology and CAS reviewer application',
+      applicationCopy:'Tell BioLab about your IB Biology qualifications and your CAS supervision experience.',
+      detailPlaceholder:'e.g. IB Biology teacher and CAS coordinator',
+    }:{}),
+  };
+}
+
 function applySpecialization(){
   const spec=specialization();if(!spec)return;
-  const copy=COPY[spec];closeGate();accountCard(copy);application(copy,spec);workspace(copy,spec);
+  const copy=copyForSubject(spec);closeGate();accountCard(copy);application(copy,spec);workspace(copy,spec);
 }
 
 async function refresh(force=false){

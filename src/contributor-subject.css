@@ -1,0 +1,20 @@
+.cas-subject-nav {
+  display: flex;
+  gap: 6px;
+}
+.cas-subject-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: 10px;
+  color: var(--llc-ink, var(--ink));
+  font-weight: 700;
+  text-decoration: none;
+}
+.cas-subject-nav a[aria-current="page"] {
+  background: var(--llc-soft, var(--surface-2));
+  color: var(--llc-purple, var(--violet));
+}
+.cas-subject-nav a:hover { text-decoration: underline; }
+.ll-contrib-subject-text { margin: 0; }

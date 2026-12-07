@@ -1,3 +1,4 @@
+import {activeContributionSubject, contributionLink, contributionSubject} from './contributor-subject';
 import './contributor-workspace-updates.css';
 import './contributor-certificate-read-ui';
 
@@ -44,15 +45,16 @@ async function markCertificateRead(applicationId:string){
 function focusContribution(item:Update){
   try{sessionStorage.setItem(FOCUS_KEY,item.application_id)}catch{}
   const fire=()=>window.dispatchEvent(new CustomEvent('litlab:open-contribution-detail',{detail:{applicationId:item.application_id,kind:item.kind}}));
-  if(route()==='contribute'){fire();return}
-  location.hash='contribute';
+  const subject=contributionSubject(item);
+  if(route()==='contribute'&&activeContributionSubject()===subject){fire();return}
+  location.hash=contributionLink(subject);
   window.setTimeout(fire,500);
 }
 function showNotice(){
   const item=latestVisible();if(!item)return;
   if(document.getElementById('ll-contributor-status-notice')||document.getElementById('ll-user-workspace-update-notice'))return;
   const key=keyFor(item);
-  const n=document.createElement('aside');n.id='ll-user-workspace-update-notice';n.className='ll-user-workspace-update-notice';n.dataset.updateKind=item.kind;n.dataset.applicationId=item.application_id;n.setAttribute('role','status');n.setAttribute('aria-live','polite');
+  const n=document.createElement('aside');n.id='ll-user-workspace-update-notice';n.className='ll-user-workspace-update-notice';n.dataset.updateKind=item.kind;n.dataset.applicationId=item.application_id;n.dataset.contributionSubject=contributionSubject(item);n.setAttribute('role','status');n.setAttribute('aria-live','polite');
   n.innerHTML=`<button type="button" data-close aria-label="Dismiss">×</button><span>${item.kind==='certificate'?'CERTIFICATE READY':'NEW CONTRIBUTOR UPDATE'}</span><div><i>${item.kind==='certificate'?'✓':'●'}</i><section><b>${esc(title(item))}</b><p>${esc(item.topics||item.label)}${item.label&&item.label!==(item.topics||'')?` • ${esc(item.label)}`:''}</p></section></div><button type="button" data-open>${item.kind==='certificate'?'View this contribution & certificate →':'Open this contribution →'}</button>`;
   const hide=(remember:boolean)=>{if(remember)rememberDismissed(key);n.classList.add('is-closing');setTimeout(()=>{n.remove();if(remember)showNotice()},220)};
   n.querySelector('[data-close]')?.addEventListener('click',()=>hide(true));

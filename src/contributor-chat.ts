@@ -1,3 +1,4 @@
+import {contributionsForSubject} from './contributor-subject';
 import './contributor-chat.css';
 
 const SUPABASE_URL='https://qdqseajcukfdbfikjptu.supabase.co';
@@ -11,7 +12,7 @@ const HUB_POLL_MS=20_000;
 type StoredSession={access_token?:string};
 type ChatMode='user'|'admin';
 type Message={id:string;sender_role:'contributor'|'admin';body:string;created_at:string};
-type Application={id:string;topics:string;contribution_type:string;status:'new'|'reviewing'|'accepted'|'declined'|'completed';created_at:string};
+type Application={id:string;source_page?:string|null;topics:string;contribution_type:string;status:'new'|'reviewing'|'accepted'|'declined'|'completed';created_at:string};
 type UnreadChatMessage={message_id:string;application_id:string};
 type ActiveChat={applicationId:string;mode:ChatMode;title:string};
 
@@ -388,8 +389,9 @@ async function loadUserHub(force=false,quiet=false){
       rpc<UnreadChatMessage[]>('get_my_litlab_contributor_unread_messages')
     ]);
     if(route()!=='contribute')return;
-    hubApps=Array.isArray(rows)?rows:[];
-    hubUnreadCount=Array.isArray(unread)?unread.length:0;
+    hubApps=contributionsForSubject(Array.isArray(rows)?rows:[]);
+    const ids=new Set(hubApps.map(app=>app.id));
+    hubUnreadCount=Array.isArray(unread)?unread.filter(message=>ids.has(message.application_id)).length:0;
     hubLoadedAt=Date.now();
     renderUserHub();
   }catch(err){

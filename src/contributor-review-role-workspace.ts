@@ -1,3 +1,4 @@
+import {reviewSubjectCopy} from './contributor-subject';
 import './contributor-review-role-workspace.css';
 
 type ReviewContext='academic'|'cas'|'combined';
@@ -141,15 +142,15 @@ function declaration(form:HTMLFormElement,ctx:ReviewContext,copy:WorkspaceCopy){
     if(anchor)anchor.before(box);else form.appendChild(box);
   }
   const checked=box.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked||false;
-  box.innerHTML=`<span>${copy.declarationTitle}</span><p>${copy.declarationCopy}</p><label><input type="checkbox" name="role_scope_confirmation" required ${checked?'checked':''}/><b>${copy.declaration}</b></label>`;
+  box.innerHTML=`<span>${copy.declarationTitle}</span><p>${copy.declarationCopy}</p><label><input type="checkbox" name="role_scope_confirmation" required ${checked?'checked':''}/><b>${reviewSubjectCopy(copy.declaration)}</b></label>`;
   box.dataset.reviewContext=ctx;
 }
 function identity(form:HTMLFormElement,ctx:ReviewContext,copy:WorkspaceCopy){
   const intro=form.querySelector<HTMLElement>('.ll-role-review-intro');if(!intro)return;
   intro.dataset.reviewContext=ctx;
   const title=intro.querySelector<HTMLElement>('b');const text=intro.querySelector<HTMLElement>('[data-role-review-copy],span');
-  if(title)title.textContent=copy.title;
-  if(text)text.textContent=copy.intro;
+  if(title)title.textContent=reviewSubjectCopy(copy.title);
+  if(text)text.textContent=reviewSubjectCopy(copy.intro);
   let badge=intro.querySelector<HTMLElement>('[data-role-workspace-badge]');
   if(!badge){badge=document.createElement('em');badge.dataset.roleWorkspaceBadge='true';intro.prepend(badge)}
   badge.textContent=copy.badge;
@@ -159,7 +160,7 @@ function renderForm(form:HTMLFormElement){
   if(form.dataset.roleWorkspaceContext===ctx&&form.querySelector('[data-role-specific-declaration]'))return;
   form.dataset.roleWorkspaceContext=ctx;
   identity(form,ctx,copy);
-  Object.entries(copy.criteria).forEach(([name,[title,help]])=>setCriterion(form,name,title,help));
+  Object.entries(copy.criteria).forEach(([name,[title,help]])=>setCriterion(form,name,title,reviewSubjectCopy(help)));
   setTextArea(form,'strengths',...copy.strengths);
   setTextArea(form,'improvements',...copy.improvements);
   setTextArea(form,'specific_corrections',...copy.nextSteps);

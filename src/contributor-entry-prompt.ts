@@ -9,7 +9,7 @@ let promptTimer:number|undefined;
 type PromptPreference={mode:'later';remindAfter:number}|{mode:'never'};
 
 function contributorRoute(){
-  return location.hash.replace(/^#/,'').split('#')[0]==='contribute';
+  return location.hash.slice(1).split(/[?#]/)[0]==='contribute';
 }
 
 function sessionDismissed(){

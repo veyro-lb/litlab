@@ -1,3 +1,4 @@
+import {activeContributionSubject, contributionLink} from './contributor-subject';
 const SUPABASE_URL='https://qdqseajcukfdbfikjptu.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_FNjxRB0rtl5TwnC8NtCDGg_RHEpSZLN';
 const SESSION_KEY='litlabSupabaseSession';
@@ -135,13 +136,14 @@ async function directSubmit(form:HTMLFormElement,button:HTMLButtonElement){
       throw new Error(`Please complete the required field: ${invalidFieldName(first)}.`);
     }
 
-    const last=Number(localStorage.getItem(SUBMIT_COOLDOWN_KEY)||0);
-    if(Date.now()-last<COOLDOWN_MS){renderPending(form);return}
-
+    const subject=activeContributionSubject();
     const data=new FormData(form);
+    if(!form.isConnected||data.get('contribution_subject')!==subject)throw new Error('Reopen the application for this subject and try again.');
+
+    const cooldownKey=`${SUBMIT_COOLDOWN_KEY}:${subject}`;
+    const last=Number(localStorage.getItem(cooldownKey)||0);
+    if(Date.now()-last<COOLDOWN_MS){renderPending(form);return}
     if(String(data.get('website')||'').trim())throw new Error('This application could not be submitted. Please reload the page and try again.');
-    const subject=String(data.get('contribution_subject')||'');
-    if(subject!=='english'&&subject!=='biology')throw new Error('Choose English or Biology for your contribution.');
     const subjectLabel=subject==='biology'?'BioLab — Biology':'LitLab — English';
     const payload={
       applicant_type:role,
@@ -163,7 +165,7 @@ async function directSubmit(form:HTMLFormElement,button:HTMLButtonElement){
       cas_impact:role==='student'?clean(data,'cas_impact'):null,
       cas_success:role==='student'?clean(data,'cas_success'):null,
       credit_preference:String(data.get('credit_preference')||'name'),
-      source_page:`${location.pathname}#contribute?subject=${subject}`.slice(0,220),
+      source_page:`${location.pathname}${contributionLink(subject)}`.slice(0,220),
       user_id:uid
     };
 
@@ -179,7 +181,7 @@ async function directSubmit(form:HTMLFormElement,button:HTMLButtonElement){
       throw new Error(message||`Contributor application failed (${response.status})`);
     }
 
-    localStorage.setItem(SUBMIT_COOLDOWN_KEY,String(Date.now()));
+    localStorage.setItem(cooldownKey,String(Date.now()));
     renderPending(form);
   }catch(error){
     const message=error instanceof Error?error.message:'We could not submit your application.';

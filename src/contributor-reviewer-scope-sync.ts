@@ -12,7 +12,7 @@ let timer=0;
 function route(){return location.hash.replace(/^#/,'').split('#')[0].split('?')[0]||'home'}
 function token(){try{return String(JSON.parse(localStorage.getItem(SESSION_KEY)||'null')?.access_token||'')}catch{return ''}}
 function esc(value:unknown){return String(value??'').replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]||ch))}
-function inferRole(subject:unknown):ReviewerRole{const text=String(subject||'').toLowerCase();if(text.includes('english')&&text.includes('cas'))return 'both';if(text.includes('cas'))return 'cas_supervisor';return 'english_teacher'}
+function inferRole(subject:unknown):ReviewerRole{const text=String(subject||'').toLowerCase();if((text.includes('english')||text.includes('biology'))&&text.includes('cas'))return 'both';if(text.includes('cas'))return 'cas_supervisor';return 'english_teacher'}
 function selectedRole():ReviewerRole|null{const value=document.querySelector<HTMLInputElement>('input[name="reviewer_role_choice"]:checked')?.value;return value==='english_teacher'||value==='cas_supervisor'||value==='both'?value:null}
 function roleName(role:ReviewerRole){return role==='cas_supervisor'?'CAS Supervisor / Coordinator':role==='both'?'English Teacher + CAS Supervisor':'English / Language & Literature Teacher'}
 function roleDescription(role:ReviewerRole){
