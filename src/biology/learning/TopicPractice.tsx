@@ -1,7 +1,7 @@
 import {useEffect, useRef, useState} from 'react';
 import {ArrowLeft, ArrowRight} from 'lucide-react';
 import type {Level, Topic} from '../curriculum/schema';
-import {inScope} from './content';
+import {inScope,PRACTICE_RESUME_KEY} from './content';
 import type {Lesson, StudyState} from './content';
 import {ChoiceQuestion, WrittenQuestion} from './StudyQuestion';
 import type {UpdateStudy} from './StudyQuestion';
@@ -37,7 +37,9 @@ export default function TopicPractice({lesson, topic, level, hash, requestedId, 
   const attempted = choices.filter(question => study.answers[question.id]);
   const missed = attempted.filter(question => !question.options?.some(option => option.id === study.answers[question.id] && option.correct));
   const [reviewIds, setReviewIds] = useState<string[] | null>(null);
-  const [selectedId, setSelectedId] = useState<string>();
+  const cursorKey='ibdplabs:biology:practice-cursor:v1:'+level+':'+hash;
+  const [selectedId, setSelectedId] = useState<string|undefined>(()=>{try{return localStorage.getItem(cursorKey)||undefined}catch{return undefined}});
+  useEffect(()=>{try{localStorage.setItem(PRACTICE_RESUME_KEY,JSON.stringify({hash,level}));if(selectedId&&!reviewIds)localStorage.setItem(cursorKey,selectedId)}catch{}},[hash,level,cursorKey,selectedId,reviewIds]);
   const questionPanel = useRef<HTMLDivElement>(null);
   const moveFocus = useRef(false);
   const beforeReview = useRef<string | undefined>(undefined);
@@ -69,7 +71,7 @@ export default function TopicPractice({lesson, topic, level, hash, requestedId, 
     <a className="bio-back" href={practiceHubHref(paper, position >= 0 ? group : topic.theme, position >= 0 ? undefined : topic.id)}>
       <ArrowLeft size={16} aria-hidden="true"/> Change paper, theme or topic
     </a>
-    <h2>{paper ? `Paper ${paper} practice` : 'Practice questions'}</h2>
+    <h2>{paper ? `Paper ${paper} practice` : 'Practice questions'}</h2><p className="bio-practice-target">Answers and missed questions are saved on this device.</p>
     {position >= 0 && <p>{practiceScopeLabel(group)} · Topic {position + 1} of {topicRun.length}</p>}
     <nav className="bio-practice-filters" aria-label="Practice paper">
       <a href={topicPracticeHref(topic.id, undefined, requestedId ?? undefined)} aria-current={!paper ? 'page' : undefined}>All papers</a>
