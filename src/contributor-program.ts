@@ -79,7 +79,7 @@ function pageMarkup(){
 
     <section class="ll-contrib-section ll-contrib-apply" id="contribute-apply">
       <div class="ll-contrib-section-head"><span>Apply</span><h2>Apply to contribute</h2><p>Tell us your idea. We’ll review it before you start.</p></div>
-      <form id="ll-contributor-form" class="ll-contributor-form">
+      <form id="ll-contributor-form" class="ll-contributor-form" hidden>
         <fieldset class="ll-contrib-role-choice"><legend>I am applying as</legend><label><input type="radio" name="applicant_type" value="student" checked/><span><b>DP student</b><small>I want to create, research or review content.</small></span></label><label><input type="radio" name="applicant_type" value="teacher"/><span><b>Teacher</b><small>I want to review or mentor academic content.</small></span></label></fieldset>
 
         <div class="ll-contrib-grid two"><label><span>Full name</span><input name="full_name" required maxlength="120" autocomplete="name"/></label><label><span>Email</span><input type="email" name="email" required maxlength="254" autocomplete="email"/></label></div>
@@ -203,25 +203,37 @@ function wirePage(root:HTMLElement){
       const field = event.target;
       if (field instanceof HTMLInputElement && field.name === 'applicant_type') syncRole(form);
     });
-    form.addEventListener('submit',event=>{event.preventDefault();void submitApplication(form)});
+    form.addEventListener('submit',event=>{event.preventDefault();if(document.documentElement.dataset.contributorSubmitOwnerReady==='true')return;const status=form.querySelector<HTMLElement>('#ll-contributor-status');if(status)status.textContent='The application service is not ready. Reload and try again.';});
     syncRole(form);
   }
 }
 
-function renderContributorPage(){
+export function renderContributorPage(){
   let root=document.getElementById('ll-contributor-root');
   const active=location.hash.slice(1).split(/[?#]/)[0]==='contribute';
   const app=document.getElementById('root');
   if(!active){
     root?.remove();
     if(app)app.style.display='';
+    delete document.documentElement.dataset.casPortalMounted;
     return;
   }
-  rememberContributionSubject(activeContributionSubject());
-  if(app)app.style.display='none';
+  const subject=activeContributionSubject();
+  rememberContributionSubject(subject);
+  // Preserve the existing live form, even if a feature-ready or recovery event repeats.
+  if(root?.querySelector('.ll-contrib-page')&&root.dataset.casMountedSubject===subject){
+    document.documentElement.dataset.casPortalMounted='true';
+    if(app)app.style.display='none';
+    return;
+  }
+  // Construct before replacing the visible page; a render exception cannot leave a blank shell.
+  const markup=pageMarkup();
   if(!root){root=document.createElement('div');root.id='ll-contributor-root';document.body.appendChild(root)}
-  root.innerHTML=pageMarkup();
+  root.innerHTML=markup;
   wirePage(root);
+  root.dataset.casMountedSubject=subject;
+  document.documentElement.dataset.casPortalMounted='true';
+  if(app)app.style.display='none';
   if(location.hash.includes('contribute-apply'))requestAnimationFrame(()=>root?.querySelector('#contribute-apply')?.scrollIntoView({block:'start'}));
   else if(location.hash.includes('contribute-cas'))requestAnimationFrame(()=>root?.querySelector('#contribute-cas')?.scrollIntoView({block:'start'}));
   else scrollTo({top:0,behavior:'instant' as ScrollBehavior});
