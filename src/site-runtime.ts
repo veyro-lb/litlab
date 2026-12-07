@@ -75,17 +75,43 @@ async function loadCurrentFeature(){
   const route=currentRoute();
   const feature=featureForRoute(route);
   if(!feature)return;
-  document.documentElement.dataset.litlabFeatureLoading=feature;
+  const html=document.documentElement;
+  html.dataset.litlabFeatureLoading=feature;
+  delete html.dataset.litlabFeatureError;
   try{
+    if(route==='contribute'){
+      // Mount the small route renderer independently of the larger contributor/admin bundle.
+      const portal=await import('./contributor-program');
+      if(currentRoute()!=='contribute')return;
+      portal.renderContributorPage();
+    }
     await loadFeature(feature);
     if(currentRoute()===route){
-      document.documentElement.dataset.litlabFeatureReady=feature;
+      if(route==='contribute'){
+        const portal=await import('./contributor-program');
+        portal.renderContributorPage();
+      }
+      html.dataset.litlabFeatureReady=feature;
       window.dispatchEvent(new CustomEvent('litlab:feature-ready',{detail:{feature,route}}));
     }
   }catch(error){
     console.error(`LitLab failed to load the ${feature} feature bundle.`,error);
+    if(currentRoute()===route){
+      html.dataset.litlabFeatureError=feature;
+      if(route==='contribute'){
+        const root=document.getElementById('ll-contributor-root');
+        const apply=root?.querySelector('#contribute-apply');
+        if(apply&&!apply.querySelector('[data-cas-load-error]')){
+          const notice=document.createElement('div');notice.dataset.casLoadError='true';notice.setAttribute('role','alert');
+          notice.innerHTML='<p>Some CASLab services could not load. Your saved work is unchanged.</p><button type="button" class="btn secondary" data-cas-reload>Reload workspace</button>';
+          apply.prepend(notice);
+          notice.querySelector('button')?.addEventListener('click',()=>{const url=new URL(location.href);url.searchParams.set('reload',String(Date.now()));location.replace(url.href)});
+        }
+        window.dispatchEvent(new Event('caslab:load-error'));
+      }
+    }
   }finally{
-    if(document.documentElement.dataset.litlabFeatureLoading===feature)delete document.documentElement.dataset.litlabFeatureLoading;
+    if(html.dataset.litlabFeatureLoading===feature)delete html.dataset.litlabFeatureLoading;
   }
 }
 
