@@ -32,23 +32,16 @@ function pageMarkup(){
       <button type="button" class="ll-contrib-back" data-contrib-home>← Back to IBDPLabs</button>
     </header>
 
-    <section class="ll-contrib-hero">
+    <section class="ll-contrib-hero cas-portal-intro">
       <div class="ll-contrib-hero-copy">
-        <span class="ll-contrib-kicker">CASLab · IBDPLabs Contributor Program</span>
-        <h1>CASLab.<br/><em>${bio?'Biology contributions':'English &amp; Biology contributions'}</em></h1>
-        <p>CASLab welcomes DP students who want to contribute high-quality English or Biology resources and teachers who want to review or mentor content. Student contributions can also be structured as a meaningful CAS experience when approved by the student’s school.</p>
-        <div class="ll-contrib-actions"><a href="#contribute-apply" class="ll-contrib-primary">Apply to contribute</a><a href="#contribute-cas" class="ll-contrib-secondary">See the CAS pathway</a></div>
-        <p class="ll-contrib-disclaimer"><b>Important:</b> IBDPLabs cannot approve CAS on behalf of a school. Students should discuss the experience with their CAS coordinator before relying on it for CAS.</p>
+        <span class="ll-contrib-kicker">CASLAB · ${bio?'BIOLAB':'LITLAB'}</span>
+        <h1>${bio?'Biology contributions':'English contributions'}</h1>
+        <p>Apply with an idea, create an original resource and improve it with feedback.</p>
+        <div class="ll-contrib-actions"><a href="#contribute-apply" class="ll-contrib-primary">Apply to contribute</a><a href="#caslab" class="ll-contrib-secondary">Change subject</a></div>
+        <p class="ll-contrib-disclaimer">Your school decides whether your contribution counts toward CAS.</p>
       </div>
-      <div class="ll-contrib-hero-card">
-        <span>What contributors can work on</span>
-        <div><b>Content</b><small>Explanations, guides, revision resources and book-related material.</small></div>
-        <div><b>Research</b><small>Reliable source-based notes that help LitLab develop accurate content.</small></div>
-        <div><b>Review</b><small>Proofreading, clarity checks and academic accuracy review.</small></div>
-        <p>Website coding, UI and visual design remain managed by the LitLab development team.</p>
-      </div>
+      <div class="ll-contrib-hero-card"><span>Contribution options</span><div><b>Create</b><small>Original study resources</small></div><div><b>Research</b><small>Reliable sources</small></div><div><b>Review</b><small>Accuracy and clarity</small></div></div>
     </section>
-
     <section class="ll-contrib-section">
       <div class="ll-contrib-section-head"><span>Two ways to help</span><h2>Choose the role that fits you.</h2></div>
       <div class="ll-contrib-role-grid">
