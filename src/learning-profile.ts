@@ -178,7 +178,7 @@ function dashboardAction(kind:string){
 }
 
 function createDashboard(){
-  if(route()!=='home'||document.querySelector('.my-litlab-dashboard'))return;
+  if(route()!=='litlab'||document.querySelector('.my-litlab-dashboard'))return;
   const quick=document.querySelector<HTMLElement>('.quick-strip')?.closest<HTMLElement>('.section');
   if(!quick)return;
 
@@ -202,7 +202,7 @@ function createDashboard(){
   section.className='section my-litlab-dashboard';
   section.innerHTML=`
     <div class="my-litlab-heading">
-      <div><span>✦ MY IBDPLABS</span><h2>Your learning dashboard.</h2><p>LitLab uses practice saved on this browser to show what you have reviewed, what looks strongest, and what deserves another attempt.</p></div>
+      <div><span>✦ MY LITLAB</span><h2>Your learning dashboard.</h2><p>LitLab uses practice saved on this browser to show what you have reviewed, what looks strongest, and what deserves another attempt.</p></div>
       <span class="my-litlab-local">Saved locally • no account</span>
     </div>
     <div class="my-litlab-grid">
@@ -356,7 +356,7 @@ function schedule(){
 
 const root=document.getElementById('root');
 if(root)new MutationObserver(()=>{
-  if(route()==='home'&&!document.querySelector('.my-litlab-dashboard'))schedule();
+  if(route()==='litlab'&&!document.querySelector('.my-litlab-dashboard'))schedule();
   if(route()==='skills'&&!document.querySelector('[data-mistake-clinic]'))schedule();
 }).observe(root,{childList:true,subtree:true});
 
