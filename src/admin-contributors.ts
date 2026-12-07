@@ -65,7 +65,7 @@ function applicationCard(app:Application){
     :app.mentee_email?detail('Student being mentored — email',app.mentee_email):'';
   const chatTitle=`${app.full_name} — ${app.topics||'Contributor conversation'}`;
 
-  return `<details class="admin-contrib-card" data-app-id="${esc(app.id)}">
+  return `<details class="admin-contrib-card" data-app-id="${esc(app.id)}" data-cas-subject="${contributionSubject(app)}" data-contribution-type="${esc(app.contribution_type)}">
     <summary>
       <div class="admin-contrib-person"><span class="admin-contrib-avatar">${esc((app.full_name||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(app.full_name)}</b><small>${esc(app.email)}</small></div></div>
       <div class="admin-contrib-summary-meta"><span>${lab}</span><span>${esc(role)}</span><span>${esc(label(app.contribution_type))}</span><span class="status ${esc(app.status)}">${esc(statusLabel(app.status))}</span><time>${esc(fmtDate(app.created_at))}</time></div>

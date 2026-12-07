@@ -130,11 +130,13 @@ function templatesMarkup(app:Workspace){
   const bio=contributionSubject(app)==='biology';
   const structure=type.includes('review')
     ? ['Resource reviewed','Accuracy and clarity concerns','Suggested corrections','Sources']
-    : type.includes('research')
+    : type==='practice'
+      ? bio?['Syllabus code and level','Original question and any data or diagram','Mark allocation and marking points','Explanation of the answer and common mistakes']:['Assessment and skill focus','Original prompt or practice task','Suggested approach or plan','Indicative marking guidance and common mistakes']
+      : type.includes('research')
       ? ['Topic and question','Key findings','Reliable sources','How students can use the findings']
       : bio
         ? ['Syllabus topic and level (SL / HL)','Clear scientific explanation','Labelled diagram or worked example','Common mistakes','Sources']
-        : ['Literary work or assessment focus','Main idea and analysis','Textual evidence or original example','Student guidance','Sources'];
+        : ['Literary work or assessment focus','Central interpretation and authorial choices','Precise textual evidence and explanation','How students can apply the skill','Sources and edition details'];
   return `<article class="ll-workspace-card"><div class="ll-card-title"><div><span>STARTER STRUCTURE</span><h3>Resource writing guide</h3></div><em>${esc(label(type))}</em></div><p class="ll-muted">Use this suggested structure if you need help planning your document.</p><ol class="cas-resource-outline">${structure.map(item=>`<li>${esc(item)}</li>`).join('')}</ol></article>`;
 }
 
@@ -145,7 +147,7 @@ function casMarkup(app:Workspace){
 
 function recognitionMarkup(app:Workspace){
   if(app.status!=='completed')return '';
-  return `<article class="ll-workspace-card ll-recognition"><span>COMPLETED CONTRIBUTION</span><h3>Your work remains part of your IBDPLabs record.</h3><p>Keep your final DOCX, feedback, review history and activity evidence here. IBDPLabs can use this verified record when issuing a IBDPLabs Contributor Certificate. It is not an IB or CAS certificate.</p></article>`;
+  return `<article class="ll-workspace-card ll-recognition"><span>COMPLETED CONTRIBUTION</span><h3>Your work remains part of your IBDPLabs record.</h3><p>Keep your final DOCX, feedback, review history and activity evidence here. IBDPLabs can use this verified record when issuing an IBDPLabs Certificate of Contribution. It is not an IB or CAS certificate.</p></article>`;
 }
 
 function teacherAssignmentsMarkup(){

@@ -134,7 +134,7 @@ function compactCertificate(host:HTMLElement){
   section.dataset.experienceCopy='true';
   const h2=section.querySelector<HTMLElement>('h2');const p=section.querySelector<HTMLElement>(':scope > div:first-child > p');
   if(h2)h2.textContent='Approved work, clear recognition.';
-  if(p)p.textContent='Completed student contributions keep their submission and review record and can receive a IBDPLabs contributor certificate. Verified time is included only when IBDPLabs can reasonably confirm it.';
+  if(p)p.textContent='Completed student contributions keep their submission and review record and can receive an IBDPLabs contribution certificate. Verified time is included only when IBDPLabs can reasonably confirm it.';
   prepareReveal(section);
 }
 
