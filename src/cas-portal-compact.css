@@ -152,3 +152,48 @@
 #ll-contributor-root .cas-mentor-confirm input{flex:none;width:18px;height:18px;accent-color:var(--llc-purple)}
 #ll-contributor-root form[data-role-aware-review] button[type=submit],#ll-contributor-root form[data-promotion-supervisor-review] button[type=submit]{background:var(--llc-purple)!important;color:white!important;min-height:44px;box-shadow:none!important}
 @media(max-width:650px){#ll-contributor-root .ll-review-experience .ll-role-review-grid{grid-template-columns:1fr!important}#ll-contributor-root .cas-teacher-dashboard{padding:14px!important}}
+
+/* Teacher studio: expressive subject accents, readable student cards, quiet motion. */
+#ll-contributor-root .cas-teacher-dashboard{background:linear-gradient(115deg,var(--llc-card),var(--llc-soft))!important;border-radius:22px;padding:24px!important}
+#ll-contributor-root .cas-teacher-heading{display:flex;align-items:center;gap:15px;min-width:0}
+#ll-contributor-root .cas-teacher-emblem{width:58px;height:58px;flex:none;border-radius:18px;display:grid;place-items:center;color:var(--llc-purple);background:var(--llc-card);border:1px solid var(--llc-line);box-shadow:0 4px 16px color-mix(in srgb,var(--llc-purple) 10%,transparent)}
+#ll-contributor-root .cas-teacher-emblem svg{width:28px;height:28px}
+#ll-contributor-root .cas-teacher-dashboard h2{letter-spacing:-.035em;font-weight:800}
+#ll-contributor-root .cas-teacher-actions{margin-top:8px;gap:10px}
+#ll-contributor-root .cas-teacher-actions button{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:12px;font-weight:750;padding:11px 16px}
+#ll-contributor-root .cas-teacher-actions .secondary{background:var(--llc-card);border:1px solid var(--llc-line);color:var(--llc-ink)}
+#ll-contributor-root .ll-teacher-student-browser{grid-template-columns:minmax(275px,350px) minmax(0,1fr);gap:20px}
+#ll-contributor-root :is(.ll-teacher-student-roster,.ll-teacher-selected-head){border:1px solid var(--llc-line);background:var(--llc-card);border-radius:18px;box-shadow:none;color:var(--llc-ink)}
+#ll-contributor-root .ll-teacher-student-roster{top:145px;padding:16px}
+#ll-contributor-root :is(.ll-teacher-roster-head>span,.ll-teacher-selected-head>div>span){font-size:.7rem;color:var(--llc-purple);letter-spacing:.075em}
+#ll-contributor-root :is(.ll-teacher-roster-head p,.ll-teacher-selected-head p){font-size:.85rem;line-height:1.5;color:var(--muted,var(--llc-ink))}
+#ll-contributor-root .ll-teacher-roster-counts span{font-size:.75rem;padding:7px 10px;color:var(--llc-ink);background:var(--llc-soft)}
+#ll-contributor-root .ll-teacher-roster-counts span b{color:inherit}
+#ll-contributor-root .ll-teacher-roster-counts .is-action{background:#ffefdb;color:#8e4a0b}
+#ll-contributor-root .ll-teacher-roster-list{gap:9px}
+#ll-contributor-root .ll-teacher-roster-list button{grid-template-columns:42px minmax(0,1fr);gap:6px 10px;padding:12px;min-height:76px;border:1px solid var(--llc-line);border-radius:14px;background:var(--llc-card);color:var(--llc-ink);text-align:left}
+#ll-contributor-root .ll-teacher-roster-list button>i{grid-row:1/3;width:42px;height:42px;border-radius:14px;background:var(--llc-soft);color:var(--llc-purple);font-size:.88rem}
+#ll-contributor-root .ll-teacher-roster-list button>span b{font-size:.92rem;line-height:1.35;white-space:normal;overflow-wrap:anywhere}
+#ll-contributor-root .ll-teacher-roster-list button>span small{font-size:.77rem;color:var(--muted,var(--llc-ink));white-space:normal;overflow-wrap:anywhere}
+#ll-contributor-root .ll-teacher-roster-list button>em{grid-column:2;justify-self:start;font-size:.7rem;padding:4px 8px;white-space:normal}
+#ll-contributor-root .ll-teacher-roster-list button.is-selected{background:var(--llc-soft);border-color:var(--llc-purple);box-shadow:inset 3px 0 var(--llc-purple)}
+#ll-contributor-root .ll-teacher-roster-list button.is-selected>i{background:var(--llc-purple);color:var(--llc-card)}
+#ll-contributor-root .ll-teacher-selected-head h2{font-size:1.5rem;font-weight:800}
+#ll-contributor-root .ll-teacher-selected-actions>em{font-size:.75rem;padding:7px 10px}
+#ll-contributor-root .ll-teacher-selected-actions button{min-height:44px;background:var(--llc-card);border-color:var(--llc-line);color:var(--llc-ink)}
+#ll-contributor-root .ll-teacher-zone-roster-mode .ll-assigned-docs button.is-current-docx{background:var(--llc-soft);border-color:var(--llc-purple)}
+#ll-contributor-root .ll-current-docx-badge{font-size:.7rem;background:var(--llc-soft);color:var(--llc-purple)}
+#ll-contributor-root .ll-teacher-student-state-note :is(b,span){font-size:.84rem;line-height:1.5}
+#ll-contributor-root .ll-teacher-roster-search input{background:var(--llc-card);border-color:var(--llc-line);color:var(--llc-ink);min-height:44px}
+#ll-contributor-root :is(.cas-teacher-actions button,.ll-teacher-roster-list button):focus-visible{outline:3px solid var(--llc-purple);outline-offset:3px}
+.ll-reviewer-specialization-dialog{font-family:Nunito,Inter,system-ui,sans-serif}
+.ll-reviewer-specialization-option{border-radius:16px;align-items:center}
+.ll-reviewer-specialization-option i{background:#efe9fa;color:#6344a5}
+html:has(.ll-contrib-page[data-cas-subject=biology]) .ll-reviewer-specialization-option i{background:#e5f3eb;color:#20724d}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){
+ #ll-contributor-root :is(.cas-teacher-actions button,.ll-teacher-roster-list button){transition:transform 160ms ease,box-shadow 160ms ease,border-color 160ms ease}
+ #ll-contributor-root :is(.cas-teacher-actions button,.ll-teacher-roster-list button):hover{transform:translateY(-2px);border-color:var(--llc-purple);box-shadow:0 5px 15px color-mix(in srgb,var(--llc-purple) 10%,transparent)!important}
+}
+@media(prefers-reduced-motion:no-preference){#ll-contributor-root .cas-teacher-dashboard{animation:casTeacherEnter 220ms ease both}@keyframes casTeacherEnter{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
+@media(max-width:900px){#ll-contributor-root .ll-teacher-student-browser{grid-template-columns:1fr}#ll-contributor-root .ll-teacher-student-roster{position:static}}
+@media(max-width:600px){#ll-contributor-root .cas-teacher-dashboard{padding:16px!important}#ll-contributor-root .cas-teacher-emblem{width:44px;height:44px;border-radius:12px}#ll-contributor-root .cas-teacher-emblem svg{width:22px;height:22px}#ll-contributor-root .cas-teacher-heading{gap:10px}#ll-contributor-root .ll-teacher-selected-head{flex-wrap:wrap}#ll-contributor-root .ll-teacher-selected-actions{flex-direction:row;align-items:center}}
