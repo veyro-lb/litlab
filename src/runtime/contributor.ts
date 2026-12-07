@@ -114,6 +114,7 @@ import '../contributor-promotion-teacher-evidence-sync';
 
 // Keep the live-chat dialog inside the viewport after every contributor/admin styling layer.
 import '../contributor-chat-frame.css';
+import '../cas-portal-compact.css';
 
 restorePromotionRefreshRegistrationGuard();
 restorePromotionMutationObserver();
