@@ -304,7 +304,10 @@ function renderGuide(){
     const hero=p.querySelector('.ll-contrib-hero');hero?.after(guide);if(!guide.isConnected)p.prepend(guide);
   }
   const info=flowInfo(activeRole,host,app);guide.dataset.tone=info.tone;guide.dataset.flow=info.flow;
-  const html=`<span class="ll-contributor-toc-heading">On this ${activeRole?'workspace':'page'}</span><em class="ll-contributor-toc-state">${esc(info.label)}</em><div class="ll-contributor-toc-links">${links.map(buttonMarkup).join('')}</div><div class="ll-contributor-toc-toast" data-contributor-toc-toast role="status" aria-live="polite" hidden></div>`;
+  const compact=activeRole==='student'&&Boolean(app);
+  const primaryKeys=new Set(['status','submission','teacher-feedback','completion','application']);
+  const secondary=compact?links.filter(item=>!primaryKeys.has(item.key)):[];const main=compact?links.filter(item=>primaryKeys.has(item.key)):links;
+  const html=`<span class="ll-contributor-toc-heading">${compact?'My CASLab':activeRole?'Workspace':'CASLab'}</span><em class="ll-contributor-toc-state">${esc(info.label)}</em><div class="ll-contributor-toc-links">${main.map(buttonMarkup).join('')}${secondary.length?`<details class="cas-more-nav"><summary>More</summary><div>${secondary.map(buttonMarkup).join('')}</div></details>`:''} </div><div class="ll-contributor-toc-toast" data-contributor-toc-toast role="status" aria-live="polite" hidden></div>`;
   if(guide.dataset.signature!==html){guide.dataset.signature=html;guide.innerHTML=html}
   if(activeRole==='student')window.dispatchEvent(new CustomEvent('litlab:contributor-guide-rendered'));
   else requestAnimationFrame(syncCurrentFromScroll);
