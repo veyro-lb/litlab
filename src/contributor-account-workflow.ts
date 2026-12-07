@@ -51,7 +51,7 @@ function addRelationshipFields(form:HTMLFormElement){
     const block=document.createElement('div');
     block.dataset.studentSupervision='true';
     block.className='ll-contrib-supervision-block';
-    block.innerHTML=`<label><span>Will a teacher, CAS coordinator or mentor oversee your contribution?</span><select name="student_supervision" required><option value="">Select one</option><option value="yes">Yes — I already have someone overseeing it</option><option value="not_yet">Not yet — I plan to arrange someone</option><option value="no">No — not currently</option></select></label><label data-mentor-email hidden><span>Mentor / coordinator email</span><input type="email" name="mentor_email" maxlength="254" placeholder="mentor@school.edu"/><small>Use the email of the teacher, CAS coordinator or mentor overseeing this contribution.</small></label>`;
+    block.innerHTML=`<label><span>Do you have a mentor?</span><select name="student_supervision" required><option value="">Select one</option><option value="yes">Yes</option><option value="not_yet">Not yet</option><option value="no">No</option></select></label><label data-mentor-email hidden><span>Mentor / coordinator email</span><input type="email" name="mentor_email" maxlength="254" placeholder="mentor@school.edu"/><small>Use your mentor’s own email address.</small></label>`;
     student.appendChild(block);
   }
 
@@ -72,7 +72,7 @@ function applyRoleRequirements(form:HTMLFormElement,role:ApplicantType){
   const cas=form.querySelector<HTMLElement>('[data-cas-fields]');
   if(student)student.hidden=role!=='student';
   if(teacher)teacher.hidden=role!=='teacher';
-  if(cas)cas.hidden=role!=='student';
+
 
   const contributionType=form.querySelector<HTMLSelectElement>('select[name="contribution_type"]');
   if(contributionType){
@@ -97,11 +97,12 @@ function applyRoleRequirements(form:HTMLFormElement,role:ApplicantType){
   setRequired(casIntent,role==='student');
   setRequired(form.querySelector<HTMLInputElement>('input[name="subject_taught"]'),role==='teacher');
   setRequired(supervision,role==='student');
-  if(mentorWrap)mentorWrap.hidden=role!=='student'||supervisionValue==='no'||!supervisionValue;
+  if(mentorWrap)mentorWrap.hidden=role!=='student'||supervisionValue!=='yes';
   setRequired(mentor,role==='student'&&supervisionValue==='yes');
   setRequired(mentee,role==='teacher');
 
   const requireCas=role==='student'&&casIntentValue==='yes';
+  if(cas)cas.hidden=!requireCas;
   setRequired(form.querySelector<HTMLTextAreaElement>('textarea[name="cas_goal"]'),requireCas);
   setRequired(form.querySelector<HTMLTextAreaElement>('textarea[name="cas_impact"]'),requireCas);
   setRequired(form.querySelector<HTMLTextAreaElement>('textarea[name="cas_success"]'),requireCas);
@@ -123,7 +124,7 @@ function addSignedInBanner(form:HTMLFormElement){
   state.dataset.contributorAccountState='true';
   state.className='ll-contrib-account-state';
   const email=accountEmail();
-  state.innerHTML=`<span>✓</span><div><b>Signed in${email?` as ${esc(email)}`:''}</b><small>Your application, review result and private contributor chat will stay saved to this ibdplabs account.</small></div>`;
+  state.innerHTML=`<span>✓</span><div><b>Signed in${email?` as ${esc(email)}`:''}</b><small>Your work and feedback are private to this account.</small></div>`;
   form.before(state);
 }
 
