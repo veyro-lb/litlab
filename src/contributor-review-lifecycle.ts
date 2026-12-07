@@ -56,23 +56,18 @@ function ensureStudentPath(data:Pipeline){
 function updateFinalControl(form:HTMLFormElement,data:Pipeline){
   const select=form.querySelector<HTMLSelectElement>('select[name="version"]');const submit=form.querySelector<HTMLButtonElement>('button[type="submit"]');if(!select||!submit)return;
   if(data.mentor_required){
-    if(!submit.disabled&&submit.textContent!=='Submit DOCX to teacher')submit.textContent='Submit DOCX to teacher';
+    if(!submit.disabled&&submit.textContent!=='Send to teacher for review')submit.textContent='Submit DOCX to teacher';
     return;
   }
-  let helper=form.querySelector<HTMLElement>('[data-final-submission-helper]');
-  if(!helper){helper=document.createElement('div');helper.dataset.finalSubmissionHelper='true';helper.className='ll-final-submission-helper';select.closest('label')?.after(helper);helper.addEventListener('click',event=>{const target=event.target instanceof Element?event.target:null;if(!target?.closest('[data-mark-final]'))return;select.value='Final submission';select.dispatchEvent(new Event('change',{bubbles:true}));updateFinalControl(form,data)})}
-  const final=select.value==='Final submission';
-  const markup=`<div><b>${final?'✓ Marked as FINAL submission':'Is this the version you want LitLab to judge as final?'}</b><span>${final?'Admin completion will use this DOCX after the required review path finishes.':'Choose Final submission only when this is the version you want carried through admin review for completion.'}</span></div>${final?'<button type="button" data-mark-final class="is-final">FINAL selected</button>':'<button type="button" data-mark-final>Mark as FINAL</button>'}`;
-  const signature=`direct|${final}`;
-  if(helper.dataset.lifecycleSignature!==signature||helper.innerHTML!==markup){helper.dataset.lifecycleSignature=signature;helper.innerHTML=markup}
-  const text=final?'Submit FINAL DOCX to LitLab':'Submit DOCX to LitLab';if(!submit.disabled&&submit.textContent!==text)submit.textContent=text;
+  form.querySelector('[data-final-submission-helper]')?.remove();
+  const text=select.value==='Final submission'?'Submit final resource':'Submit for review';if(!submit.disabled&&submit.textContent!==text)submit.textContent=text;
 }
 
 function decorateUpload(data:Pipeline){
   const form=document.querySelector<HTMLFormElement>(`.ll-docx-form[data-docx-upload="${CSS.escape(data.application_id)}"]`);if(!form)return;
   let routeBox=form.querySelector<HTMLElement>('[data-upload-route-box]');
   if(!routeBox){routeBox=document.createElement('div');routeBox.dataset.uploadRouteBox='true';routeBox.className='ll-upload-route-box';form.prepend(routeBox)}
-  const routeMarkup=data.mentor_required?`<b>Where will this DOCX go?</b><span><strong>First:</strong> ${esc(teacherName(data))}. <strong>Then:</strong> either back to you for revisions, or to LitLab admin if the teacher approves it.</span>`:'<b>Where will this DOCX go?</b><span>No teacher is selected, so this document goes directly to LitLab admin for review.</span>';
+  const routeMarkup=data.mentor_required?`<span>Reviewer: <strong>${esc(teacherName(data))}</strong> · IBDPLabs makes the final decision.</span>`:'<span>Reviewer: <strong>IBDPLabs team</strong></span>';
   const routeSignature=`${Boolean(data.mentor_required)}|${teacherName(data)}`;
   if(routeBox.dataset.lifecycleSignature!==routeSignature||routeBox.innerHTML!==routeMarkup){routeBox.dataset.lifecycleSignature=routeSignature;routeBox.innerHTML=routeMarkup}
   updateFinalControl(form,data);
