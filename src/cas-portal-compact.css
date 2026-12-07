@@ -315,3 +315,8 @@ html:has(.ll-contrib-page[data-cas-subject=biology]) .ll-reviewer-specialization
 .admin-contrib-quick-queues button:hover,.admin-contrib-quick-queues button:focus-visible{border-color:#9c7644}
 .admin-contributors-page:has(.admin-contrib-quick-queues) .admin-contrib-stats{display:none}
 @media(max-width:600px){.admin-contrib-quick-queues{grid-template-columns:1fr;gap:8px}.admin-contrib-quick-queues button{min-height:58px;padding:12px}}
+
+#ll-contributor-root .cas-record-add{border:1px solid var(--llc-line);border-radius:12px;padding:12px 14px;margin:12px 0;background:var(--llc-card)}
+#ll-contributor-root .cas-record-add>summary{font-weight:750;color:var(--llc-purple);cursor:pointer;min-height:26px}
+#ll-contributor-root .cas-record-add[open]>summary{margin-bottom:14px}
+#ll-contributor-root .cas-record-add .ll-v3-form-actions button{min-height:44px}
