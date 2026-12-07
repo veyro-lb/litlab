@@ -55,8 +55,9 @@ function ensureStudentPath(data:Pipeline){
 
 function updateFinalControl(form:HTMLFormElement,data:Pipeline){
   const select=form.querySelector<HTMLSelectElement>('select[name="version"]');const submit=form.querySelector<HTMLButtonElement>('button[type="submit"]');if(!select||!submit)return;
+  form.querySelector('[data-final-submission-helper]')?.remove();
   if(data.mentor_required){
-    if(!submit.disabled&&submit.textContent!=='Send to teacher for review')submit.textContent='Submit DOCX to teacher';
+    if(!submit.disabled&&submit.textContent!=='Send to teacher for review')submit.textContent='Send to teacher for review';
     return;
   }
   form.querySelector('[data-final-submission-helper]')?.remove();
