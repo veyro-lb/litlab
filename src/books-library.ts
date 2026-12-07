@@ -75,7 +75,7 @@ function renderLibrary(page:HTMLElement){
     <section class="books-library-note"><span>01</span><div><b>One profile at a time.</b><p>This library will grow as each studied-work document is added. The structure is already reusable, so later books can slot into the same system without changing how students navigate.</p></div></section>`;
 
   page.querySelectorAll<HTMLButtonElement>('[data-open-book]').forEach(btn=>btn.addEventListener('click',()=>{
-    const profile=bookProfiles.find(p=>p.id===btn.dataset.openBook);if(profile)location.hash=bookHash(profile.id);
+    const profile=bookProfiles.find(p=>p.id===btn.dataset.openBook);if(profile){location.hash=bookHash(profile.id);renderProfile(page,profile);page.dataset.bookRoute=bookHash(profile.id);}
   }));
   const input=page.querySelector<HTMLInputElement>('[data-book-search]');
   input?.addEventListener('input',()=>{
@@ -127,7 +127,7 @@ function renderProfile(page:HTMLElement,profile:BookProfile){
     ${poetry?renderPoetryPractice(poetry):''}
     <section id="book-review" class="book-section"><div class="book-section-head"><span>10 • REVIEW</span><h2>Common misunderstandings and ${poetry?'poetry':'book'} FAQs.</h2></div><div class="book-review-grid"><div><h3>Common misunderstandings</h3>${profile.misunderstandings.map((x,i)=>`<article><span>${i+1}</span><p>${esc(x)}</p></article>`).join('')}</div><div><h3>${poetry?'Poetry':'Book'} FAQs</h3>${profile.faqs.map(x=>`<details><summary>${esc(x.q)}<b>+</b></summary><p>${esc(x.a)}</p></details>`).join('')}</div></div><div class="book-finish-card"><span>${esc(profile.title.split(';')[0].trim().toUpperCase())} • PROFILE COMPLETE</span><h3>Use the profile to find evidence, not replace rereading.</h3><p>The strongest revision combines this map with your own copy, annotations, class discussion, and teacher priorities.</p><button type="button" class="btn primary ${isReviewed?'reviewed':''}" data-mark-book>${isReviewed?'✓ Profile reviewed':'Mark profile reviewed'}</button></div></section>`;
 
-  page.querySelectorAll<HTMLButtonElement>('[data-back-library]').forEach(btn=>btn.addEventListener('click',()=>{location.hash='books'}));
+  page.querySelectorAll<HTMLButtonElement>('[data-back-library]').forEach(btn=>btn.addEventListener('click',()=>{location.hash='books';renderLibrary(page);page.dataset.bookRoute='#books';window.scrollTo({top:0,behavior:'auto'})}));
   page.querySelectorAll<HTMLButtonElement>('[data-jump]').forEach(button=>button.addEventListener('click',()=>{
     const section=document.getElementById(button.dataset.jump||'');
     if(!section)return;
@@ -144,7 +144,6 @@ function renderProfile(page:HTMLElement,profile:BookProfile){
   page.querySelector<HTMLButtonElement>('[data-share-book]')?.addEventListener('click',async event=>{const button=event.currentTarget as HTMLButtonElement;try{await navigator.clipboard.writeText(new URL(bookHash(profile.id),location.href).href);button.textContent='Link copied'}catch{window.prompt('Copy this guide link',new URL(bookHash(profile.id),location.href).href)}});
   if(poetry)bindPoetryPractice(page,poetry);
   bindMomentFilters(page);
-  page.querySelectorAll<HTMLButtonElement>('[data-share-poem]').forEach(button=>button.addEventListener('click',async()=>{const url=new URL(bookHash(profile.id,button.dataset.sharePoem),location.href).href;try{await navigator.clipboard.writeText(url);button.textContent='Link copied'}catch{window.prompt('Copy this poem link',url)}}));
   window.scrollTo({top:0,behavior:reduceMotion()?'auto':'smooth'});
 }
 
@@ -217,7 +216,6 @@ function renderBookMoments(profile: BookProfile) {
             <div class="book-poem-close-reading">
               <span>TRY A CLOSE READING</span><p>${esc(moment.reading.focus)}</p>
             </div>`:''}
-            ${poetry?`<button type="button" class="btn secondary" data-share-poem="${esc(poemSlug(moment.title))}">Copy poem link</button>`:'' }
             ${moment.paper2?`<div><span>${poetry?'COMPARISON IDEA':'PAPER 2 USE'}</span><p>${esc(moment.paper2)}</p></div>`:''}
           </div>
         </details>`;
@@ -347,11 +345,12 @@ function bindMomentFilters(page: HTMLElement) {
 
 function sync(){
   if(route()!=='books')return;
-  const page=document.querySelector<HTMLElement>('#main > .page');
+  const host=document.querySelector<HTMLElement>('main[data-litlab-special-route-host][data-route="books"]');
+  const page=host?.querySelector<HTMLElement>(':scope > .page');
   if(!page)return;
   const params=bookParams(),profile=bookProfiles.find(p=>p.id===params.get('work'));
   const key=location.hash;
-  if(page.dataset.bookRoute===key&&page.dataset.booksEnhanced==='true')return;
+  if(page.dataset.bookRoute===key&&page.dataset.booksEnhanced==='true'&&page.querySelector('.books-hero,.book-profile-hero'))return;
   page.dataset.bookRoute=key;
   if(profile){page.dataset.booksEnhanced='true';renderProfile(page,profile);
     const slug=params.get('poem');
@@ -359,6 +358,8 @@ function sync(){
   }else renderLibrary(page);
 }
 let pending=false;function schedule(){if(pending)return;pending=true;requestAnimationFrame(()=>{pending=false;sync()})}
-const root=document.getElementById('root');if(root)new MutationObserver(schedule).observe(root,{childList:true,subtree:true});
+new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
+window.addEventListener('litlab:feature-ready',schedule);
+window.addEventListener('pageshow',schedule);
 window.addEventListener('hashchange',()=>setTimeout(schedule,90));
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
