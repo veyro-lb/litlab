@@ -23,7 +23,8 @@ function headers(){
 }
 
 function pageMarkup(){
-  return `<main class="ll-contrib-page">
+  let bio=false;try{bio=sessionStorage.getItem('ibdplabs:contribution-subject')==='biology'}catch{}
+  return `<main class="ll-contrib-page" data-cas-subject="${bio?'biology':'english'}">
     <header class="ll-contrib-topbar">
       <button type="button" class="ll-contrib-brand" data-contrib-home aria-label="Back to IBDPLabs home"><span class="ll-contrib-mark">CAS</span><b>CAS<span>Lab</span></b></button>
       <button type="button" class="ll-contrib-back" data-contrib-home>← Back to IBDPLabs</button>
@@ -32,7 +33,7 @@ function pageMarkup(){
     <section class="ll-contrib-hero">
       <div class="ll-contrib-hero-copy">
         <span class="ll-contrib-kicker">CASLab · IBDPLabs Contributor Program</span>
-        <h1>CASLab.<br/><em>Build something that matters.</em></h1>
+        <h1>CASLab.<br/><em>${bio?'Biology contributions':'English &amp; Biology contributions'}</em></h1>
         <p>CASLab welcomes DP students who want to contribute high-quality English or Biology resources and teachers who want to review or mentor content. Student contributions can also be structured as a meaningful CAS experience when approved by the student’s school.</p>
         <div class="ll-contrib-actions"><a href="#contribute-apply" class="ll-contrib-primary">Apply to contribute</a><a href="#contribute-cas" class="ll-contrib-secondary">See the CAS pathway</a></div>
         <p class="ll-contrib-disclaimer"><b>Important:</b> IBDPLabs cannot approve CAS on behalf of a school. Students should discuss the experience with their CAS coordinator before relying on it for CAS.</p>
@@ -137,6 +138,7 @@ function syncRole(form:HTMLFormElement){
 async function submitApplication(form:HTMLFormElement){
   const status=form.querySelector<HTMLElement>('#ll-contributor-status');
   const button=form.querySelector<HTMLButtonElement>('button[type="submit"]');
+  if(!accessToken()){if(status){status.textContent='Sign in before applying.';status.dataset.state='error'}return}
   const data=new FormData(form);
   if(String(data.get('website')||'').trim())return;
   const last=Number(localStorage.getItem(SUBMIT_COOLDOWN_KEY)||0);
