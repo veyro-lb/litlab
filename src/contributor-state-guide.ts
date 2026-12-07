@@ -170,7 +170,7 @@ function genericSections(){
   const links:SectionLink[]=[];
   addOpen(links,'Overview',heroSection(),'overview');
   addOpen(links,'Roles',rolesSection(),'roles');
-  addOpen(links,'CAS',casSection(),'cas');
+  addOpen(links,'How it works',casSection(),'cas');
   addAction(links,'Application','application','application');
   return links;
 }
@@ -178,12 +178,8 @@ function studentSections(host:HTMLElement,app:WorkspaceRow|null){
   const links:SectionLink[]=[];const flow=studentFlow(host,app);
   if(flow==='not-applied'){
     addOpen(links,'Overview',heroSection(),'overview');
-    addOpen(links,'CAS',casSection(),'cas');
+    addOpen(links,'How it works',casSection(),'cas');
     addStudentApplication(links);
-    addLocked(links,'Journey','journey','Your contribution journey appears after you submit an application.');
-    addLocked(links,'Workspace','workspace','Submit an application and wait for LitLab approval first.');
-    addLocked(links,'Submission','submission','Submission opens after your application is approved.');
-    addLocked(links,'Teacher feedback','teacher-feedback','Teacher feedback appears after you submit work and a teacher reviews it.');
     return links;
   }
 
@@ -193,7 +189,7 @@ function studentSections(host:HTMLElement,app:WorkspaceRow|null){
   addOpenOrLocked(links,'Orientation',orientationSection(host),'orientation','The contributor orientation is still loading.');
 
   if(flow==='pending'){
-    addLocked(links,'Project','project','Available after LitLab approves your application.');
+    addLocked(links,'Project','project','Available after the IBDPLabs team approves your application.');
     addLocked(links,'Tasks','tasks','Tasks are assigned after approval.');
     addLocked(links,'Submission','submission','Word submission is locked while your application is awaiting approval.');
     addLocked(links,'Teacher feedback','teacher-feedback','Feedback appears after approved work is submitted and reviewed.');
@@ -210,13 +206,13 @@ function studentSections(host:HTMLElement,app:WorkspaceRow|null){
     return links;
   }
 
-  addOpenOrLocked(links,'Project',projectSection(host),'project','LitLab is still preparing the project brief.');
+  addOpenOrLocked(links,'Project',projectSection(host),'project','the IBDPLabs team is still preparing the project brief.');
   addOpenOrLocked(links,'Tasks',tasksSection(host),'tasks','No task section is available yet.');
   if(flow==='revision')addOpenOrLocked(links,'Revisions',revisionsSection(host),'revisions','The revision request is loading.');
   else addOpenOrLocked(links,'Revisions',revisionsSection(host),'revisions','No revision section is available yet.');
 
   if(flow==='waiting-teacher')addLocked(links,'Submission','submission','Your latest DOCX is with your teacher. Wait for the teacher response before uploading again.');
-  else if(flow==='waiting-admin')addLocked(links,'Submission','submission','Teacher review is complete and LitLab is doing final review. Upload again only if LitLab requests changes.');
+  else if(flow==='waiting-admin')addLocked(links,'Submission','submission','Teacher review is complete and the IBDPLabs team is doing final review. Upload again only if the IBDPLabs team requests changes.');
   else if(flow==='submitted')addLocked(links,'Submission','submission','A submission is already in review. Wait for feedback before sending another version.');
   else if(flow==='completed')addOpenOrLocked(links,'Submission history',submissionSection(host),'submission','No saved submission history is available.');
   else addOpenOrLocked(links,'Submission',submissionSection(host),'submission','The submission area is not available yet.');
@@ -241,9 +237,6 @@ function teacherSections(host:HTMLElement,app:WorkspaceRow|null){
   if(flow==='not-applied'){
     addOpen(links,'Overview',heroSection(),'overview');
     addAction(links,'Application','application','application');
-    addLocked(links,'Assigned students','assigned-students','Apply and receive LitLab approval before student assignments can appear.');
-    addLocked(links,'Review student','review-student','Reviews unlock after approval and a student assignment.');
-    addLocked(links,'Review history','review-history','Review history appears after you submit your first teacher review.');
     return links;
   }
 
@@ -260,18 +253,18 @@ function teacherSections(host:HTMLElement,app:WorkspaceRow|null){
     return links;
   }
   if(flow==='closed'){
-    addLocked(links,'Application','application','This Teacher reviewer application is closed. Contact LitLab if you need clarification.');
+    addLocked(links,'Application','application','This Teacher reviewer application is closed. Contact the IBDPLabs team if you need clarification.');
     addLocked(links,'Assigned students','assigned-students','This reviewer application is closed.');
     addLocked(links,'Review student','review-student','This reviewer application is closed.');
     addOpen(links,'Messages',messageSection(),'messages');
     return links;
   }
-  if(flow==='application-update')addOpenOrLocked(links,'Application update',revisionsSection(host),'application-update','LitLab requested an application update.');
+  if(flow==='application-update')addOpenOrLocked(links,'Application update',revisionsSection(host),'application-update','The IBDPLabs team requested an application update.');
 
   addOpenOrLocked(links,'Assigned students',teacherZone(host),'assigned-students',flow==='ready'?'No student has been assigned yet.':'The assigned-student area is not available yet.');
   const reviewForm=activeTeacherReviewForm(host);
   if(visible(reviewForm))addOpen(links,'Review student',reviewForm,'review-student');
-  else addLocked(links,'Review student','review-student',flow==='waiting-student'?'Waiting for the assigned student to upload a current DOCX.':flow==='caught-up'?'No student review is waiting right now.':'A review will unlock when LitLab assigns student work.');
+  else addLocked(links,'Review student','review-student',flow==='waiting-student'?'Waiting for the assigned student to upload a current DOCX.':flow==='caught-up'?'No student review is waiting right now.':'A review will unlock when the IBDPLabs team assigns student work.');
 
   if(visible(teacherHistory(host)))addOpen(links,'Review history',teacherHistory(host),'review-history');
   else addLocked(links,'Review history','review-history','Review history appears after you submit a teacher review.');
