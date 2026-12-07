@@ -39,7 +39,15 @@ import './dark-mode-audit';
 import './special-route-framing-fix';
 import './topbar-layout-stability.css';
 
-type Feature='assessments'|'books'|'essays'|'toolkit'|'contributor';
+// Keep each dynamic import in its own loader so Vite preloads the CSS for that feature.
+const featureLoaders = {
+  assessments: () => import('./runtime/assessments'),
+  books: () => import('./runtime/books'),
+  essays: () => import('./runtime/essays'),
+  toolkit: () => import('./runtime/toolkit'),
+  contributor: () => import('./runtime/contributor'),
+};
+type Feature = keyof typeof featureLoaders;
 
 const featureLoads=new Map<Feature,Promise<unknown>>();
 const currentRoute=()=>location.hash.replace(/^#/,'').split('?')[0].split('#')[0].trim().toLowerCase()||'home';
@@ -55,11 +63,7 @@ function featureForRoute(route:string):Feature|null{
 
 function loadFeature(feature:Feature){
   const existing=featureLoads.get(feature);if(existing)return existing;
-  const promise=feature==='assessments'?import('./runtime/assessments')
-    :feature==='books'?import('./runtime/books')
-    :feature==='essays'?import('./runtime/essays')
-    :feature==='toolkit'?import('./runtime/toolkit')
-    :import('./runtime/contributor');
+  const promise=featureLoaders[feature]();
   featureLoads.set(feature,promise);
   // A transient chunk/network failure must not poison this feature for the rest of the session.
   // Removing the rejected promise lets the next navigation retry without requiring a full reload.

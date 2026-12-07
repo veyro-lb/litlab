@@ -123,7 +123,11 @@ try{
       }
     }
     const main=document.querySelector('main#main,main[data-litlab-special-route-host],main[data-litlab-react-main]');
+    const essayGrid=main?.querySelector('.essays-choice-grid');
+    const essayLayout=essayGrid&&getComputedStyle(essayGrid);
     return {
+      essayCards:essayGrid?.querySelectorAll('.essays-choice').length||0,
+      essayColumns:essayLayout?.display==='grid'?essayLayout.gridTemplateColumns.split(' ').length:0,
       title:document.title,
       viewportWidth,
       scrollWidth,
@@ -176,6 +180,9 @@ try{
       report.push(row);
       if(audit.overflow)failures.push(`${route} (${viewport.name}) has horizontal document overflow: ${audit.scrollWidth}px > ${audit.viewportWidth}px`);
       if(!audit.hasMain||audit.mainTextLength<20)failures.push(`${route} (${viewport.name}) did not render a usable main surface`);
+      if(route==='essays'&&(audit.essayCards!==2||audit.essayColumns!==(viewport.mobile?1:2))){
+        failures.push(`Essays (${viewport.name}) did not render both cards in the styled grid`);
+      }
       if(audit.featureLoading)failures.push(`${route} (${viewport.name}) still reports feature bundle "${audit.featureLoading}" as loading`);
       for(const error of runtimeErrors)failures.push(`${route} (${viewport.name}) browser exception: ${error}`);
       console.log(`${viewport.name.padEnd(7)} ${route.padEnd(19)} width ${audit.viewportWidth}/${audit.scrollWidth} main ${audit.mainTextLength} chars${auth.present?' auth-ok':''}${audit.overflow?' OVERFLOW':''}`);
