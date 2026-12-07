@@ -65,11 +65,11 @@ function ensurePortal(form:HTMLFormElement){
   if(!card||!workspace)return;
   const portal=document.createElement('section');
   portal.className='ll-docx-upload-session';portal.dataset.docxUploadSession='true';
-  portal.innerHTML='<div class="ll-docx-upload-session-bar"><div><span>WORD DOCUMENT UPLOAD</span><b>Your selected file is protected from page refreshes.</b></div><button type="button" data-docx-session-cancel>Cancel</button></div>';
+  portal.innerHTML='<div class="ll-docx-upload-session-bar"><div><span>WORD DOCUMENT UPLOAD</span><b>Your file is ready. Confirm the checklist and send it for review.</b></div><button type="button" data-docx-session-cancel>Cancel upload</button></div>';
   workspace.insertAdjacentElement('afterend',portal);portal.appendChild(card);activePortal=portal;
   document.documentElement.setAttribute('data-litlab-docx-upload-session','true');
-  portal.querySelector('[data-docx-session-cancel]')?.addEventListener('click',()=>{if(uploading)return;endPortal();window.dispatchEvent(new CustomEvent('litlab:contributor-workspace-updated'))});
-  requestAnimationFrame(()=>portal.scrollIntoView({behavior:'smooth',block:'center'}));
+  portal.querySelector('[data-docx-session-cancel]')?.addEventListener('click',()=>{if(uploading)return;form.reset();setState(form,'');const grid=workspace.querySelector<HTMLElement>('.ll-workspace-grid');if(grid&&!grid.querySelector('.ll-workspace-docs'))grid.appendChild(card);endPortal();window.dispatchEvent(new CustomEvent('litlab:contributor-workspace-updated'))});
+  requestAnimationFrame(()=>portal.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));
 }
 
 async function cleanup(path:string){
@@ -104,7 +104,7 @@ async function submitDocx(form:HTMLFormElement,applicationId:string){
   const path=`${applicationId}/${uid}/${randomId()}.docx`;
   const originalName=normalizeDocxFileName(file.name);
   uploading=true;if(button){button.disabled=true;button.textContent='Uploading Word document…'}if(cancel)cancel.disabled=true;
-  setState(form,`Uploading ${originalName} privately to LitLab…`);
+  setState(form,`Uploading ${originalName} securely…`);
   try{
     const controller=new AbortController();const timeout=window.setTimeout(()=>controller.abort(),REQUEST_TIMEOUT_MS);
     let upload:Response;
@@ -118,7 +118,7 @@ async function submitDocx(form:HTMLFormElement,applicationId:string){
       await rpc('register_my_litlab_contributor_document',{p_application_id:applicationId,p_storage_path:path,p_original_name:originalName,p_file_size:file.size,p_version_label:String(data.get('version')||'Draft'),p_note:String(data.get('note')||'').trim()||null});
     }catch(error){await cleanup(path);throw error}
 
-    setState(form,`${originalName} submitted successfully. LitLab can now review this version.`,'success');
+    setState(form,`${originalName} submitted successfully. Check Feedback for the review decision.`,'success');
     form.reset();
     window.setTimeout(()=>{endPortal();window.dispatchEvent(new CustomEvent('litlab:contributor-workspace-updated'))},650);
   }catch(error){
@@ -126,7 +126,7 @@ async function submitDocx(form:HTMLFormElement,applicationId:string){
     const message=error instanceof Error?error.message:'The Word document could not be uploaded. Please retry.';
     setState(form,message,'error');
   }finally{
-    uploading=false;if(button?.isConnected){button.disabled=false;button.textContent='Submit Word document'}if(cancel?.isConnected)cancel.disabled=false;
+    uploading=false;if(button?.isConnected){button.disabled=false;button.textContent='Upload & send for review'}if(cancel?.isConnected)cancel.disabled=false;
   }
 }
 
@@ -135,7 +135,7 @@ document.addEventListener('change',event=>{
   if(!input||input.type!=='file'||input.name!=='docx'||!input.files?.length)return;
   const form=input.closest<HTMLFormElement>('form[data-docx-upload]');if(!form)return;
   const file=input.files[0];const safeName=normalizeDocxFileName(file.name);
-  const renamed=safeName!==file.name?` LitLab will save the filename as ${safeName}.`:'';
+  const renamed=safeName!==file.name?` Saved filename: ${safeName}.`:'';
   ensurePortal(form);setState(form,`${file.name} selected.${renamed} Complete the checklist, then submit.`);
 },true);
 
