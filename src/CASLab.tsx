@@ -1,5 +1,5 @@
 import {useEffect} from 'react';
-import {ArrowLeft, BookOpen, FileText, FlaskConical, Layers, ListChecks, PenLine} from 'lucide-react';
+import {ArrowRight, ArrowLeft, BookOpen, FileText, FlaskConical, Layers, ListChecks, PenLine} from 'lucide-react';
 import './caslab.css';
 
 const pathways = {
@@ -77,10 +77,10 @@ export default function CASLab({page}: {page: string}) {
 
   return <div className="labs-hub caslab-hub" data-cas-path={subject ?? 'all'}>
     {pathway && <a className="cas-back" href="#caslab"><ArrowLeft size={16} aria-hidden="true"/> All contribution pathways</a>}
-    <header className="cas-intro">
-      {pathway && <span className="cas-kicker">CASLab · {pathway.subject}</span>}
-      <h1>{pathway ? `Contribute to ${pathway.lab}` : 'CASLab'}</h1>
-      <p>{pathway ? pathway.overview : 'Choose a subject to create study resources and receive feedback.'}</p>
+    <header className="cas-intro-restored" style={{textAlign:"center",padding:"12px 0 22px",background:"transparent",border:0}}>
+      <span className="cas-kicker" style={{color:'#98631f',fontSize:'.8rem',fontWeight:800,letterSpacing:'.12em'}}>IBDPLABS · CASLAB{pathway?' · '+pathway.subject.toUpperCase():''}</span>
+      <h1 style={{fontSize:'clamp(2rem,4.6vw,3.5rem)',lineHeight:1.12,margin:'12px 0',letterSpacing:'-.04em'}}>{pathway ? `Contribute to ${pathway.lab}` : 'CASLab'}</h1>
+      <p style={{margin:'0 0 12px',color:'var(--muted)'}}>{pathway ? pathway.overview : 'Choose your contribution pathway. One account, one shared contribution system.'}</p>
       {subject && <div className="cas-actions">
         <a className="cas-primary" href="#contribute" onClick={() => rememberContributionSubject(subject)}>Apply or open your workspace</a>
       </div>}
@@ -102,17 +102,18 @@ export default function CASLab({page}: {page: string}) {
         <h3>What to include in your application</h3>
         <p>{pathway.brief}</p>
       </aside>
-    </section> : <div className="cas-grid cas-pathways">
+    </section> : <div className="cas-pathways" style={{display:"grid",gridTemplateColumns:"repeat(auto-fit,minmax(min(100%,280px),1fr))",gap:16,alignItems:"stretch",textAlign:"left"}}>
       {(Object.keys(pathways) as Subject[]).map(key => {
         const {subject: label, summary, icon: Icon} = pathways[key];
         return <article key={key} className="labs-choice" data-lab={key}>
           <Icon size={26} aria-hidden="true"/>
           <h2>{label}</h2><p>{summary}</p>
-          <a className="labs-primary" href={`#caslab/${key}`}>Choose {label}</a>
+          <a className="labs-primary" href={`#caslab/${key}`}>Choose {label} <ArrowRight size={18} aria-hidden="true"/></a>
         </article>;
       })}
     </div>}
 
+    <p style={{textAlign:"center",fontSize:".85rem",color:"var(--muted)",margin:"18px 0 24px"}}>Sign-in required for applications. CAS recognition is decided by your school.</p>
     <ContributionSteps subject={subject}/>
     <div className="cas-footer">
       <p>If you’re doing this for CAS, check with your school’s CAS coordinator.</p>
