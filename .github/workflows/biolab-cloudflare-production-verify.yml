@@ -38,6 +38,21 @@ jobs:
         run: |
           npm run build
           node scripts/biology/preview-readiness/verify-public-build.mjs
+      - name: Install browser for navigation checks
+        run: npx playwright install --with-deps chromium
+      - name: Test public CASLab buttons on desktop and mobile
+        shell: bash
+        run: |
+          set -euo pipefail
+          npm run preview -- --host 127.0.0.1 --port 4173 --strictPort > /tmp/cas-preview.log 2>&1 &
+          preview_pid=$!
+          trap 'kill "$preview_pid" 2>/dev/null || true' EXIT
+          for attempt in $(seq 1 30); do
+            if curl -fsS http://127.0.0.1:4173/ >/dev/null; then break; fi
+            sleep 1
+          done
+          curl -fsS http://127.0.0.1:4173/ >/dev/null
+          node scripts/cas-navigation-smoke.mjs
       - name: Confirm Cloudflare deployed this BioLab release
         shell: bash
         run: |
