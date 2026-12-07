@@ -7,13 +7,12 @@ const GOOGLE_TRIGGER='[data-auth-google],[data-my-contrib-signin],[data-contribu
 
 let redirecting=false;
 
-function returnHashFor(target:Element){
-  if(target.closest('[data-my-contrib-signin],[data-contributor-account-gate]'))return '#contribute';
+function returnHashFor(){
   return location.hash&&!location.hash.includes('access_token=')?location.hash:'#home';
 }
 
-function beginGoogleSignIn(target:Element){
-  sessionStorage.setItem(RETURN_KEY,returnHashFor(target));
+function beginGoogleSignIn(){
+  sessionStorage.setItem(RETURN_KEY,returnHashFor());
   const authorize=new URL(`${SUPABASE_URL}/auth/v1/authorize`);
   authorize.searchParams.set('provider','google');
   authorize.searchParams.set('redirect_to',`${location.origin}${location.pathname}`);
@@ -28,7 +27,7 @@ function interceptGoogleSignIn(event:Event){
   event.stopImmediatePropagation();
   if(redirecting)return;
   redirecting=true;
-  beginGoogleSignIn(source);
+  beginGoogleSignIn();
 }
 
 document.addEventListener('pointerdown',interceptGoogleSignIn,true);

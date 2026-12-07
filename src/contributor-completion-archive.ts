@@ -1,3 +1,4 @@
+import {contributionsForSubject} from './contributor-subject';
 import './contributor-completion-archive.css';
 
 const SUPABASE_URL='https://qdqseajcukfdbfikjptu.supabase.co';
@@ -56,7 +57,7 @@ async function workspaces(force=false){
   if(!force&&Date.now()-cacheAt<CACHE_MS&&cache.length)return cache;
   if(loading)return loading;
   loading=rpc<Workspace[]>('get_my_litlab_contributor_workspace').then(rows=>{
-    cache=Array.isArray(rows)?rows:[];cacheAt=Date.now();
+    cache=contributionsForSubject(Array.isArray(rows)?rows:[]);cacheAt=Date.now();
     window.dispatchEvent(new CustomEvent('litlab:contributor-workspace-data',{detail:{workspaces:cache,source:'completion-archive'}}));
     return cache;
   }).finally(()=>{loading=null});

@@ -1,3 +1,4 @@
+import {activeContributionSubject} from './contributor-subject';
 import './contributor-mentor-pipeline.css';
 
 const SUPABASE_URL='https://qdqseajcukfdbfikjptu.supabase.co';
@@ -52,7 +53,7 @@ function syncTeacherForm(form:HTMLFormElement){
   const experience=form.querySelector('textarea[name="experience"]');
   const availability=form.querySelector('textarea[name="availability"]');
   if(teacher){
-    const bio=form.querySelector<HTMLSelectElement>('select[name="contribution_subject"]')?.value==='biology';
+    const bio=activeContributionSubject()==='biology';
     const lab=bio?'BioLab':'LitLab';
     const teachingSubject=form.querySelector<HTMLInputElement>('input[name="subject_taught"]');
     if(teachingSubject)teachingSubject.placeholder=bio?'e.g. DP Biology SL / HL':'e.g. DP English A: Language & Literature';

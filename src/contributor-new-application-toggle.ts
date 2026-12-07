@@ -1,3 +1,4 @@
+import {contributionsForSubject} from './contributor-subject';
 import './contributor-new-application-toggle.css';
 
 const SUPABASE_URL='https://qdqseajcukfdbfikjptu.supabase.co';
@@ -6,7 +7,7 @@ const SESSION_KEY='litlabSupabaseSession';
 const REQUEST_TIMEOUT_MS=12_000;
 
 type StoredSession={access_token?:string};
-type Application={id:string;status?:string;applicant_type?:string};
+type Application={id:string;status?:string;applicant_type?:string;source_page?:string|null;topics?:string|null};
 type JwtPayload={email?:string;user_metadata?:{full_name?:string;name?:string}};
 
 let loading=false;
@@ -147,11 +148,11 @@ async function resolveExisting(){
   if(existingFromLoadedWorkspace())return true;
   try{
     const rows=await rpc<Application[]>('get_my_litlab_contributor_workspace');
-    if(Array.isArray(rows)&&rows.length>0)return true;
+    if(Array.isArray(rows)&&contributionsForSubject(rows).length>0)return true;
   }catch{}
   try{
     const rows=await rpc<Application[]>('get_my_litlab_contributor_applications');
-    return Array.isArray(rows)&&rows.length>0;
+    return Array.isArray(rows)&&contributionsForSubject(rows).length>0;
   }catch{return existingFromLoadedWorkspace()}
 }
 

@@ -8,9 +8,9 @@ type ReviewerSpecialization='english_teacher'|'cas_supervisor'|'both';
 type AccountState={role:'student'|'teacher'|null;reviewer_specialization?:ReviewerSpecialization|null;reviewer_needs_choice?:boolean;is_admin?:boolean};
 
 const NAMES:Record<ReviewerSpecialization,string>={
-  english_teacher:'English / Language & Literature Teacher',
+  english_teacher:'Academic teacher / reviewer',
   cas_supervisor:'CAS Supervisor / Coordinator',
-  both:'English Teacher + CAS Supervisor'
+  both:'Academic reviewer and CAS supervisor'
 };
 
 let pending:ReviewerSpecialization|null=null;

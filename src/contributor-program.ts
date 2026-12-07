@@ -1,4 +1,6 @@
 import './contributor-program.css';
+import './contributor-subject.css';
+import {activeContributionSubject, contributionLink, rememberContributionSubject} from './contributor-subject';
 
 const SUPABASE_URL='https://qdqseajcukfdbfikjptu.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_FNjxRB0rtl5TwnC8NtCDGg_RHEpSZLN';
@@ -23,13 +25,16 @@ function headers(){
 }
 
 function pageMarkup(){
-  let preferredSubject: string | null = null;
-  try { preferredSubject = sessionStorage.getItem('ibdplabs:contribution-subject'); } catch {}
-  const bio = preferredSubject === 'biology';
+  const subject = activeContributionSubject();
+  const bio = subject === 'biology';
+  const lab = bio ? 'BioLab' : 'LitLab';
   return `<main class="ll-contrib-page" data-cas-subject="${bio?'biology':'english'}">
     <header class="ll-contrib-topbar">
       <button type="button" class="ll-contrib-brand" data-contrib-home aria-label="Back to IBDPLabs home"><span class="ll-contrib-mark">CAS</span><b>CAS<span>Lab</span></b></button>
-      <button type="button" class="ll-contrib-back" data-contrib-home>← Back to IBDPLabs</button>
+      <nav class="cas-subject-nav" aria-label="Contribution subjects">
+        <a href="${contributionLink('english')}"${bio?'':' aria-current="page"'}>LitLab</a>
+        <a href="${contributionLink('biology')}"${bio?' aria-current="page"':''}>BioLab</a>
+      </nav>
     </header>
 
     <section class="ll-contrib-hero cas-portal-intro">
@@ -73,7 +78,7 @@ function pageMarkup(){
     </section>
 
     <section class="ll-contrib-section ll-contrib-apply" id="contribute-apply">
-      <div class="ll-contrib-section-head"><span>Apply</span><h2>Tell us how you want to contribute.</h2><p>Applications are reviewed by the LitLab team. Applying does not automatically mean a contribution will be accepted or published.</p></div>
+      <div class="ll-contrib-section-head"><span>Apply</span><h2>Tell us how you want to contribute.</h2><p>Applications are reviewed by the ${lab} team. Applying does not automatically mean a contribution will be accepted or published.</p></div>
       <form id="ll-contributor-form" class="ll-contributor-form">
         <fieldset class="ll-contrib-role-choice"><legend>I am applying as</legend><label><input type="radio" name="applicant_type" value="student" checked/><span><b>DP student</b><small>I want to create, research or review content.</small></span></label><label><input type="radio" name="applicant_type" value="teacher"/><span><b>Teacher</b><small>I want to review or mentor academic content.</small></span></label></fieldset>
 
@@ -86,7 +91,8 @@ function pageMarkup(){
 
         <div data-teacher-fields hidden><label><span>Subject / role you teach</span><input name="subject_taught" maxlength="160" placeholder="e.g. DP English A: Language &amp; Literature"/></label></div>
 
-        <label><span>Contribution subject</span><select name="contribution_subject" required><option value="">Choose your study space</option><option value="english"${preferredSubject === 'english' ? ' selected' : ''}>LitLab — English</option><option value="biology"${bio ? ' selected' : ''}>BioLab — Biology</option></select><small>Choose the subject your contribution supports.</small></label><label><span>How would you like to contribute?</span><select name="contribution_type" required><option value="content">Write or improve content</option><option value="research">Research and source a topic</option><option value="review">Review / proofread content</option></select></label>
+        <input type="hidden" name="contribution_subject" value="${subject}"/>
+        <p class="ll-contrib-subject-text"><strong>Contribution subject</strong> · ${lab}</p><label><span>How would you like to contribute?</span><select name="contribution_type" required><option value="content">Write or improve content</option><option value="research">Research and source a topic</option><option value="review">Review / proofread content</option></select></label>
         <label><span>Topics you are interested in</span><textarea name="topics" required maxlength="1200" rows="3" placeholder="Paper 1, Paper 2, IO, EE, a literary work, authorial choices, glossary terms…"></textarea></label>
         <label><span>What would you like to contribute?</span><textarea name="contribution_idea" required minlength="10" maxlength="3000" rows="4" placeholder="Describe the resource, topic, review or improvement you have in mind."></textarea></label>
         <label><span>Why do you want to contribute?</span><textarea name="motivation" required minlength="10" maxlength="2500" rows="4"></textarea></label>
@@ -136,7 +142,9 @@ async function submitApplication(form:HTMLFormElement){
   if(!accessToken()){if(status){status.textContent='Sign in before applying.';status.dataset.state='error'}return}
   const data=new FormData(form);
   if(String(data.get('website')||'').trim())return;
-  const last=Number(localStorage.getItem(SUBMIT_COOLDOWN_KEY)||0);
+  const subject=activeContributionSubject();
+  const cooldownKey=`${SUBMIT_COOLDOWN_KEY}:${subject}`;
+  const last=Number(localStorage.getItem(cooldownKey)||0);
   if(Date.now()-last<COOLDOWN_MS){if(status){status.textContent='Your application was already sent. Thank you!';status.dataset.state='success'}return}
   const clean=(key:string)=>String(data.get(key)||'').trim()||null;
   const applicantType=String(data.get('applicant_type')||'student') as ApplicantType;
@@ -157,16 +165,17 @@ async function submitApplication(form:HTMLFormElement){
     cas_impact:applicantType==='student'?clean('cas_impact'):null,
     cas_success:applicantType==='student'?clean('cas_success'):null,
     credit_preference:String(data.get('credit_preference')||'name'),
-    source_page:`${location.pathname}${location.hash}`.slice(0,220),
+    source_page:`${location.pathname}${contributionLink(subject)}`.slice(0,220),
     user_id:null
   };
   if(payload.full_name.length<2||!payload.email||payload.topics.length<2||payload.contribution_idea.length<10||payload.motivation.length<10){if(status){status.textContent='Please complete the required fields with a little more detail.';status.dataset.state='error'}return}
   if(button){button.disabled=true;button.textContent='Submitting…'}
   if(status){status.textContent='';status.dataset.state=''}
   try{
+    payload.topics=`[${subject==='biology'?'BioLab — Biology':'LitLab — English'}] ${payload.topics}`;
     const response=await fetch(`${SUPABASE_URL}/rest/v1/litlab_contributor_applications`,{method:'POST',headers:headers(),body:JSON.stringify(payload)});
     if(!response.ok)throw new Error(`Contributor application failed (${response.status})`);
-    localStorage.setItem(SUBMIT_COOLDOWN_KEY,String(Date.now()));
+    localStorage.setItem(cooldownKey,String(Date.now()));
     form.innerHTML=`<div class="ll-contrib-thanks"><span>✓</span><h3>Application received.</h3><p>Thanks, ${esc(payload.full_name)}. The LitLab team will review your application and the contribution you proposed. If it looks like a good fit, we can contact you using the email you provided.</p><p class="ll-contrib-thanks-note">If you plan to use this as CAS, speak with your CAS coordinator before beginning and keep your own evidence and reflections as you work.</p><button type="button" data-contrib-home>Back to IBDPLabs</button></div>`;
     form.querySelector('[data-contrib-home]')?.addEventListener('click',goHome);
   }catch(error){
@@ -193,15 +202,6 @@ function wirePage(root:HTMLElement){
     form.addEventListener('change', event => {
       const field = event.target;
       if (field instanceof HTMLInputElement && field.name === 'applicant_type') syncRole(form);
-      if (!(field instanceof HTMLSelectElement) || field.name !== 'contribution_subject') return;
-
-      const bio = field.value === 'biology';
-      const page = root.querySelector<HTMLElement>('.ll-contrib-page');
-      if (page) page.dataset.casSubject = field.value;
-      try {
-        if (field.value) sessionStorage.setItem('ibdplabs:contribution-subject', field.value);
-        else sessionStorage.removeItem('ibdplabs:contribution-subject');
-      } catch {}
     });
     form.addEventListener('submit',event=>{event.preventDefault();void submitApplication(form)});
     syncRole(form);
@@ -210,13 +210,14 @@ function wirePage(root:HTMLElement){
 
 function renderContributorPage(){
   let root=document.getElementById('ll-contributor-root');
-  const active=location.hash.replace(/^#/,'').split('#')[0]==='contribute';
+  const active=location.hash.slice(1).split(/[?#]/)[0]==='contribute';
   const app=document.getElementById('root');
   if(!active){
     root?.remove();
     if(app)app.style.display='';
     return;
   }
+  rememberContributionSubject(activeContributionSubject());
   if(app)app.style.display='none';
   if(!root){root=document.createElement('div');root.id='ll-contributor-root';document.body.appendChild(root)}
   root.innerHTML=pageMarkup();

@@ -1,3 +1,4 @@
+import {contributionsForSubject} from './contributor-subject';
 import './contributor-workspace.css';
 import {encodeStoragePath,normalizeDocxFileName,signedDocumentUrl} from './contributor-file-names';
 
@@ -16,8 +17,8 @@ type Task={id:string;title:string;instructions:string;status:'pending'|'in_progr
 type Revision={id:string;title:string;details:string;checklist:unknown;status:'open'|'responded'|'resolved';contributor_response?:string|null;created_at:string};
 type DocumentRow={id:string;storage_path:string;original_name:string;file_size:number;version_label:string;note?:string|null;created_at:string};
 type Review={accuracy:number;clarity:number;dp_relevance:number;originality:number;sources:number;recommendation:'approve'|'request_changes';summary:string;created_at:string;reviewer_name?:string};
-type Workspace={id:string;created_at:string;status:Status;status_updated_at?:string|null;applicant_type:'student'|'teacher';contribution_type:string;topics:string;contribution_idea:string;cas_intent?:string|null;brief?:Brief|null;tasks:Task[];revisions:Revision[];documents:DocumentRow[];reviewer?:{name?:string;assigned_at?:string}|null;reviews:Review[]};
-type TeacherAssignment={application_id:string;assigned_at:string;student_name:string;topics:string;contribution_type:string;status:Status;brief?:Brief|null;documents:DocumentRow[];reviews:Review[]};
+type Workspace={id:string;source_page?:string|null;created_at:string;status:Status;status_updated_at?:string|null;applicant_type:'student'|'teacher';contribution_type:string;topics:string;contribution_idea:string;cas_intent?:string|null;brief?:Brief|null;tasks:Task[];revisions:Revision[];documents:DocumentRow[];reviewer?:{name?:string;assigned_at?:string}|null;reviews:Review[]};
+type TeacherAssignment={application_id:string;source_page?:string|null;assigned_at:string;student_name:string;topics:string;contribution_type:string;status:Status;brief?:Brief|null;documents:DocumentRow[];reviews:Review[]};
 type Activity={id:string;activity_date:string;minutes:number;description:string;created_at:string};
 
 let workspaces:Workspace[]=[];
@@ -174,10 +175,12 @@ async function load(_force=false){
   if(!token()){workspaces=[];assignments=[];selectedId='';renderFingerprint='';render();return}
   if(await resolveDeveloper()){workspaceRoot()?.remove();return}
   if(loading)return;loading=true;
+  const requestToken=token();
   try{
     const [workspaceResult,assignmentResult]=await Promise.all([rpc<Workspace[]>('get_my_litlab_contributor_workspace'),rpc<TeacherAssignment[]>('get_my_litlab_teacher_assignments')]);
-    workspaces=Array.isArray(workspaceResult)?workspaceResult:[];
-    assignments=Array.isArray(assignmentResult)?assignmentResult:[];
+    if(route()!=='contribute'||token()!==requestToken)return;
+    workspaces=contributionsForSubject(Array.isArray(workspaceResult)?workspaceResult:[]);
+    assignments=contributionsForSubject(Array.isArray(assignmentResult)?assignmentResult:[]);
     if(!selectedId||!workspaces.some(w=>w.id===selectedId))selectedId=workspaces[0]?.id||'';
     const nextFingerprint=dataFingerprint();
     if(nextFingerprint!==renderFingerprint){renderFingerprint=nextFingerprint;render()}
@@ -235,7 +238,21 @@ document.addEventListener('submit',event=>{const form=event.target instanceof HT
 
 function clearPoll(){clearTimeout(pollTimer);pollTimer=0}
 function schedulePoll(){clearPoll();if(route()!=='contribute')return;pollTimer=window.setTimeout(async()=>{if(!document.hidden&&navigator.onLine)await load();schedulePoll()},POLL_MS)}
-function routeWork(){clearPoll();mountAttempts=0;developerAccess=null;if(route()==='contribute'){setTimeout(()=>void load(true),80);schedulePoll()}else{renderFingerprint='';workspaceRoot()?.remove()}}
+function routeWork(){
+  clearPoll();
+  mountAttempts=0;
+  developerAccess=null;
+  workspaces=[];
+  assignments=[];
+  selectedId='';
+  renderFingerprint='';
+  if(route()==='contribute'){
+    setTimeout(()=>void load(true),80);
+    schedulePoll();
+  }else{
+    workspaceRoot()?.remove();
+  }
+}
 window.addEventListener('hashchange',routeWork);
 window.addEventListener('focus',()=>{if(route()==='contribute'){void load(true);schedulePoll()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearPoll();return}if(route()==='contribute'){void load(true);schedulePoll()}});

@@ -1,3 +1,4 @@
+import {contributionsForSubject} from './contributor-subject';
 export {};
 import './contributor-history.css';
 import {saveCertificatePdf,saveEvidencePdf,type CertificatePdfData,type EvidenceSection} from './litlab-pdf-export';
@@ -12,7 +13,7 @@ const HISTORY_POLL_MS=20_000;
 
 type StoredSession={access_token?:string};
 type ContributionStatus='new'|'reviewing'|'accepted'|'declined'|'completed';
-type Contribution={id:string;created_at:string;status_updated_at?:string|null;applicant_type:'student'|'teacher';contribution_type:string;topics:string;contribution_idea:string;status:ContributionStatus};
+type Contribution={id:string;source_page?:string|null;created_at:string;status_updated_at?:string|null;applicant_type:'student'|'teacher';contribution_type:string;topics:string;contribution_idea:string;status:ContributionStatus};
 type CertificateSummary={application_id:string;certificate_code:string;issued_at:string;updated_at:string;is_unread:boolean};
 type CertificateRecord={id:string;application_id:string;certificate_code:string;contributor_name:string;contributor_role:string;contribution_title:string;contribution_type:string;contribution_description:string;completed_at:string;issued_at:string;verified_minutes?:number|null;issuer_name:string;issuer_title:string;updated_at:string;is_unread?:boolean};
 type Brief={project_title?:string;goal?:string;audience?:string;deliverable?:string;quality_requirements?:string;source_guidance?:string;due_at?:string|null};
@@ -72,10 +73,10 @@ async function loadMine(force=false,quiet=false){
   if(route()!=='contribute'||!signedIn()||loading)return;
   if(!force&&lastLoaded&&Date.now()-lastLoaded<15_000){render();return}
   loading=true;if(!quiet&&!lastLoaded)renderLoading();
-  try{const result=await fetchMine();if(route()!=='contribute')return;cached=result.apps.slice().sort((a,b)=>changedAt(b)-changedAt(a));certificates=new Map(result.certs.map(cert=>[cert.application_id,cert]));lastLoaded=Date.now();render()}catch(error){console.error(error);if(!cached.length&&!lastLoaded)renderError()}finally{loading=false}
+  try{const result=await fetchMine();if(route()!=='contribute')return;cached=contributionsForSubject(result.apps).sort((a,b)=>changedAt(b)-changedAt(a));const ids=new Set(cached.map(app=>app.id));certificates=new Map(result.certs.filter(cert=>ids.has(cert.application_id)).map(cert=>[cert.application_id,cert]));lastLoaded=Date.now();render()}catch(error){console.error(error);if(!cached.length&&!lastLoaded)renderError()}finally{loading=false}
 }
 
-function signIn(){sessionStorage.setItem(RETURN_KEY,'#contribute');const authorize=new URL(`${SUPABASE_URL}/auth/v1/authorize`);authorize.searchParams.set('provider','google');authorize.searchParams.set('redirect_to',`${location.origin}${location.pathname}`);location.href=authorize.toString()}
+function signIn(){sessionStorage.setItem(RETURN_KEY,location.hash||'#contribute');const authorize=new URL(`${SUPABASE_URL}/auth/v1/authorize`);authorize.searchParams.set('provider','google');authorize.searchParams.set('redirect_to',`${location.origin}${location.pathname}`);location.href=authorize.toString()}
 function renderSignedOut(){const root=mount();if(!root)return;setMarkup(root,'signed-out',`<div class="ll-contrib-section-head"><span>Your ibdplabs account</span><h2>My contributions</h2><p>Sign in to see every contribution connected to your account.</p></div><div class="ll-my-contrib-gate"><div><span>ACCOUNT HISTORY</span><h3>Your contribution record stays with you.</h3><p>Past and current contributions, evidence and issued certificates remain attached to the account that submitted them.</p></div><button type="button" data-my-contrib-signin>Sign in to view contributions</button></div>`);root.querySelector<HTMLButtonElement>('[data-my-contrib-signin]')?.addEventListener('click',signIn)}
 function renderLoading(){const root=mount();if(!root)return;setMarkup(root,'loading',`<div class="ll-contrib-section-head"><span>Your ibdplabs account</span><h2>My contributions</h2><p>Your newest contribution appears first. Older contribution records stay below it.</p></div><div class="ll-my-contrib-loading"><span></span><p>Loading your contribution history…</p></div>`)}
 

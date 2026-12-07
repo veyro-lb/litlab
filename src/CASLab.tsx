@@ -1,6 +1,7 @@
 import {useEffect} from 'react';
 import {ArrowRight, ArrowLeft, BookOpen, FileText, FlaskConical, Layers, ListChecks, PenLine} from 'lucide-react';
 import './caslab.css';
+import {contributionLink} from './contributor-subject';
 
 const pathways = {
   english: {
@@ -35,14 +36,6 @@ const pathways = {
 
 type Subject = keyof typeof pathways;
 const ideaIcons = [FileText, PenLine, Layers, ListChecks];
-
-function rememberContributionSubject(subject: Subject) {
-  try {
-    sessionStorage.setItem('ibdplabs:contribution-subject', subject);
-  } catch {
-    // The shared application also lets students select the subject directly.
-  }
-}
 
 function ContributionSteps({subject}: {subject: Subject | null}) {
   const steps = [
@@ -82,7 +75,7 @@ export default function CASLab({page}: {page: string}) {
       <h1 style={{fontSize:'clamp(2rem,4.6vw,3.5rem)',lineHeight:1.12,margin:'12px 0',letterSpacing:'-.04em'}}>{pathway ? `Contribute to ${pathway.lab}` : 'CASLab'}</h1>
       <p style={{margin:'0 0 12px',color:'var(--muted)'}}>{pathway ? pathway.overview : 'Choose your contribution pathway. One account, one shared contribution system.'}</p>
       {subject && <div className="cas-actions">
-        <a className="cas-primary" href="#contribute" onClick={() => rememberContributionSubject(subject)}>Apply or open your workspace</a>
+        <a className="cas-primary" href={contributionLink(subject)}>Apply or open your workspace</a>
       </div>}
       {pathway && <small>Sign in to apply or check your progress.</small>}
     </header>
@@ -117,7 +110,6 @@ export default function CASLab({page}: {page: string}) {
     <ContributionSteps subject={subject}/>
     <div className="cas-footer">
       <p>If you’re doing this for CAS, check with your school’s CAS coordinator.</p>
-      {!pathway && <a href="#contribute">My contribution workspace</a>}
       <a href="#home">Back to IBDPLabs</a>
     </div>
   </div>;

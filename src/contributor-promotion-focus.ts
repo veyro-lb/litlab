@@ -1,3 +1,4 @@
+import {activeContributionSubject} from './contributor-subject';
 import './contributor-promotion-focus.css';
 
 const FORM_ID='ll-contributor-form';
@@ -62,7 +63,7 @@ function syncGeneralQuestions(form:HTMLFormElement,active:boolean){
   const idea=form.querySelector<HTMLTextAreaElement>('textarea[name="contribution_idea"]');
   const motivation=form.querySelector<HTMLTextAreaElement>('textarea[name="motivation"]');
   if(applicantRole(form)==='teacher')return;
-  const bio=form.querySelector<HTMLSelectElement>('select[name="contribution_subject"]')?.value==='biology';
+  const bio=activeContributionSubject()==='biology';
   if(active){
     fieldLabel(topics,bio?'What part of BioLab would you promote?':'What part of LitLab would you promote?');
     fieldLabel(idea,'What is your promotion idea?');
@@ -148,7 +149,7 @@ function validateAndAttachPlan(event:SubmitEvent,form:HTMLFormElement){
 }
 
 function enhance(){
-  if(location.hash.replace(/^#/,'').split('#')[0]!=='contribute')return;
+  if(location.hash.slice(1).split(/[?#]/)[0]!=='contribute')return;
   const form=document.getElementById(FORM_ID) as HTMLFormElement|null;if(!form)return;
   syncPromotionForm(form);
 }

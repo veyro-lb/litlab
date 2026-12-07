@@ -29,7 +29,7 @@ function esc(value:string){return value.replace(/[&<>"']/g,ch=>({'&':'&amp;','<'
 function route(){return location.hash.replace(/^#/,'').split('#')[0].split('?')[0]||'home'}
 
 function signInToApply(){
-  sessionStorage.setItem(RETURN_KEY,'#contribute');
+  sessionStorage.setItem(RETURN_KEY,location.hash||'#contribute');
   const authorize=new URL(`${SUPABASE_URL}/auth/v1/authorize`);
   authorize.searchParams.set('provider','google');
   authorize.searchParams.set('redirect_to',`${location.origin}${location.pathname}`);

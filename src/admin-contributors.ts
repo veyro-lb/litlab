@@ -1,3 +1,4 @@
+import {contributionSubject} from './contributor-subject';
 import './admin-analytics.css';
 import './admin-contributors.css';
 
@@ -56,6 +57,7 @@ function stat(labelText:string,value:number,note:string,key:string){return `<art
 function detail(labelText:string,value:unknown,wide=false){const text=String(value??'').trim();if(!text)return '';return `<div class="admin-contrib-detail${wide?' wide':''}"><span>${esc(labelText)}</span><p>${esc(text)}</p></div>`}
 
 function applicationCard(app:Application){
+  const lab=contributionSubject(app)==='biology'?'BioLab':'LitLab';
   const role=app.applicant_type==='teacher'?'Teacher':'DP student';
   const cas=app.applicant_type==='student'?label(app.cas_intent):'Not applicable';
   const relationship=app.applicant_type==='student'
@@ -66,7 +68,7 @@ function applicationCard(app:Application){
   return `<details class="admin-contrib-card" data-app-id="${esc(app.id)}">
     <summary>
       <div class="admin-contrib-person"><span class="admin-contrib-avatar">${esc((app.full_name||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(app.full_name)}</b><small>${esc(app.email)}</small></div></div>
-      <div class="admin-contrib-summary-meta"><span>${esc(role)}</span><span>${esc(label(app.contribution_type))}</span><span class="status ${esc(app.status)}">${esc(statusLabel(app.status))}</span><time>${esc(fmtDate(app.created_at))}</time></div>
+      <div class="admin-contrib-summary-meta"><span>${lab}</span><span>${esc(role)}</span><span>${esc(label(app.contribution_type))}</span><span class="status ${esc(app.status)}">${esc(statusLabel(app.status))}</span><time>${esc(fmtDate(app.created_at))}</time></div>
       <span class="admin-contrib-chevron">⌄</span>
     </summary>
     <div class="admin-contrib-body">
@@ -91,11 +93,12 @@ function applicationCard(app:Application){
 
 function filtered(root:HTMLElement){
   const q=(root.querySelector<HTMLInputElement>('[data-contrib-search]')?.value||'').trim().toLowerCase();
+  const subject=root.querySelector<HTMLSelectElement>('[data-contrib-subject-filter]')?.value||'all';
   const roleValue=root.querySelector<HTMLSelectElement>('[data-contrib-role-filter]')?.value||'all';
   const statusValue=root.querySelector<HTMLSelectElement>('[data-contrib-status-filter]')?.value||'all';
   return applications.filter(app=>{
     const hay=[app.full_name,app.email,app.school,app.country,app.topics,app.contribution_idea,app.motivation,app.subject_taught,app.dp_year,app.cas_intent,app.contribution_type,app.mentor_email,app.mentee_email].join(' ').toLowerCase();
-    return (!q||hay.includes(q))&&(roleValue==='all'||app.applicant_type===roleValue)&&(statusValue==='all'||app.status===statusValue);
+    return (subject==='all'||contributionSubject(app)===subject)&&(!q||hay.includes(q))&&(roleValue==='all'||app.applicant_type===roleValue)&&(statusValue==='all'||app.status===statusValue);
   });
 }
 
@@ -151,7 +154,7 @@ function renderPage(main:HTMLElement){
     <section class="admin-contrib-stats">${stat('Total applications',values.total,'All submitted applications','total')}${stat('Pending',values.fresh,'Waiting for first review','fresh')}${stat('DP students',values.students,'Student contributor applicants','students')}${stat('Teachers',values.teachers,'Teacher reviewers / mentors','teachers')}${stat('CAS interest',values.cas,'Yes or maybe','cas')}</section>
     <section class="admin-panel admin-contrib-workspace">
       <header class="admin-contrib-head"><div><span>APPLICATIONS</span><h2>Contributor applications</h2><p>Search applications, inspect every submitted answer and move each person through your review workflow.</p></div><small data-contrib-result-count>${values.total} shown</small></header>
-      <div class="admin-contrib-toolbar"><label><span>Search</span><input data-contrib-search type="search" placeholder="Name, email, school, topic…"/></label><label><span>Role</span><select data-contrib-role-filter><option value="all">All roles</option><option value="student">DP students</option><option value="teacher">Teachers</option></select></label><label><span>Status</span><select data-contrib-status-filter><option value="all">All statuses</option><option value="new">Pending</option><option value="reviewing">Needs review</option><option value="accepted">Accepted</option><option value="declined">Rejected</option><option value="completed">Completed</option></select></label></div>
+      <div class="admin-contrib-toolbar"><label><span>Search</span><input data-contrib-search type="search" placeholder="Name, email, school, topic…"/></label><label><span>Subject</span><select data-contrib-subject-filter><option value="all">All subjects</option><option value="biology">BioLab</option><option value="english">LitLab</option></select></label><label><span>Role</span><select data-contrib-role-filter><option value="all">All roles</option><option value="student">DP students</option><option value="teacher">Teachers</option></select></label><label><span>Status</span><select data-contrib-status-filter><option value="all">All statuses</option><option value="new">Pending</option><option value="reviewing">Needs review</option><option value="accepted">Accepted</option><option value="declined">Rejected</option><option value="completed">Completed</option></select></label></div>
       <div class="admin-contrib-list" data-contrib-list></div>
     </section>
   </section>`;
@@ -163,7 +166,7 @@ function renderPage(main:HTMLElement){
   page.addEventListener('change',event=>{
     const target=event.target;
     if(!(target instanceof HTMLSelectElement))return;
-    if(target.matches('[data-contrib-role-filter],[data-contrib-status-filter]'))renderList(page);
+    if(target.matches('[data-contrib-subject-filter],[data-contrib-role-filter],[data-contrib-status-filter]'))renderList(page);
     else if(target.matches('[data-contributor-status]'))void updateStatus(target);
   });
   renderList(page);

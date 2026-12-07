@@ -172,7 +172,7 @@ window.addEventListener('litlab:contributor-account-role',schedule);
 window.addEventListener('litlab:contributor-workspace-data',schedule);
 window.addEventListener('litlab:contributor-workspace-updated',schedule);
 window.addEventListener('litlab:contributor-submitted',schedule);
-document.addEventListener('change',event=>{const target=event.target;if((target instanceof HTMLInputElement&&target.name==='applicant_type')||(target instanceof HTMLSelectElement&&target.name==='contribution_subject'))schedule()});
+document.addEventListener('change',event=>{const target=event.target;if(target instanceof HTMLInputElement&&target.name==='applicant_type')schedule()});
 
 const observer=new MutationObserver(()=>schedule());observer.observe(document.body,{childList:true,subtree:true});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();
