@@ -5,7 +5,14 @@ import './subject-navigation.css';
 
 import FirstVisitGuide from './FirstVisitGuide';
 import './biolab-launch.css';
-const BiologyEntry=lazy(()=>import('./biology/entry')); 
+// Recover once if an open tab references chunks removed by a new deployment.
+const biologyReloadKey='ibdplabs:biology-chunk-recovery';
+function recoverBiologyChunk(error:unknown){
+ const message=String(error);
+ if(!/fetch|load|import|chunk|module script|network/i.test(message))return;
+ try{const last=Number(sessionStorage.getItem(biologyReloadKey)||0);if(Date.now()-last<60000)return;sessionStorage.setItem(biologyReloadKey,String(Date.now()));location.reload()}catch{/* Manual retry remains available. */}
+}
+const BiologyEntry=lazy(()=>import('./biology/entry').catch(error=>{recoverBiologyChunk(error);throw error})); 
 import{createRoot}from'react-dom/client';
 import{ArrowLeft,ArrowRight,Atom,BookOpen,Check,ChevronDown,ChevronRight,CircleHelp,Clock,ExternalLink,FileText,FlaskConical,Home as HomeIcon,Instagram,LibraryBig,Menu,Mic2,Moon,Pause,Play,RefreshCw,Search,SearchCheck,Sparkles,Sun,Target,TriangleAlert,X,Zap}from'lucide-react';
 import{compass,faqs,glossary,homeCards,nav,officialSources,searchItems,tips}from'./content';
@@ -65,7 +72,7 @@ function App(){
    ? <nav className="mobile-menu biolab-section-navigation" aria-label="BioLab course navigation">{courseLinks}</nav>
    : <div className="mobile-menu">{nav.map(([slug,label])=><button key={slug} onClick={()=>go(slug==='home'?'litlab':slug)}>{slug==='home'?'Overview':label}<ChevronRight/></button>)}<button onClick={()=>setSearchOpen(true)}>Search<Search/></button></div>)}
   {searchOpen&&<SearchModal query={query} setQuery={setQuery} results={results} close={()=>setSearchOpen(false)} go={go}/>} 
-  <main id="main" tabIndex={-1}>{biology?<BiologyBoundary><Suspense fallback={<p role="status" style={{padding:'3rem'}}>Loading Biology…</p>}><BiologyEntry hash={page}/></Suspense></BiologyBoundary>:page==='home'?<Home/>:page==='litlab'?<EnglishHome go={go} done={done}/>:page==='start'?<StartHere go={go} done={done} mark={mark}/>:page==='papers'?<Papers go={go}/>:page==='paper-1'?<PaperPage kind="Paper 1" go={go} done={done} mark={mark}/>:page==='paper-2'?<PaperPage kind="Paper 2" go={go} done={done} mark={mark}/>:page==='io'?<IOPage go={go} done={done} mark={mark}/>:page.split('?')[0]==='books'?<BooksPage go={go} done={done} mark={mark}/>:page==='ee'?<EEPage go={go} done={done} mark={mark}/>:page==='glossary'?<GlossaryPage/>:<AboutPage/>}</main>
+  <main id="main" tabIndex={-1}>{biology?<BiologyBoundary key={page.split('?')[0]}><Suspense fallback={<p role="status" style={{padding:'3rem'}}>Loading Biology…</p>}><BiologyEntry hash={page}/></Suspense></BiologyBoundary>:page==='home'?<Home/>:page==='litlab'?<EnglishHome go={go} done={done}/>:page==='start'?<StartHere go={go} done={done} mark={mark}/>:page==='papers'?<Papers go={go}/>:page==='paper-1'?<PaperPage kind="Paper 1" go={go} done={done} mark={mark}/>:page==='paper-2'?<PaperPage kind="Paper 2" go={go} done={done} mark={mark}/>:page==='io'?<IOPage go={go} done={done} mark={mark}/>:page.split('?')[0]==='books'?<BooksPage go={go} done={done} mark={mark}/>:page==='ee'?<EEPage go={go} done={done} mark={mark}/>:page==='glossary'?<GlossaryPage/>:<AboutPage/>}</main>
   {!biology&&<Footer go={go}/>}
  </div>
 }
