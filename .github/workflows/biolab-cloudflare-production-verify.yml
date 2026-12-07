@@ -16,6 +16,7 @@ jobs:
     env:
       CI: "true"
       CLOUDFLARE_ORIGIN: https://litlab.jamesloom18.workers.dev
+      PUBLIC_ORIGIN: https://www.ibdplabs.com
     steps:
       - name: Check out the exact release revision
         uses: actions/checkout@v4
@@ -53,27 +54,32 @@ jobs:
           done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
           node scripts/cas-navigation-smoke.mjs
-      - name: Confirm Cloudflare deployed this BioLab release
+      - name: Verify current build on the public domain and Worker
         shell: bash
         run: |
           set -euo pipefail
           expected="$(node -p 'require("./public/biolab-release.json").release')"
-          release_path="/biolab-release.json?commit=${GITHUB_SHA}"
-          echo "Waiting for Cloudflare Worker to serve BioLab release fingerprint..."
-          for attempt in $(seq 1 72); do
-            body="$(curl --max-time 15 --silent --show-error --fail --location \
-              -H 'Cache-Control: no-cache' \
-              "${CLOUDFLARE_ORIGIN}${release_path}" 2>/dev/null || true)"
-            if printf '%s' "$body" | node -e 'try { const release = JSON.parse(require("node:fs").readFileSync(0, "utf8")).release; process.exit(release === process.argv[1] ? 0 : 1); } catch { process.exit(1); }' "$expected"; then
-              echo "Cloudflare release fingerprint is live on attempt $attempt."
-              curl --max-time 15 --fail --silent --show-error --location "${CLOUDFLARE_ORIGIN}/" > /tmp/biolab-cloudflare-index.html
-              grep -Fq 'assets/' /tmp/biolab-cloudflare-index.html || {
-                echo "Cloudflare returned an unexpected HTML shell"; exit 1;
-              }
-              echo "Production shell and release fingerprint confirmed."
-              exit 0
+          # Check the actual content-addressed entry bundle, not just the static release label.
+          entry="$(node -e 'const html=require("node:fs").readFileSync("dist/index.html","utf8");const m=html.match(/<script[^>]*src="([^"]+\.js)"[^>]*>/);if(!m)process.exit(1);console.log(m[1])')"
+          echo "Expecting release $expected and entry $entry"
+          for origin in "$PUBLIC_ORIGIN" "$CLOUDFLARE_ORIGIN"; do
+            verified=false
+            for attempt in $(seq 1 45); do
+              body="$(curl --max-time 12 --silent --show-error --fail --location -H 'Cache-Control: no-cache' "${origin}/biolab-release.json?commit=${GITHUB_SHA}" 2>/dev/null || true)"
+              html="$(curl --max-time 12 --silent --show-error --fail --location -H 'Cache-Control: no-cache' "${origin}/?commit=${GITHUB_SHA}" 2>/dev/null || true)"
+              if printf '%s' "$body" | node -e 'try { const r=JSON.parse(require("node:fs").readFileSync(0,"utf8"));process.exit(r.release===process.argv[1]?0:1) } catch {process.exit(1)}' "$expected" && printf '%s' "$html" | grep -Fq "$entry"; then
+                if curl --max-time 15 --silent --show-error --fail --location "${origin}${entry}" >/dev/null; then
+                  echo "Current release and entry verified at $origin"
+                  verified=true
+                  break
+                fi
+              fi
+              sleep 8
+            done
+            if [[ "$verified" != true ]]; then
+              echo "::error::Current release not verified at $origin; check Cloudflare build status, domain mapping and cache."
+              exit 1
             fi
-            sleep 10
           done
-          echo "::error::Cloudflare did not serve the expected release fingerprint. Check its Git integration/build configuration before claiming deployment."
-          exit 1
+      - name: Verify redesigned CASLab on the actual public website
+        run: SMOKE_BASE_URL="$PUBLIC_ORIGIN" node scripts/cas-navigation-smoke.mjs

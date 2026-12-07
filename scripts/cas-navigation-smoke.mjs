@@ -24,6 +24,9 @@ try {
   await page.goto(base+'/#home',{waitUntil:'domcontentloaded'});
   await visible('.labs-welcome');
   await click('.labs-choice[data-lab=cas] a.labs-primary','#caslab','.caslab-hub[data-cas-path=all]');
+  await visible('.cas-landing-hero');
+  assert.match(await page.locator('.cas-landing-hero h1').innerText(),/Small contributions\.\s*Real impact\./);
+  assert.equal(await page.locator('.cas-path-card').count(),2);
   await click('.caslab-hub a[href="#caslab/biology"]','#caslab/biology','.caslab-hub[data-cas-path=biology]');
   await click('.caslab-hub a.cas-primary','#contribute?subject=biology','#ll-contributor-root .ll-contrib-page[data-cas-subject=biology]');
   await visible('#ll-contributor-root [data-contributor-account-gate] button');
