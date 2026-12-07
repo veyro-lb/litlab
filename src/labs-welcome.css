@@ -19,7 +19,7 @@
 @media(max-width:380px){#main>.labs-hub .labs-shortcut-grid{grid-template-columns:minmax(0,1fr)}}
 .app-shell:has(.labs-hub)>.topbar{max-width:100%;box-sizing:border-box;flex-wrap:wrap!important}
 .app-shell:has(.labs-hub)>.topbar>.top-actions{flex-wrap:wrap!important;min-width:0;max-width:100%}
-.app-shell:has(.labs-hub)>.topbar>nav{display:none!important}
+.app-shell:has(.labs-hub)>.topbar>nav:not(.labs-shared-nav){display:none!important}
 .app-shell:has(.labs-hub)>.subject-bar{max-width:100%;box-sizing:border-box}
 
 /* LitLab is a study workspace, not a second marketing landing page. */
@@ -44,3 +44,25 @@
 @media(max-width:900px){.litlab-workspace-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.litlab-workspace-grid{grid-template-columns:minmax(0,1fr)}.litlab-workspace-intro{align-items:flex-start;flex-direction:column;padding:18px}.litlab-workspace-card{min-height:90px}}
 @media(prefers-reduced-motion:reduce){.litlab-workspace-card{transition:none}.litlab-workspace-card:hover{transform:none}}
+
+/* Persistent study-space identity and clear shared navigation. */
+.app-shell[data-workspace=hub] .topbar .labs-shared-nav{display:flex!important;align-items:center;gap:6px}
+.labs-shared-nav a{display:inline-flex;align-items:center;padding:10px 14px;color:var(--muted);text-decoration:none;border-radius:12px;font-weight:750}
+.labs-shared-nav a[aria-current=page]{background:var(--surface-2);color:var(--ink)}
+.app-shell>.subject-bar{width:min(1200px,100%);box-sizing:border-box;min-width:0;justify-content:flex-start;gap:12px;padding:14px clamp(16px,3vw,32px)}
+.workspace-home-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:750;text-decoration:none;padding:9px 10px;border-radius:10px;white-space:nowrap}
+.workspace-home-link:hover{background:var(--surface-2);color:var(--ink)}
+.workspace-identity{display:flex;align-items:center;gap:10px;min-width:0;padding:8px 12px;border-radius:12px;background:#eee7fb;color:#59349c}
+.workspace-identity[data-lab=biology]{background:#e1f2e8;color:#216843}
+.workspace-identity[data-lab=hub]{background:var(--surface-2);color:var(--ink)}
+.workspace-identity>svg{flex:0 0 20px}
+.workspace-identity>span{display:flex;flex-direction:column;gap:2px}
+.workspace-identity strong{font-size:15px;line-height:1.15}
+.workspace-identity small{font-size:11px;line-height:1.2}
+.app-shell>.subject-bar>.subject-navigation{margin-left:auto}
+[data-theme=dark] .workspace-identity[data-lab=english]{background:#392752;color:#eedfff}
+[data-theme=dark] .workspace-identity[data-lab=biology]{background:#173d2d;color:#d3f8e1}
+.app-shell[data-workspace=hub] .topbar [data-toolkit-nav]{display:none!important}
+.app-shell[data-workspace=hub] .litlab-route-dock{display:none!important}
+.app-shell[data-workspace=hub] .topbar>.top-actions{flex-wrap:wrap}
+@media(max-width:760px){.app-shell>.subject-bar{gap:8px}.app-shell>.subject-bar>.subject-navigation{margin:0;width:100%}.workspace-identity{margin-left:auto}.app-shell[data-workspace=hub] .topbar .labs-shared-nav{display:none!important}}
