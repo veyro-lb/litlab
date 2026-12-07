@@ -25,13 +25,13 @@ const COPY:Record<ReviewerSpecialization,SpecCopy>={
     description:'You review student contributions for academic accuracy, clarity, DP relevance, student ownership and responsible source use.',
     applicationTitle:'English teacher reviewer application',
     applicationHeading:'Apply as an English / Language & Literature reviewer.',
-    applicationCopy:'Tell LitLab about your DP English teaching and reviewing background. Your reviewer role is already attached to this account.',
+    applicationCopy:'Tell IBDPLabs about your DP English teaching and reviewing background. Your reviewer role is already attached to this account.',
     detailLabel:'English teaching / reviewing background',
     detailHelp:'Describe the DP English course, texts, assessments or skills you are qualified to review.',
     detailPlaceholder:'e.g. DP English A: Language & Literature — Paper 1, IO, HL Essay',
     subjectPrefix:'English Teacher',
     scope:'Review academic work in the discipline you are qualified to teach. Your school sets its CAS approval requirements.',
-    steps:[['1. Review the latest DOCX','Check the student’s current version for academic DP English quality.'],['2. Give academic feedback','Score the academic rubric and give precise revision guidance without rewriting the student’s work.'],['3. Make the academic decision','Request changes or approve the academic review and send that version to LitLab admin.']]
+    steps:[['1. Review the latest DOCX','Check the student’s current version for academic DP English quality.'],['2. Give academic feedback','Score the academic rubric and give precise revision guidance without rewriting the student’s work.'],['3. Make the academic decision','Request changes or approve the academic review and send that version to IBDPLabs team.']]
   },
   cas_supervisor:{
     name:'CAS Supervisor / Coordinator',
@@ -40,13 +40,13 @@ const COPY:Record<ReviewerSpecialization,SpecCopy>={
     description:'You review student ownership, participation, initiative, reflection, evidence quality and the integrity of the CAS process—not DP English academic accuracy.',
     applicationTitle:'CAS Supervisor / Coordinator application',
     applicationHeading:'Apply as a CAS Supervisor / Coordinator reviewer.',
-    applicationCopy:'Tell LitLab about your CAS coordination, advising or supervision experience. Academic DP English qualification questions are not part of this account path.',
+    applicationCopy:'Tell IBDPLabs about your CAS coordination, advising or supervision experience. Academic DP English qualification questions are not part of this account path.',
     detailLabel:'CAS supervision background',
     detailHelp:'Describe your CAS coordinator, adviser or supervisor role and your experience reviewing student CAS evidence and reflections.',
     detailPlaceholder:'e.g. CAS Coordinator — 4 years supervising DP students',
     subjectPrefix:'CAS Supervisor',
     scope:'CAS process and evidence review only. Your approval does not certify DP English academic accuracy.',
-    steps:[['1. Review the latest evidence','Open the current DOCX and the student’s relevant contribution evidence.'],['2. Review the CAS process','Check ownership, participation, initiative, reflection and evidence integrity.'],['3. Make the CAS decision','Request CAS changes or approve the CAS evidence and send the review to LitLab admin.']]
+    steps:[['1. Review the latest evidence','Open the current DOCX and the student’s relevant contribution evidence.'],['2. Review the CAS process','Check ownership, participation, initiative, reflection and evidence integrity.'],['3. Make the CAS decision','Request CAS changes or approve the CAS evidence and send the review to IBDPLabs team.']]
   },
   both:{
     name:'English Teacher + CAS Supervisor',
@@ -55,13 +55,13 @@ const COPY:Record<ReviewerSpecialization,SpecCopy>={
     description:'You can review student work academically, as a CAS supervisor, or in both capacities. Each assigned review asks which perspective you are using.',
     applicationTitle:'English + CAS reviewer application',
     applicationHeading:'Apply as a dual English and CAS reviewer.',
-    applicationCopy:'Tell LitLab about both your DP English teaching/review background and your CAS supervision role. Your account can use either review workspace.',
+    applicationCopy:'Tell IBDPLabs about both your DP English teaching/review background and your CAS supervision role. Your account can use either review workspace.',
     detailLabel:'English + CAS reviewer background',
     detailHelp:'Briefly describe both your DP English teaching/review experience and your CAS supervision or coordination role.',
     detailPlaceholder:'e.g. DP English A teacher and CAS coordinator',
     subjectPrefix:'English + CAS',
     scope:'Choose Academic, CAS or Combined for each review so the evidence trail states exactly what you verified.',
-    steps:[['1. Open the latest DOCX','Review the current version and identify the capacity in which you are reviewing it.'],['2. Choose the review perspective','Use Academic, CAS or Combined. The form and approval meaning change with that selection.'],['3. Decide within that scope','Approve only the perspective you actually reviewed; LitLab admin makes the final contribution decision.']]
+    steps:[['1. Open the latest DOCX','Review the current version and identify the capacity in which you are reviewing it.'],['2. Choose the review perspective','Use Academic, CAS or Combined. The form and approval meaning change with that selection.'],['3. Decide within that scope','Approve only the perspective you actually reviewed; IBDPLabs team makes the final contribution decision.']]
   }
 };
 
@@ -84,7 +84,7 @@ async function rpc<T>(name:string,body:Record<string,unknown>={}):Promise<T>{
 function specialization(){return state?.role==='teacher'?(state.reviewer_specialization||null):null}
 function closeGate(){document.querySelector('[data-reviewer-specialization-modal]')?.remove();const host=root();if(host)host.inert=false;document.documentElement.classList.remove('ll-reviewer-specialization-required')}
 
-function gateMarkup(){return `<div class="ll-reviewer-specialization-modal" data-reviewer-specialization-modal><section class="ll-reviewer-specialization-dialog" role="dialog" aria-modal="true" aria-labelledby="ll-reviewer-specialization-title"><span>TEACHER SETUP</span><h2 id="ll-reviewer-specialization-title">How will you support students?</h2><p>Choose your role once. You’ll then see the appropriate review tools.</p><div class="ll-reviewer-specialization-options"><button type="button" class="ll-reviewer-specialization-option" data-set-reviewer-specialization="english_teacher"><i>E</i><span><b>Subject teacher</b><small>Check academic accuracy and resource quality.</small></span></button><button type="button" class="ll-reviewer-specialization-option" data-set-reviewer-specialization="cas_supervisor"><i>C</i><span><b>CAS mentor</b><small>Confirm the student’s participation, evidence and reflection.</small></span></button><button type="button" class="ll-reviewer-specialization-option" data-set-reviewer-specialization="both"><i>+</i><span><b>Both roles</b><small>Choose this only if you hold both responsibilities.</small></span></button></div><div class="ll-reviewer-specialization-lock"><b>Choose the role you actually hold.</b><span>This becomes the specialization of this LitLab reviewer account. Contact LitLab if it ever needs to be corrected.</span></div><p class="ll-reviewer-specialization-status" data-reviewer-specialization-status role="status" aria-live="polite"></p></section></div>`}
+function gateMarkup(){return `<div class="ll-reviewer-specialization-modal" data-reviewer-specialization-modal><section class="ll-reviewer-specialization-dialog" role="dialog" aria-modal="true" aria-labelledby="ll-reviewer-specialization-title"><span>TEACHER SETUP</span><h2 id="ll-reviewer-specialization-title">How will you support students?</h2><p>Choose your role once. You’ll then see the appropriate review tools.</p><div class="ll-reviewer-specialization-options"><button type="button" class="ll-reviewer-specialization-option" data-set-reviewer-specialization="english_teacher"><i>E</i><span><b>Subject teacher</b><small>Check academic accuracy and resource quality.</small></span></button><button type="button" class="ll-reviewer-specialization-option" data-set-reviewer-specialization="cas_supervisor"><i>C</i><span><b>CAS mentor</b><small>Confirm the student’s participation, evidence and reflection.</small></span></button><button type="button" class="ll-reviewer-specialization-option" data-set-reviewer-specialization="both"><i>+</i><span><b>Both roles</b><small>Choose this only if you hold both responsibilities.</small></span></button></div><div class="ll-reviewer-specialization-lock"><b>Choose the role you actually hold.</b><span>This becomes the specialization of this IBDPLabs reviewer account. Contact IBDPLabs if it ever needs to be corrected.</span></div><p class="ll-reviewer-specialization-status" data-reviewer-specialization-status role="status" aria-live="polite"></p></section></div>`}
 
 function showGate(){
   if(document.querySelector('[data-reviewer-specialization-modal]'))return;

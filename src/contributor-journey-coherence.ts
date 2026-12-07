@@ -77,18 +77,18 @@ function teacherMilestones(app:Workspace|null):Milestone[]{
 }
 
 function studentNext(app:Workspace|null):NextAction{
-  if(!app)return {tone:'action',title:'Submit your Student application',copy:'Open the application, describe one focused contribution, and submit it for LitLab review.',section:'application'};
+  if(!app)return {tone:'action',title:'Submit your Student application',copy:'Open the application, describe one focused contribution, and submit it for IBDPLabs review.',section:'application'};
   if(contributionClosed(app))return {tone:'closed',title:'This application is closed',copy:'This application is no longer active. You can review the saved record or start a fresh application.',section:'application'};
   if(contributionComplete(app))return {tone:'complete',title:'Contribution complete',copy:'Your record is saved. You may now start a new Student contribution when you are ready.',section:'application'};
   if(!orientationDone(app))return {tone:'action',title:'Complete contributor orientation',copy:'Read the short quality, originality and privacy standard before active contribution work.',section:'orientation'};
   const status=String(app.status||'').toLowerCase();
-  if(status==='new')return {tone:'waiting',title:'Application under review',copy:'Your application is with LitLab. Keep this contribution focused here; you cannot start another until this one is completed.',section:'status'};
+  if(status==='new')return {tone:'waiting',title:'Application under review',copy:'Your application is with IBDPLabs. Keep this contribution focused here; you cannot start another until this one is completed.',section:'status'};
   if(openRevision(app))return {tone:'revision',title:'A revision needs your attention',copy:'Read the current revision request, make the requested changes, and respond from the same contribution workspace.',section:'revisions'};
   if(app.brief&&!app.v3?.brief_agreement?.is_current)return {tone:'action',title:'Confirm the current project brief',copy:'Read the latest brief and accept the current version before continuing.',section:'project'};
   if(studentDocuments(app).length===0)return {tone:'action',title:'Prepare your first DOCX',copy:'Follow the project brief and submit the current Word document when it is ready.',section:'submission'};
   const lifecycle=(document.querySelector<HTMLElement>('[data-review-lifecycle-path]')?.textContent||'').toLowerCase();
   if(lifecycle.includes('teacher')&&!lifecycle.includes('approved'))return {tone:'waiting',title:'Wait for teacher review',copy:'Your current DOCX is with the assigned teacher. The next step will unlock when the teacher responds.',section:'status'};
-  if(lifecycle.includes('litlab admin')||lifecycle.includes('final review'))return {tone:'waiting',title:'Final LitLab review',copy:'Teacher review is complete and LitLab owns the next decision. No new contribution can start yet.',section:'status'};
+  if((lifecycle.includes('litlab admin')||lifecycle.includes('ibdplabs team'))||lifecycle.includes('final review'))return {tone:'waiting',title:'Final IBDPLabs review',copy:'Teacher review is complete and IBDPLabs owns the next decision. No new contribution can start yet.',section:'status'};
   return {tone:'progress',title:'Continue the current contribution',copy:'Use the guide above as your source of truth for tasks, revisions, feedback and the next unlocked step.',section:'tasks'};
 }
 function teacherNext(app:Workspace|null):NextAction{
@@ -96,13 +96,13 @@ function teacherNext(app:Workspace|null):NextAction{
   if(contributionClosed(app))return {tone:'closed',title:'Teacher application closed',copy:'This reviewer application is closed. Your saved messages remain available.',section:'messages'};
   if(!orientationDone(app))return {tone:'action',title:'Complete Teacher orientation',copy:'Review the short academic, privacy and student-ownership standard before reviewing student work.',section:'orientation'};
   const status=String(app.status||'').toLowerCase();
-  if(status==='new')return {tone:'waiting',title:'Teacher application under review',copy:'LitLab is reviewing your reviewer application. You do not need to apply again.',section:'status'};
-  if(!assignments.length)return {tone:'waiting',title:'Ready for a student assignment',copy:'Your Teacher account is approved. LitLab will place assigned students in this workspace when review work is available.'};
+  if(status==='new')return {tone:'waiting',title:'Teacher application under review',copy:'IBDPLabs is reviewing your reviewer application. You do not need to apply again.',section:'status'};
+  if(!assignments.length)return {tone:'waiting',title:'Ready for a student assignment',copy:'Your Teacher account is approved. IBDPLabs will place assigned students in this workspace when review work is available.'};
   if(teacherNeedsReview())return {tone:'action',title:'A student DOCX needs review',copy:'Open the selected student, review the current DOCX, complete the rubric and send one clear decision.',section:'review-student'};
   const waitingRevision=assignments.some(item=>assignmentState(item)==='waiting-revision');
   if(waitingRevision)return {tone:'waiting',title:'Waiting for a student revision',copy:'You already sent feedback. Wait for the student to upload a revised DOCX before reviewing again.',section:'assigned-students'};
   const sentAdmin=assignments.some(item=>assignmentState(item)==='sent-admin');
-  if(sentAdmin)return {tone:'waiting',title:'Your approved review is with LitLab',copy:'LitLab admin owns the next decision. You can review your saved history or switch to another assigned student.',section:'review-history'};
+  if(sentAdmin)return {tone:'waiting',title:'Your approved review is with IBDPLabs',copy:'IBDPLabs team owns the next decision. You can review your saved history or switch to another assigned student.',section:'review-history'};
   return {tone:'progress',title:'Your current review queue is clear',copy:'Use Assigned students to check each student state. New review controls will appear only when a current DOCX needs you.',section:'assigned-students'};
 }
 
@@ -126,7 +126,7 @@ function renderJourney(host:HTMLElement){
   host.id='ll-v3-journey';
   const title=accountRole==='teacher'?'One clear Teacher review path.':'One clear path from application to completion.';
   const copy=accountRole==='teacher'
-    ?'Student assignments, review actions and waiting states stay separate so you always know whether LitLab, the student or you own the next step.'
+    ?'Student assignments, review actions and waiting states stay separate so you always know whether IBDPLabs, the student or you own the next step.'
     :'Finish one contribution before opening another. The guide above and this journey always reflect the same active Student workflow.';
   if(accountRole==='student'){const expanded=host.querySelector<HTMLDetailsElement>('details')?.open;host.innerHTML=`<details class="cas-timeline-details"${expanded?' open':''}><summary>Progress history · ${count}/${items.length} milestones</summary><div class="ll-v3-milestones">${milestoneMarkup(items)}</div></details>`;return}
   host.innerHTML=`<div class="ll-v3-journey-head"><div><span>${accountRole==='teacher'?'TEACHER REVIEW JOURNEY':'CONTRIBUTOR JOURNEY'}</span><h2>${esc(title)}</h2><p>${esc(copy)}</p></div><strong>${count}/${items.length}<small>milestones</small></strong></div><div class="ll-v3-next is-${next.tone}"><div><span>NEXT ACTION</span><h3>${esc(next.title)}</h3><p>${esc(next.copy)}</p></div>${next.section?`<button type="button" data-contributor-journey-jump="${esc(next.section)}">Go there ↓</button>`:''}</div><div class="ll-v3-milestones">${milestoneMarkup(items)}</div><p class="ll-v3-milestone-note">${accountRole==='teacher'?'A Teacher account stays active across assigned students; do not submit a new reviewer application for each student.':'A new Student contribution unlocks only after the current active contribution is completed. Completed work remains saved in your account.'}</p>`;

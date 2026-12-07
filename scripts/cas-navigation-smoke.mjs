@@ -30,8 +30,13 @@ try {
   await click('.caslab-hub a[href="#caslab/biology"]','#caslab/biology','.caslab-hub[data-cas-path=biology]');
   await click('.caslab-hub a.cas-primary','#contribute?subject=biology','#ll-contributor-root .ll-contrib-page[data-cas-subject=biology]');
   await visible('#ll-contributor-root [data-contributor-account-gate] button');
+  const bioSteps=await page.locator('.cas-shared-steps article').allTextContents();
+  assert.equal(bioSteps.length,3);
+  assert.ok(bioSteps.join(' ').includes('IBDPLabs team'));
+  assert.ok(!bioSteps.join(' ').includes('LitLab'));
   await click('#ll-contributor-root .cas-subject-nav a[href="#contribute?subject=english"]','#contribute?subject=english','#ll-contributor-root .ll-contrib-page[data-cas-subject=english]');
   await visible('#ll-contributor-root [data-contributor-account-gate] button');
+  assert.deepEqual(await page.locator('.cas-shared-steps article').allTextContents(),bioSteps,'Same CAS workflow for both subjects');
   await page.reload({waitUntil:'domcontentloaded'});
   await visible('#ll-contributor-root .ll-contrib-page[data-cas-subject=english]');
   await click('#ll-contributor-root .ll-contrib-brand','#home','.labs-welcome');

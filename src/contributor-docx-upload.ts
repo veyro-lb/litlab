@@ -46,7 +46,7 @@ async function rpc<T>(name:string,body:Record<string,unknown>):Promise<T>{
     const response=await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`,{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json',apikey:SUPABASE_PUBLISHABLE_KEY,Authorization:`Bearer ${auth}`},body:JSON.stringify(body),signal:controller.signal});
     if(!response.ok)throw new Error(await responseMessage(response));
     const text=await response.text();return (text?JSON.parse(text):null) as T;
-  }catch(error){if(error instanceof DOMException&&error.name==='AbortError')throw new Error('LitLab took too long to respond. Your file was not submitted; please retry.');throw error}
+  }catch(error){if(error instanceof DOMException&&error.name==='AbortError')throw new Error('IBDPLabs took too long to respond. Your file was not submitted; please retry.');throw error}
   finally{window.clearTimeout(timeout)}
 }
 async function looksLikeDocx(file:File){
@@ -78,9 +78,9 @@ async function cleanup(path:string){
 function friendlyUploadFailure(status:number,message:string){
   const lower=message.toLowerCase();
   if(status===401)return 'Your ibdplabs sign-in expired. Sign in again and retry the Word document.';
-  if(status===403||lower.includes('row-level security')||lower.includes('policy'))return 'LitLab blocked this upload. Word submissions are available only for your own student contribution after it is Accepted or marked Needs review.';
+  if(status===403||lower.includes('row-level security')||lower.includes('policy'))return 'IBDPLabs blocked this upload. Word submissions are available only for your own student contribution after it is Accepted or marked Needs review.';
   if(status===413)return 'This Word document is too large. The maximum size is 15 MB.';
-  if(status>=500)return 'LitLab file storage is temporarily unavailable. Your selected file is still available. Please retry.';
+  if(status>=500)return 'IBDPLabs file storage is temporarily unavailable. Your selected file is still available. Please retry.';
   return message||`Upload failed (${status}). Please retry.`;
 }
 
@@ -122,7 +122,7 @@ async function submitDocx(form:HTMLFormElement,applicationId:string){
     form.reset();
     window.setTimeout(()=>{endPortal();window.dispatchEvent(new CustomEvent('litlab:contributor-workspace-updated'))},650);
   }catch(error){
-    console.error('LitLab DOCX upload failed',error);
+    console.error('IBDPLabs DOCX upload failed',error);
     const message=error instanceof Error?error.message:'The Word document could not be uploaded. Please retry.';
     setState(form,message,'error');
   }finally{

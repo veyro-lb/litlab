@@ -39,12 +39,12 @@ const COPY:Record<ReviewContext,WorkspaceCopy>={
     nextSteps:['Required CAS next steps','List the exact CAS evidence, reflection or process changes needed before you can approve.'],
     summary:['CAS supervisor summary','Briefly describe the student’s participation, initiative, development and the evidence you reviewed.'],
     request:'Request CAS changes — return to student',
-    approve:'Approve CAS evidence — send to LitLab admin',
+    approve:'Approve CAS evidence — send to IBDPLabs team',
     declarationTitle:'CAS supervisor testimony',
-    declarationCopy:'Your approval is evidence of the student’s CAS process. It is deliberately separate from LitLab’s academic/content review.',
+    declarationCopy:'Your approval is evidence of the student’s CAS process. It is deliberately separate from IBDPLabs’s academic/content review.',
     declaration:'I confirm that I reviewed the student’s submitted CAS evidence and that my ratings/comments reflect my own judgment of the student’s participation and process. I am not using this approval to certify DP English academic accuracy.',
     fileTitle:'Optional CAS supporting / annotated Word file',
-    fileCopy:'If you added CAS-related comments, evidence notes or tracked changes, you may return the annotated .docx. LitLab stores it privately with this review.',
+    fileCopy:'If you added CAS-related comments, evidence notes or tracked changes, you may return the annotated .docx. IBDPLabs stores it privately with this review.',
     submit:'Submit CAS supervisor decision'
   },
   academic:{
@@ -61,14 +61,14 @@ const COPY:Record<ReviewContext,WorkspaceCopy>={
     strengths:['Academic strengths','Identify the strongest academic/content features the student should preserve.'],
     improvements:['Academic improvements','Explain the most important academic revision targets and why they matter.'],
     nextSteps:['Specific academic corrections / next steps','List precise content checks, corrections or next actions without rewriting assessed work for the student.'],
-    summary:['Academic review summary','Give a concise academic judgment that the student and LitLab admin can understand later.'],
+    summary:['Academic review summary','Give a concise academic judgment that the student and IBDPLabs team can understand later.'],
     request:'Request academic changes — return to student',
-    approve:'Approve academic review — send to LitLab admin',
+    approve:'Approve academic review — send to IBDPLabs team',
     declarationTitle:'Academic reviewer declaration',
     declarationCopy:'Your approval applies to this exact DOCX version and the academic review you completed.',
     declaration:'I confirm that I reviewed the current DOCX from an academic DP English perspective and that my ratings/comments reflect my own review. I am not using this approval as school CAS approval.',
     fileTitle:'Optional annotated Word file',
-    fileCopy:'If you used Word comments or tracked changes for academic feedback, you can return that annotated .docx to the student. LitLab stores it privately with this review.',
+    fileCopy:'If you used Word comments or tracked changes for academic feedback, you can return that annotated .docx to the student. IBDPLabs stores it privately with this review.',
     submit:'Submit academic reviewer decision'
   },
   combined:{
@@ -87,12 +87,12 @@ const COPY:Record<ReviewContext,WorkspaceCopy>={
     nextSteps:['Required next steps','List precise academic and/or CAS evidence actions. Make the scope of each action clear.'],
     summary:['Combined review summary','Summarize what you verified academically and what you verified as a CAS supervisor.'],
     request:'Request changes — return to student',
-    approve:'Approve combined review — send to LitLab admin',
+    approve:'Approve combined review — send to IBDPLabs team',
     declarationTitle:'Combined reviewer declaration',
     declarationCopy:'Your approval records both capacities for this review, so only approve if you actually completed both perspectives.',
     declaration:'I confirm that I reviewed this version in both an academic DP English capacity and a CAS-supervision capacity, and that my ratings/comments accurately distinguish what I verified in each role.',
     fileTitle:'Optional annotated Word file',
-    fileCopy:'You may attach an annotated .docx containing academic and/or CAS-related comments. LitLab stores it privately with this review.',
+    fileCopy:'You may attach an annotated .docx containing academic and/or CAS-related comments. IBDPLabs stores it privately with this review.',
     submit:'Submit combined reviewer decision'
   }
 };

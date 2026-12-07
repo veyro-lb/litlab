@@ -37,7 +37,7 @@ function workItems(role:ContributorRole,bio:boolean):{eyebrow:string;title:strin
       {icon:icons.rubric,title:'Score & decide',copy:'Use the review rubric, then approve or request changes for that version.',tag:'Rubric'},
       {icon:icons.mentor,title:'Mentor multiple students',copy:'Move between assigned students from one clean roster and review only what needs you.',tag:'One account'}
     ],
-    foot:'LitLab handles publishing, website code and final admin decisions.'
+    foot:'IBDPLabs handles publishing, website code and final admin decisions.'
   };
   if(role==='student')return {
     eyebrow:'STUDENT CONTRIBUTIONS',
@@ -45,11 +45,11 @@ function workItems(role:ContributorRole,bio:boolean):{eyebrow:string;title:strin
     copy:'Choose one useful outcome and keep the contribution focused enough to finish well.',
     items:[
       {icon:icons.create,title:'Create resources',copy:'Explanations, revision guides, book resources and helpful study material.',tag:'Content'},
-      {icon:icons.research,title:'Research accurately',copy:'Reliable source notes, examples and fact-checking that improve LitLab content.',tag:'Research'},
+      {icon:icons.research,title:'Research accurately',copy:'Reliable source notes, examples and fact-checking that improve IBDPLabs content.',tag:'Research'},
       {icon:icons.practice,title:'Build original practice',copy:'DP-style questions, mock prompts, practice tasks and sample responses.',tag:'Practice'},
-      {icon:icons.promote,title:'Promote LitLab',copy:'Awareness materials or outreach that help more students discover useful resources.',tag:'Promotion'}
+      {icon:icons.promote,title:'Promote IBDPLabs',copy:'Awareness materials or outreach that help more students discover useful resources.',tag:'Promotion'}
     ],
-    foot:'Do not copy official IB papers, mark schemes or copyrighted study guides. Website code and UI stay with the LitLab development team.'
+    foot:'Do not copy official IB papers, mark schemes or copyrighted study guides. Website code and UI stay with the IBDPLabs development team.'
   };
   return {
     eyebrow:'WAYS TO CONTRIBUTE',
@@ -61,7 +61,7 @@ function workItems(role:ContributorRole,bio:boolean):{eyebrow:string;title:strin
       {icon:icons.review,title:'Review',copy:'Clarity, academic accuracy, DP relevance and constructive feedback.',tag:'Students + teachers'},
       {icon:icons.mentor,title:'Mentor',copy:'Teachers review assigned student DOCXs, give feedback and guide revisions.',tag:'Teachers'}
     ],
-    foot:'Website coding, UI and publishing controls remain with the LitLab development team.'
+    foot:'Website coding, UI and publishing controls remain with the IBDPLabs development team.'
   };
 }
 
@@ -121,7 +121,7 @@ function enhanceForm(host:HTMLElement){
   }
   if(!form.querySelector('[data-form-group="idea"]')){
     const type=form.querySelector<HTMLSelectElement>('select[name="contribution_type"]')?.closest('label');
-    if(type){const label=groupLabel(role==='teacher'?'REVIEW FOCUS':'YOUR CONTRIBUTION',role==='teacher'?'Tell LitLab what you can review and how you can help students.':'Keep the scope specific enough that you can finish and revise it well.');label.dataset.formGroup='idea';type.before(label)}
+    if(type){const label=groupLabel(role==='teacher'?'REVIEW FOCUS':'YOUR CONTRIBUTION',role==='teacher'?'Tell IBDPLabs what you can review and how you can help students.':'Keep the scope specific enough that you can finish and revise it well.');label.dataset.formGroup='idea';type.before(label)}
   }
   if(!form.querySelector('[data-form-group="confirm"]')){
     const credit=form.querySelector<HTMLElement>('.ll-contrib-credit');
@@ -134,7 +134,7 @@ function compactCertificate(host:HTMLElement){
   section.dataset.experienceCopy='true';
   const h2=section.querySelector<HTMLElement>('h2');const p=section.querySelector<HTMLElement>(':scope > div:first-child > p');
   if(h2)h2.textContent='Approved work, clear recognition.';
-  if(p)p.textContent='Completed student contributions keep their submission and review record and can receive a LitLab contributor certificate. Verified time is included only when LitLab can reasonably confirm it.';
+  if(p)p.textContent='Completed student contributions keep their submission and review record and can receive a IBDPLabs contributor certificate. Verified time is included only when IBDPLabs can reasonably confirm it.';
   prepareReveal(section);
 }
 

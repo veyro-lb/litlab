@@ -94,7 +94,7 @@ function proposal(app:Workspace){
 
 function brief(app:Workspace){
   const b=app.brief;if(!b)return '';
-  return `<section class="ll-completion-card"><div class="ll-completion-card-head"><div><span>FINAL PROJECT SCOPE</span><h3>${esc(b.project_title||app.topics||'LitLab contribution')}</h3></div><em>${b.due_at?`Due ${esc(fmtDate(b.due_at))}`:''}</em></div><dl class="ll-evidence-list">${fieldRow('Goal',b.goal)}${fieldRow('Audience',b.audience)}${fieldRow('Deliverable',b.deliverable)}${fieldRow('Quality requirements',b.quality_requirements)}${fieldRow('Sources & originality guidance',b.source_guidance)}</dl></section>`;
+  return `<section class="ll-completion-card"><div class="ll-completion-card-head"><div><span>FINAL PROJECT SCOPE</span><h3>${esc(b.project_title||app.topics||'IBDPLabs contribution')}</h3></div><em>${b.due_at?`Due ${esc(fmtDate(b.due_at))}`:''}</em></div><dl class="ll-evidence-list">${fieldRow('Goal',b.goal)}${fieldRow('Audience',b.audience)}${fieldRow('Deliverable',b.deliverable)}${fieldRow('Quality requirements',b.quality_requirements)}${fieldRow('Sources & originality guidance',b.source_guidance)}</dl></section>`;
 }
 
 function tasks(app:Workspace){
@@ -119,7 +119,7 @@ function teacherReviews(app:Workspace){
 
 function activities(app:Workspace){
   const rows=app.activities||[];const total=rows.reduce((sum,row)=>sum+Number(row.minutes||0),0);
-  return `<section class="ll-completion-card ll-activity-evidence"><div class="ll-completion-card-head"><div><span>ACTIVITY EVIDENCE</span><h3>Your recorded contribution activity</h3></div><em>${total?`${esc(hours(total))} self-recorded`:'No time recorded'}</em></div>${rows.length?`<div class="ll-completion-activity-list">${rows.map(row=>`<article><time>${esc(fmtDate(row.activity_date))}</time><div><b>${row.minutes} min</b><p>${esc(row.description)}</p></div></article>`).join('')}</div>`:'<p class="ll-completion-muted">You did not add activity-log entries for this contribution.</p>'}<p class="ll-completion-evidence-note"><b>Evidence note:</b> Activity time is the contributor's own record unless LitLab separately verified it. Your school/CAS coordinator decides what evidence is acceptable and whether this experience counts toward CAS.</p></section>`;
+  return `<section class="ll-completion-card ll-activity-evidence"><div class="ll-completion-card-head"><div><span>ACTIVITY EVIDENCE</span><h3>Your recorded contribution activity</h3></div><em>${total?`${esc(hours(total))} self-recorded`:'No time recorded'}</em></div>${rows.length?`<div class="ll-completion-activity-list">${rows.map(row=>`<article><time>${esc(fmtDate(row.activity_date))}</time><div><b>${row.minutes} min</b><p>${esc(row.description)}</p></div></article>`).join('')}</div>`:'<p class="ll-completion-muted">You did not add activity-log entries for this contribution.</p>'}<p class="ll-completion-evidence-note"><b>Evidence note:</b> Activity time is the contributor's own record unless IBDPLabs separately verified it. Your school/CAS coordinator decides what evidence is acceptable and whether this experience counts toward CAS.</p></section>`;
 }
 
 function archiveMarkup(app:Workspace){
@@ -128,13 +128,13 @@ function archiveMarkup(app:Workspace){
   return `<section class="ll-contributor-completion-archive" data-contributor-completion-archive data-application-id="${esc(app.id)}" data-applicant-type="${esc(app.applicant_type)}">
     <header class="ll-completion-hero">
       <div class="ll-completion-icon">✓</div>
-      <div class="ll-completion-copy"><span>CONTRIBUTION COMPLETED</span><h2>Your work is submitted and this contribution is now closed.</h2><p>LitLab has marked <strong>${esc(title)}</strong> as completed. Active editing and new Word uploads are closed for this contribution, but your evidence, documents, feedback and chat remain saved in your account.</p></div>
-      <div class="ll-completion-actions"><button type="button" data-completion-print aria-label="Save CAS evidence as PDF">Save CAS evidence as PDF</button><button type="button" class="secondary" data-chat-open data-chat-mode="user" data-application-id="${esc(app.id)}" data-chat-title="${esc(title)}">Live chat with LitLab</button></div>
+      <div class="ll-completion-copy"><span>CONTRIBUTION COMPLETED</span><h2>Your work is submitted and this contribution is now closed.</h2><p>IBDPLabs has marked <strong>${esc(title)}</strong> as completed. Active editing and new Word uploads are closed for this contribution, but your evidence, documents, feedback and chat remain saved in your account.</p></div>
+      <div class="ll-completion-actions"><button type="button" data-completion-print aria-label="Save CAS evidence as PDF">Save CAS evidence as PDF</button><button type="button" class="secondary" data-chat-open data-chat-mode="user" data-application-id="${esc(app.id)}" data-chat-title="${esc(title)}">Live chat with IBDPLabs</button></div>
     </header>
 
     <section class="ll-certificate-pending">
-      <div><span>CERTIFICATE</span><h3>Certificate pending</h3><p>Your contribution record is complete. LitLab can now verify the final record and prepare your <strong>LitLab Contributor Certificate</strong>. Keep an eye on your LitLab notifications/live chat for any certificate update.</p></div>
-      <aside><b>${esc(fmtDate(app.status_updated_at))}</b><small>Completed by LitLab</small></aside>
+      <div><span>CERTIFICATE</span><h3>Certificate pending</h3><p>Your contribution record is complete. IBDPLabs can now verify the final record and prepare your <strong>IBDPLabs Contributor Certificate</strong>. Keep an eye on your IBDPLabs notifications/live chat for any certificate update.</p></div>
+      <aside><b>${esc(fmtDate(app.status_updated_at))}</b><small>Completed by IBDPLabs</small></aside>
     </section>
 
     <div class="ll-completion-summary">
@@ -144,11 +144,11 @@ function archiveMarkup(app:Workspace){
       <article><span>Activity record</span><b>${totalMinutes?esc(hours(totalMinutes)):'None added'}</b></article>
     </div>
 
-    <div class="ll-completion-intro"><span>CAS / CONTRIBUTION EVIDENCE ARCHIVE</span><h2>Everything useful from this contribution, kept together.</h2><p>This is a personal evidence record generated from information already saved in your LitLab contributor workspace. It can help you organize evidence for reflection or a CAS conversation, but it does not itself approve CAS.</p></div>
+    <div class="ll-completion-intro"><span>CAS / CONTRIBUTION EVIDENCE ARCHIVE</span><h2>Everything useful from this contribution, kept together.</h2><p>This is a personal evidence record generated from information already saved in your IBDPLabs contributor workspace. It can help you organize evidence for reflection or a CAS conversation, but it does not itself approve CAS.</p></div>
 
     <div class="ll-completion-grid">${casPlan(app)}${proposal(app)}${brief(app)}${tasks(app)}${documents(app)}${revisions(app)}${teacherReviews(app)}${activities(app)}</div>
 
-    <footer class="ll-completion-footer"><b>Keep this record for your files.</b><p>A LitLab Contributor Certificate confirms your contribution to LitLab. It is not an IB certificate, and LitLab cannot decide whether your school accepts the experience for CAS.</p></footer>
+    <footer class="ll-completion-footer"><b>Keep this record for your files.</b><p>A IBDPLabs Contributor Certificate confirms your contribution to IBDPLabs. It is not an IB certificate, and IBDPLabs cannot decide whether your school accepts the experience for CAS.</p></footer>
   </section>`;
 }
 
