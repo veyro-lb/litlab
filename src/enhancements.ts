@@ -81,6 +81,7 @@ function ensureRouteDock(){
 
 function syncNavigation(){
   const current=route();
+  if(current==='contribute'||current==='caslab'||current.startsWith('caslab/')){document.title='CASLab — IBDPLabs';document.querySelector('.litlab-route-dock')?.remove();return;}
   if(/^biology(?:\/|$)/.test(current)){document.title='BioLab — IB Biology SL & HL';document.querySelector('.litlab-route-dock')?.remove();return;}
   const info=routes[current]||{label:'LitLab'};
   const isEssayRoute=current==='essays'||current==='ee'||current==='hl-essay';
