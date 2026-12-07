@@ -22,6 +22,7 @@ export default function BiologyApp({hash}:{hash:string}) {
   const resource=(route.kind==='topic' && route.mode) || resourceFromHash(hash);
   const topic=route.kind==='topic'?topics.find(t=>t.id===route.id):undefined;
   useEffect(()=>{
+    if(route.kind==='topic'&&topic){try{localStorage.setItem('ibdplabs:recent-biology:v1',hash)}catch{}}
     const title=route.kind==='topic'&&topic?topic.id+' '+topic.title+(resource==='cheat-sheets'?' · Cheat Sheet':''):route.kind==='theme'?themes[route.id].title:route.kind==='sources'?'Sources':resource==='cheat-sheets'?'Cheat Sheets':'Curriculum';
     document.title='BioLab — '+title+' | IBDPLabs';
     if(previousHash.current!==hash){
