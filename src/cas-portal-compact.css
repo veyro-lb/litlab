@@ -53,3 +53,16 @@
 #ll-contributor-root .ll-promotion-submission-page .ll-promo-saved{padding:20px 24px!important;background:transparent!important}
 #ll-contributor-root .ll-promotion-submission-page :is(input,select,textarea):focus{border-color:var(--cas-accent)!important;box-shadow:none!important}
 @media(max-width:620px){#ll-contributor-root .ll-promotion-submission-page .ll-promo-submit-form{margin:14px!important}#ll-contributor-root .ll-promotion-submission-page :is(.ll-promo-submit-hero,.ll-promo-saved){padding:16px!important}}
+
+/* Make the day-to-day actions prominent; keep detailed records available on demand. */
+#ll-contributor-root .cas-timeline-details>summary,#ll-contributor-root .cas-extra-results>summary{cursor:pointer;font-weight:700;color:inherit;padding:10px 0}
+#ll-contributor-root .cas-extra-results[open] label{display:grid;gap:8px;padding-top:8px}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-simple-dashboard) .ll-v3-journey-head{margin:0 0 4px!important}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-simple-dashboard) .ll-v3-journey-head h2{font-size:1.15rem!important;margin:0!important}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-simple-dashboard) .ll-v3-journey{padding:14px 18px!important;margin:12px 0!important}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-simple-dashboard) .ll-workspace-head>p{display:none}
+#ll-contributor-root .ll-contributor-workspace .ll-docx-fields{margin-bottom:12px}
+#ll-contributor-root .ll-contributor-workspace .ll-docx-fields input[type=file]{box-sizing:border-box;min-height:52px;max-width:100%;padding:12px;border:1px dashed var(--llc-line,#cbd5d1);border-radius:12px;cursor:pointer}
+#ll-contributor-root .ll-contributor-workspace .ll-quality-check{padding:12px!important;margin:12px 0!important;gap:6px!important}
+#ll-contributor-root .ll-contributor-workspace .ll-docx-submit p{font-size:.8rem;line-height:1.5}
+#ll-contributor-root .cas-simple-dashboard button[data-dashboard-jump]:hover{border-color:var(--llc-purple,#98631f)!important}
