@@ -81,10 +81,10 @@ function ensureRouteDock(){
 
 function syncNavigation(){
   const current=route();
-  if(/^biology(?:\/|$)/.test(current)){document.querySelector('.litlab-route-dock')?.remove();return;}
+  if(/^biology(?:\/|$)/.test(current)){document.title='BioLab — IB Biology SL & HL';document.querySelector('.litlab-route-dock')?.remove();return;}
   const info=routes[current]||{label:'LitLab'};
   const isEssayRoute=current==='essays'||current==='ee'||current==='hl-essay';
-  const activeMain=(current==='paper-1'||current==='paper-2')?'papers':isEssayRoute?'essays':current;
+  const activeMain=current==='litlab'?'overview':(current==='paper-1'||current==='paper-2')?'papers':isEssayRoute?'essays':current;
 
   document.querySelectorAll<HTMLButtonElement>('.topbar nav button').forEach(button=>{
     const text=(button.textContent||'').trim().toLowerCase();
@@ -99,7 +99,7 @@ function syncNavigation(){
     button.classList.toggle('ux-active',active);
   });
 
-  document.title=current==='home'?'IBDPLabs — English & Biology':`LitLab — ${info.label}`;
+  document.title=current==='home'?'IBDPLabs — English & Biology':current==='about'?'IBDPLabs — About':`LitLab — ${info.label}`;
 
   const dock=ensureRouteDock();
   if(!dock)return;
