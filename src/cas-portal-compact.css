@@ -104,3 +104,21 @@
 #ll-contributor-root .ll-contrib-cas-fields[hidden]{display:none!important}
 #ll-contributor-root .ll-contrib-form-group-label span{color:var(--llc-purple)!important}
 @media(max-width:600px){#ll-contributor-root .ll-contrib-apply{padding-inline:12px!important}#ll-contributor-root .ll-contributor-form .ll-contrib-grid.two{grid-template-columns:1fr!important}}
+
+/* Shared CASLab student design; only the selected subject palette changes. */
+#ll-contributor-root .ll-contrib-page[data-cas-subject=english]{--llc-purple:#6344a5;--llc-purple2:#8665c8;--llc-soft:#efe9fa;--llc-line:#ded4ef}
+#ll-contributor-root .ll-contrib-page[data-cas-subject=english] .cas-portal-intro{background:#f3eefb;border-color:#ded4ef}
+#ll-contributor-root .ll-contrib-page[data-cas-subject=english] .cas-portal-intro .ll-contrib-kicker{color:var(--llc-purple)!important}
+#ll-contributor-root .cas-simple-dashboard .cas-dashboard-subject{display:block;color:var(--llc-purple);font-size:.78rem;font-weight:750;letter-spacing:.025em;margin-bottom:5px}
+#ll-contributor-root .cas-simple-dashboard button[data-dashboard-jump]{min-height:44px}
+#ll-contributor-root .cas-simple-dashboard .btn.primary,#ll-contributor-root .ll-contrib-page[data-cas-subject=english] :is(.ll-contrib-primary,.ll-contrib-submit-row button){background:var(--llc-purple)!important;color:#fff!important;box-shadow:none!important}
+#ll-contributor-root .cas-simple-dashboard article h3{font-size:clamp(1.1rem,2vw,1.4rem)!important;overflow-wrap:anywhere}
+#ll-contributor-root .cas-simple-dashboard article h4{font-size:1rem;margin:14px 0 5px}
+#ll-contributor-root .cas-simple-dashboard article p{margin:0 0 12px;color:var(--muted)}
+#ll-contributor-root .cas-resource-outline{padding-left:22px;margin:12px 0;line-height:1.7}
+#ll-contributor-root .ll-contributor-form :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){max-width:100%;min-width:0;box-sizing:border-box}
+#ll-contributor-root .ll-contributor-form :is(input,select,textarea,button):focus-visible,#ll-contributor-root .cas-simple-dashboard button:focus-visible{outline:2px solid var(--llc-purple)!important;outline-offset:3px}
+[data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=english]{--llc-purple:#bba1ef;--llc-purple2:#9875d3;--llc-soft:#322640;--llc-line:#4c3c61;--llc-ink:#f0eaf8;--llc-card:#251e31}
+[data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=english] .cas-portal-intro{background:#322640;border-color:#4c3c61}
+[data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=english] :is(.cas-simple-dashboard .btn.primary,.ll-contrib-primary,.ll-contrib-submit-row button,.ll-docx-form [type=submit]){background:#6344a5!important;color:#fff!important}
+[data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=biology] :is(.cas-simple-dashboard .btn.primary,.ll-contrib-primary,.ll-contrib-submit-row button,.ll-docx-form [type=submit]){background:#20724d!important;color:#fff!important}
