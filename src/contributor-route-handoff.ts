@@ -15,7 +15,7 @@ function contributorRoute():ContributorRoute|null{
 }
 function surfaceReady(value:ContributorRoute){
   return value==='contribute'
-    ?Boolean(document.getElementById('ll-contributor-root'))
+    ?Boolean(document.querySelector('#ll-contributor-root .ll-contrib-page'))
     :Boolean(document.querySelector('[data-litlab-admin-contributors-page]'));
 }
 function hostReady(value:ContributorRoute){
@@ -41,7 +41,7 @@ function sync(){
 
   const value=contributorRoute();
   if(!value){clearHandoff();return}
-  if(surfaceReady(value)){clearHandoff();return}
+  if(surfaceReady(value)){if(value==='contribute'){const app=document.getElementById('root');if(app&&app.style.display!=='none')app.style.display='none';document.documentElement.dataset.casPortalMounted='true'}clearHandoff();return}
 
   if(!handoffStartedAt)handoffStartedAt=Date.now();
   document.documentElement.dataset.litlabContributorRouteHandoff=value;
@@ -49,7 +49,7 @@ function sync(){
   // Both contributor renderers listen to hashchange. If their first pass happened before the
   // lazy feature bundle or special-route host was ready, re-dispatch the current route once the
   // prerequisites exist. This replaces the old "refresh the browser" recovery path.
-  if(hostReady(value))kickRender();
+  if(hostReady(value)&&value==='admin-contributors')kickRender();
 
   // Do not leave the React shell hidden forever if an unrelated runtime error prevents mounting.
   if(Date.now()-handoffStartedAt>5000){clearHandoff();return}
