@@ -25,17 +25,17 @@ function headers(){
 function pageMarkup(){
   return `<main class="ll-contrib-page">
     <header class="ll-contrib-topbar">
-      <button type="button" class="ll-contrib-brand" data-contrib-home aria-label="Back to LitLab home"><span class="ll-contrib-mark">LL</span><b>Lit<span>Lab</span></b></button>
-      <button type="button" class="ll-contrib-back" data-contrib-home>← Back to LitLab</button>
+      <button type="button" class="ll-contrib-brand" data-contrib-home aria-label="Back to IBDPLabs home"><span class="ll-contrib-mark">CAS</span><b>CAS<span>Lab</span></b></button>
+      <button type="button" class="ll-contrib-back" data-contrib-home>← Back to IBDPLabs</button>
     </header>
 
     <section class="ll-contrib-hero">
       <div class="ll-contrib-hero-copy">
-        <span class="ll-contrib-kicker">LitLab Contributor Program</span>
-        <h1>Help other DP students.<br/><em>Build something that matters.</em></h1>
-        <p>LitLab welcomes DP students who want to contribute high-quality English or Biology resources and teachers who want to review or mentor content. Student contributions can also be structured as a meaningful CAS experience when approved by the student’s school.</p>
+        <span class="ll-contrib-kicker">CASLab · IBDPLabs Contributor Program</span>
+        <h1>CASLab.<br/><em>Build something that matters.</em></h1>
+        <p>CASLab welcomes DP students who want to contribute high-quality English or Biology resources and teachers who want to review or mentor content. Student contributions can also be structured as a meaningful CAS experience when approved by the student’s school.</p>
         <div class="ll-contrib-actions"><a href="#contribute-apply" class="ll-contrib-primary">Apply to contribute</a><a href="#contribute-cas" class="ll-contrib-secondary">See the CAS pathway</a></div>
-        <p class="ll-contrib-disclaimer"><b>Important:</b> LitLab cannot approve CAS on behalf of a school. Students should discuss the experience with their CAS coordinator before relying on it for CAS.</p>
+        <p class="ll-contrib-disclaimer"><b>Important:</b> IBDPLabs cannot approve CAS on behalf of a school. Students should discuss the experience with their CAS coordinator before relying on it for CAS.</p>
       </div>
       <div class="ll-contrib-hero-card">
         <span>What contributors can work on</span>
@@ -170,7 +170,7 @@ async function submitApplication(form:HTMLFormElement){
     const response=await fetch(`${SUPABASE_URL}/rest/v1/litlab_contributor_applications`,{method:'POST',headers:headers(),body:JSON.stringify(payload)});
     if(!response.ok)throw new Error(`Contributor application failed (${response.status})`);
     localStorage.setItem(SUBMIT_COOLDOWN_KEY,String(Date.now()));
-    form.innerHTML=`<div class="ll-contrib-thanks"><span>✓</span><h3>Application received.</h3><p>Thanks, ${esc(payload.full_name)}. The LitLab team will review your application and the contribution you proposed. If it looks like a good fit, we can contact you using the email you provided.</p><p class="ll-contrib-thanks-note">If you plan to use this as CAS, speak with your CAS coordinator before beginning and keep your own evidence and reflections as you work.</p><button type="button" data-contrib-home>Back to LitLab</button></div>`;
+    form.innerHTML=`<div class="ll-contrib-thanks"><span>✓</span><h3>Application received.</h3><p>Thanks, ${esc(payload.full_name)}. The LitLab team will review your application and the contribution you proposed. If it looks like a good fit, we can contact you using the email you provided.</p><p class="ll-contrib-thanks-note">If you plan to use this as CAS, speak with your CAS coordinator before beginning and keep your own evidence and reflections as you work.</p><button type="button" data-contrib-home>Back to IBDPLabs</button></div>`;
     form.querySelector('[data-contrib-home]')?.addEventListener('click',goHome);
   }catch(error){
     console.error(error);
