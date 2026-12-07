@@ -82,7 +82,7 @@ function applicationCard(app:Application){
         ${detail('Applicant type',role)}${detail('Email',app.email)}${detail('School',app.school)}${detail('Country',app.country)}
         ${app.applicant_type==='student'?detail('DP year',label(app.dp_year)):detail('Subject / teaching role',app.subject_taught)}
         ${detail('CAS intent',cas)}${detail('Contribution type',label(app.contribution_type))}${detail('Credit preference',label(app.credit_preference))}
-        ${detail('Topics / areas',app.topics,true)}${detail('What they want to contribute',app.contribution_idea,true)}${detail('Motivation',app.motivation,true)}
+        ${detail('Topics / areas',app.topics,true)}${detail('What they want to contribute',app.contribution_idea,true)}${app.motivation!==app.contribution_idea?detail('Motivation',app.motivation,true):''}
         ${detail('Strengths / experience',app.experience,true)}${detail('Availability',app.availability,true)}
         ${app.applicant_type==='student'?`${detail('CAS goal',app.cas_goal,true)}${detail('Who could benefit / impact',app.cas_impact,true)}${detail('Success criteria',app.cas_success,true)}`:''}
         ${detail('Source page',app.source_page,true)}
@@ -98,7 +98,7 @@ function filtered(root:HTMLElement){
   const statusValue=root.querySelector<HTMLSelectElement>('[data-contrib-status-filter]')?.value||'all';
   return applications.filter(app=>{
     const hay=[app.full_name,app.email,app.school,app.country,app.topics,app.contribution_idea,app.motivation,app.subject_taught,app.dp_year,app.cas_intent,app.contribution_type,app.mentor_email,app.mentee_email].join(' ').toLowerCase();
-    return (subject==='all'||contributionSubject(app)===subject)&&(!q||hay.includes(q))&&(roleValue==='all'||app.applicant_type===roleValue)&&(statusValue==='all'||app.status===statusValue);
+    return (subject==='all'||contributionSubject(app)===subject)&&(!q||hay.includes(q))&&(roleValue==='all'||app.applicant_type===roleValue)&&(statusValue==='all'||(statusValue==='active'?['accepted','reviewing'].includes(app.status):app.status===statusValue));
   });
 }
 
@@ -125,6 +125,7 @@ function stats(){
 
 function updateStats(root:HTMLElement){
   const values=stats();
+  for(const [key,copy] of [['new',values.fresh+' pending'],['active',applications.filter(a=>['accepted','reviewing'].includes(a.status)).length+' active'],['completed',applications.filter(a=>a.status==='completed').length+' completed']]){const item=root.querySelector<HTMLElement>(`[data-cas-queue-count="${key}"]`);if(item)item.textContent=copy;}
   (Object.keys(values) as Array<keyof typeof values>).forEach(key=>{
     const strong=root.querySelector<HTMLElement>(`[data-contrib-stat="${key}"] strong`);
     if(strong)strong.textContent=String(values[key]);
@@ -148,13 +149,14 @@ function renderPage(main:HTMLElement){
   const values=stats();
   main.innerHTML=`<section class="admin-page admin-contributors-page" data-litlab-admin-contributors-page>
     <header class="admin-hero admin-contrib-page-hero">
-      <div><span class="admin-kicker">LITLAB • CONTRIBUTOR DASHBOARD</span><h1>Manage the people helping LitLab grow.</h1><p>Developer-only workspace for reviewing DP student contributors and teacher reviewers, including CAS planning details and proposed academic contributions.</p></div>
+      <div><span class="admin-kicker">LITLAB • CONTRIBUTOR DASHBOARD</span><h1>CASLab contributions</h1><p>Review applications, active contributions and completed records for both subjects.</p></div>
       <div class="admin-hero-actions"><button type="button" data-contrib-refresh>Refresh applications</button><button type="button" class="quiet" data-contrib-analytics>Developer analytics</button><button type="button" class="quiet" data-contrib-home>Back to site</button></div>
     </header>
+    <section class="admin-contrib-quick-queues" aria-label="Contribution queues"><button type="button" data-cas-admin-queue="new"><strong>Applications</strong><span data-cas-queue-count="new">${values.fresh} pending</span></button><button type="button" data-cas-admin-queue="active"><strong>Active reviews</strong><span data-cas-queue-count="active">${applications.filter(a=>['accepted','reviewing'].includes(a.status)).length} active</span></button><button type="button" data-cas-admin-queue="completed"><strong>Completed records</strong><span data-cas-queue-count="completed">${applications.filter(a=>a.status==='completed').length} completed</span></button></section>
     <section class="admin-contrib-stats">${stat('Total applications',values.total,'All submitted applications','total')}${stat('Pending',values.fresh,'Waiting for first review','fresh')}${stat('DP students',values.students,'Student contributor applicants','students')}${stat('Teachers',values.teachers,'Teacher reviewers / mentors','teachers')}${stat('CAS interest',values.cas,'Yes or maybe','cas')}</section>
     <section class="admin-panel admin-contrib-workspace">
       <header class="admin-contrib-head"><div><span>APPLICATIONS</span><h2>Contributor applications</h2><p>Search applications, inspect every submitted answer and move each person through your review workflow.</p></div><small data-contrib-result-count>${values.total} shown</small></header>
-      <div class="admin-contrib-toolbar"><label><span>Search</span><input data-contrib-search type="search" placeholder="Name, email, school, topic…"/></label><label><span>Subject</span><select data-contrib-subject-filter><option value="all">All subjects</option><option value="biology">BioLab</option><option value="english">LitLab</option></select></label><label><span>Role</span><select data-contrib-role-filter><option value="all">All roles</option><option value="student">DP students</option><option value="teacher">Teachers</option></select></label><label><span>Status</span><select data-contrib-status-filter><option value="all">All statuses</option><option value="new">Pending</option><option value="reviewing">Needs review</option><option value="accepted">Accepted</option><option value="declined">Rejected</option><option value="completed">Completed</option></select></label></div>
+      <div class="admin-contrib-toolbar"><label><span>Search</span><input data-contrib-search type="search" placeholder="Name, email, school, topic…"/></label><label><span>Subject</span><select data-contrib-subject-filter><option value="all">All subjects</option><option value="biology">BioLab</option><option value="english">LitLab</option></select></label><label><span>Role</span><select data-contrib-role-filter><option value="all">All roles</option><option value="student">DP students</option><option value="teacher">Teachers</option></select></label><label><span>Status</span><select data-contrib-status-filter><option value="all">All statuses</option><option value="active">Active contributions</option><option value="new">Pending</option><option value="reviewing">Needs review</option><option value="accepted">Accepted</option><option value="declined">Rejected</option><option value="completed">Completed</option></select></label></div>
       <div class="admin-contrib-list" data-contrib-list></div>
     </section>
   </section>`;
@@ -169,6 +171,7 @@ function renderPage(main:HTMLElement){
     if(target.matches('[data-contrib-subject-filter],[data-contrib-role-filter],[data-contrib-status-filter]'))renderList(page);
     else if(target.matches('[data-contributor-status]'))void updateStatus(target);
   });
+  page.querySelectorAll<HTMLButtonElement>('[data-cas-admin-queue]').forEach(button=>button.addEventListener('click',()=>{const filter=page.querySelector<HTMLSelectElement>('[data-contrib-status-filter]');if(filter){filter.value=button.dataset.casAdminQueue||'all';filter.dispatchEvent(new Event('change',{bubbles:true}));}}));
   renderList(page);
 }
 
