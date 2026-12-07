@@ -1,6 +1,7 @@
-import {Component, type ReactNode} from 'react';
+import {Component, type ReactNode, type ErrorInfo} from 'react';
 export default class BiologyBoundary extends Component<{children: ReactNode}, {failed: boolean}> {
   state={failed:false};
   static getDerivedStateFromError() {return {failed:true};}
-  render() {return this.state.failed ? <section role="alert" style={{padding:'3rem'}}><h1>Biology could not load</h1><p>Reload to retry, or return to English.</p><button onClick={() => location.reload()}>Reload Biology</button> <a href="#home">English home</a></section> : this.props.children;}
+  componentDidCatch(error:Error, info:ErrorInfo){console.error('BioLab rendering failed',error,info.componentStack);}
+  render() {return this.state.failed ? <section role="alert" className="biolab-recovery"><span>BIOLAB · IB BIOLOGY</span><h1>BioLab could not load</h1><p>Reload the current page to retry. Your saved progress will remain on this device.</p><div><button className="btn primary" onClick={() => location.reload()}>Reload BioLab</button><a className="btn secondary" href="#biology">Biology overview</a><a className="btn secondary" href="#home">All subjects</a></div></section> : this.props.children;}
 }
