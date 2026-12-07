@@ -66,3 +66,5 @@
 .app-shell[data-workspace=hub] .litlab-route-dock{display:none!important}
 .app-shell[data-workspace=hub] .topbar>.top-actions{flex-wrap:wrap}
 @media(max-width:760px){.app-shell>.subject-bar{gap:8px}.app-shell>.subject-bar>.subject-navigation{margin:0;width:100%}.workspace-identity{margin-left:auto}.app-shell[data-workspace=hub] .topbar .labs-shared-nav{display:none!important}}
+
+.biolab-recovery{box-sizing:border-box;width:min(680px,calc(100% - 32px));margin:32px auto;padding:clamp(20px,4vw,36px);border:1px solid var(--line);border-radius:20px;background:var(--surface);color:var(--ink)}.biolab-recovery>span{font-size:12px;font-weight:800;letter-spacing:.1em;color:#29865b}.biolab-recovery h1{font-size:clamp(1.6rem,4vw,2.2rem);margin:12px 0}.biolab-recovery p{line-height:1.5;margin:0 0 20px}.biolab-recovery>div{display:flex;flex-wrap:wrap;gap:10px}.biolab-recovery a{text-decoration:none}.biolab-recovery .primary{background:#20724d;color:#fff}
