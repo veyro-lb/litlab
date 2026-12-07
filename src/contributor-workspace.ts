@@ -1,4 +1,4 @@
-import {contributionsForSubject} from './contributor-subject';
+import {contributionsForSubject,contributionSubject} from './contributor-subject';
 import './contributor-workspace.css';
 import {encodeStoragePath,normalizeDocxFileName,signedDocumentUrl} from './contributor-file-names';
 
@@ -127,8 +127,15 @@ function documentsMarkup(app:Workspace){
 
 function templatesMarkup(app:Workspace){
   const type=app.contribution_type;
-  const structure=type.includes('review')?'1. Resource reviewed\n2. Accuracy concerns\n3. Clarity / structure notes\n4. DP terminology check\n5. Recommended changes\n6. Final recommendation':type.includes('research')?'1. Research question / topic\n2. Key findings\n3. Reliable sources\n4. DP relevance\n5. Suggested LitLab use\n6. Source list':'1. Title and purpose\n2. Key concept / explanation\n3. DP-focused examples\n4. Analysis / student guidance\n5. Common mistakes\n6. Sources (if used)';
-  return `<article class="ll-workspace-card"><div class="ll-card-title"><div><span>STARTER STRUCTURE</span><h3>Build the DOCX clearly</h3></div><em>${esc(label(type))}</em></div><p class="ll-muted">You do not have to make the Word file visually fancy. Prioritize accurate, useful academic content. A clean structure like this is enough:</p><pre class="ll-doc-structure">${esc(structure)}</pre></article>`;
+  const bio=contributionSubject(app)==='biology';
+  const structure=type.includes('review')
+    ? ['Resource reviewed','Accuracy and clarity concerns','Suggested corrections','Sources']
+    : type.includes('research')
+      ? ['Topic and question','Key findings','Reliable sources','How students can use the findings']
+      : bio
+        ? ['Syllabus topic and level (SL / HL)','Clear scientific explanation','Labelled diagram or worked example','Common mistakes','Sources']
+        : ['Literary work or assessment focus','Main idea and analysis','Textual evidence or original example','Student guidance','Sources'];
+  return `<article class="ll-workspace-card"><div class="ll-card-title"><div><span>STARTER STRUCTURE</span><h3>Resource writing guide</h3></div><em>${esc(label(type))}</em></div><p class="ll-muted">Use this suggested structure if you need help planning your document.</p><ol class="cas-resource-outline">${structure.map(item=>`<li>${esc(item)}</li>`).join('')}</ol></article>`;
 }
 
 function casMarkup(app:Workspace){
