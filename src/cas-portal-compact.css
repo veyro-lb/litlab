@@ -197,3 +197,29 @@ html:has(.ll-contrib-page[data-cas-subject=biology]) .ll-reviewer-specialization
 @media(prefers-reduced-motion:no-preference){#ll-contributor-root .cas-teacher-dashboard{animation:casTeacherEnter 220ms ease both}@keyframes casTeacherEnter{from{opacity:.6;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}}
 @media(max-width:900px){#ll-contributor-root .ll-teacher-student-browser{grid-template-columns:1fr}#ll-contributor-root .ll-teacher-student-roster{position:static}}
 @media(max-width:600px){#ll-contributor-root .cas-teacher-dashboard{padding:16px!important}#ll-contributor-root .cas-teacher-emblem{width:44px;height:44px;border-radius:12px}#ll-contributor-root .cas-teacher-emblem svg{width:22px;height:22px}#ll-contributor-root .cas-teacher-heading{gap:10px}#ll-contributor-root .ll-teacher-selected-head{flex-wrap:wrap}#ll-contributor-root .ll-teacher-selected-actions{flex-direction:row;align-items:center}}
+
+/* Mentoring studio: replace repeated legacy summaries, not the review controls. */
+#ll-contributor-root .ll-contributor-workspace:has(.cas-teacher-studio) :is([data-teacher-mentor-dashboard],[data-teacher-reviewer-role-card],[data-teacher-student-center]){display:none!important}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-teacher-studio):has([data-teacher-student-browser]) :is([data-teacher-queue-summary],[data-teacher-flow-guide]){display:none!important}
+#ll-contributor-root .ll-contrib-page:has(.cas-teacher-studio) [data-reviewer-specialization-card]{display:none!important}
+#ll-contributor-root .ll-contrib-page:has(.cas-teacher-studio) .ll-contrib-section:has(>.ll-contrib-role-grid){display:none!important}
+#ll-contributor-root .cas-teacher-studio{--studio:#20724d;--studio-end:#14503a;position:relative;overflow:hidden;background:linear-gradient(120deg,var(--studio),var(--studio-end))!important;color:white!important;border:0!important;padding:24px!important;border-radius:22px!important;box-shadow:0 8px 24px #102b2115!important}
+#ll-contributor-root [data-cas-subject=english] .cas-teacher-studio{--studio:#6849aa;--studio-end:#473079}
+#ll-contributor-root .cas-teacher-studio::after{content:'';position:absolute;right:-80px;top:-140px;width:300px;height:300px;border:36px solid #ffffff0b;border-radius:50%;pointer-events:none}
+#ll-contributor-root .cas-teacher-studio header,#ll-contributor-root .cas-studio-bottom{position:relative;z-index:1}
+#ll-contributor-root .cas-teacher-studio :is(h2,p,.cas-dashboard-subject){color:white!important}
+#ll-contributor-root .cas-teacher-studio h2{font-size:clamp(1.65rem,3.5vw,2.35rem)!important}
+#ll-contributor-root .cas-teacher-studio p{opacity:.9;margin-bottom:0}
+#ll-contributor-root .cas-teacher-studio .cas-teacher-emblem{background:#ffffff20;color:white;border:1px solid #ffffff35;box-shadow:none}
+#ll-contributor-root .cas-studio-account{font-size:.75rem;font-weight:750;border:1px solid #ffffff50;border-radius:999px;padding:6px 12px;background:#ffffff15}
+#ll-contributor-root .cas-studio-bottom{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid #ffffff30;margin-top:20px;padding-top:16px}
+#ll-contributor-root .cas-studio-count{display:flex;gap:10px;align-items:center}
+#ll-contributor-root .cas-studio-count strong{font-size:2rem;line-height:1;font-variant-numeric:tabular-nums}
+#ll-contributor-root .cas-studio-count span{font-size:.78rem;line-height:1.25;color:#fff}
+#ll-contributor-root .cas-teacher-studio .cas-teacher-actions{margin:0}
+#ll-contributor-root .cas-teacher-studio .cas-teacher-actions .primary{background:white!important;color:var(--studio-end)!important;border:1px solid white}
+#ll-contributor-root .cas-teacher-studio .cas-teacher-actions .secondary{background:#ffffff13!important;color:white!important;border:1px solid #ffffff50}
+#ll-contributor-root .cas-teacher-studio .cas-teacher-actions button:focus-visible{outline-color:white}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-teacher-studio) .ll-teacher-student-browser{margin-top:18px}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-teacher-studio) .ll-teacher-selected-head{border-top:3px solid var(--llc-purple);padding:20px}
+@media(max-width:600px){#ll-contributor-root .cas-teacher-studio{padding:17px!important}#ll-contributor-root .cas-teacher-studio .cas-teacher-actions{width:100%}#ll-contributor-root .cas-teacher-studio .cas-teacher-actions .primary{flex:1 1 100%}#ll-contributor-root .cas-teacher-studio .cas-teacher-actions .secondary{flex:1}}
