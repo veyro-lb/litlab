@@ -33,7 +33,7 @@ function pageMarkup(){
       <div class="ll-contrib-hero-copy">
         <span class="ll-contrib-kicker">LitLab Contributor Program</span>
         <h1>Help other DP students.<br/><em>Build something that matters.</em></h1>
-        <p>LitLab welcomes DP students who want to contribute high-quality English resources and teachers who want to review or mentor content. Student contributions can also be structured as a meaningful CAS experience when approved by the student’s school.</p>
+        <p>LitLab welcomes DP students who want to contribute high-quality English or Biology resources and teachers who want to review or mentor content. Student contributions can also be structured as a meaningful CAS experience when approved by the student’s school.</p>
         <div class="ll-contrib-actions"><a href="#contribute-apply" class="ll-contrib-primary">Apply to contribute</a><a href="#contribute-cas" class="ll-contrib-secondary">See the CAS pathway</a></div>
         <p class="ll-contrib-disclaimer"><b>Important:</b> LitLab cannot approve CAS on behalf of a school. Students should discuss the experience with their CAS coordinator before relying on it for CAS.</p>
       </div>
@@ -49,8 +49,8 @@ function pageMarkup(){
     <section class="ll-contrib-section">
       <div class="ll-contrib-section-head"><span>Two ways to help</span><h2>Choose the role that fits you.</h2></div>
       <div class="ll-contrib-role-grid">
-        <article><span class="ll-contrib-role-icon">✦</span><h3>DP Student Contributor</h3><p>Create or improve educational content for other DP English students. You can focus on writing, research or reviewing existing material.</p><ul><li>DP1 or DP2 students</li><li>Content, research or review</li><li>Optional CAS-focused contribution plan</li><li>Contributor certificate after approved work</li></ul><a href="#contribute-apply" data-select-role="student">Apply as a student</a></article>
-        <article><span class="ll-contrib-role-icon">✓</span><h3>Teacher Reviewer / Mentor</h3><p>Teachers can support the project by reviewing academic content, flagging unclear explanations, suggesting improvements or mentoring contributors.</p><ul><li>English teachers and educators</li><li>Academic review and feedback</li><li>No website-development responsibility</li><li>Optional public acknowledgement</li></ul><a href="#contribute-apply" data-select-role="teacher">Apply as a teacher</a></article>
+        <article><span class="ll-contrib-role-icon">✦</span><h3>DP Student Contributor</h3><p>Create or improve educational content for other IB students. You can focus on writing, research or reviewing existing material.</p><ul><li>DP1 or DP2 students</li><li>Content, research or review</li><li>Optional CAS-focused contribution plan</li><li>Contributor certificate after approved work</li></ul><a href="#contribute-apply" data-select-role="student">Apply as a student</a></article>
+        <article><span class="ll-contrib-role-icon">✓</span><h3>Teacher Reviewer / Mentor</h3><p>Teachers can support the project by reviewing academic content, flagging unclear explanations, suggesting improvements or mentoring contributors.</p><ul><li>English and Biology teachers and CAS educators</li><li>Academic review and feedback</li><li>No website-development responsibility</li><li>Optional public acknowledgement</li></ul><a href="#contribute-apply" data-select-role="teacher">Apply as a teacher</a></article>
       </div>
     </section>
 
@@ -73,7 +73,7 @@ function pageMarkup(){
 
     <section class="ll-contrib-section ll-contrib-certificate">
       <div><span class="ll-contrib-kicker">Contributor recognition</span><h2>Complete approved work and receive a certificate.</h2><p>The certificate can include the contributor’s name, role, contribution title/topic, completion date and a description of the work verified by LitLab. Verified time may only be included when LitLab can reasonably confirm it.</p></div>
-      <div class="ll-contrib-cert-preview"><span>LITLAB</span><small>Certificate of Contribution</small><h3>Student Name</h3><p>Recognised for contributing educational content to LitLab and supporting DP English learners.</p><b>Verified contribution • Date</b></div>
+      <div class="ll-contrib-cert-preview"><span>LITLAB</span><small>Certificate of Contribution</small><h3>Student Name</h3><p>Recognised for contributing educational content to LitLab and supporting IB learners.</p><b>Verified contribution • Date</b></div>
     </section>
 
     <section class="ll-contrib-section ll-contrib-apply" id="contribute-apply">
@@ -90,7 +90,7 @@ function pageMarkup(){
 
         <div data-teacher-fields hidden><label><span>Subject / role you teach</span><input name="subject_taught" maxlength="160" placeholder="e.g. DP English A: Language & Literature"/></label></div>
 
-        <label><span>How would you like to contribute?</span><select name="contribution_type" required><option value="content">Write or improve content</option><option value="research">Research and source a topic</option><option value="review">Review / proofread content</option></select></label>
+        <label><span>Contribution subject</span><select name="contribution_subject" required><option value="">Choose your study space</option><option value="english">LitLab — English</option><option value="biology">BioLab — Biology</option></select><small>Choose the subject your contribution supports.</small></label><label><span>How would you like to contribute?</span><select name="contribution_type" required><option value="content">Write or improve content</option><option value="research">Research and source a topic</option><option value="review">Review / proofread content</option></select></label>
         <label><span>Topics you are interested in</span><textarea name="topics" required maxlength="1200" rows="3" placeholder="Paper 1, Paper 2, IO, EE, a literary work, authorial choices, glossary terms…"></textarea></label>
         <label><span>What would you like to contribute?</span><textarea name="contribution_idea" required minlength="10" maxlength="3000" rows="4" placeholder="Describe the resource, topic, review or improvement you have in mind."></textarea></label>
         <label><span>Why do you want to contribute?</span><textarea name="motivation" required minlength="10" maxlength="2500" rows="4"></textarea></label>
@@ -193,6 +193,12 @@ function wirePage(root:HTMLElement){
   }));
   const form=root.querySelector<HTMLFormElement>('#ll-contributor-form');
   if(form){
+    const subject=form.querySelector<HTMLSelectElement>('select[name="contribution_subject"]');
+    const topics=form.querySelector<HTMLTextAreaElement>('textarea[name="topics"]');
+    const idea=form.querySelector<HTMLTextAreaElement>('textarea[name="contribution_idea"]');
+    const syncSubject=()=>{const bio=subject?.value==='biology';if(topics)topics.placeholder=bio?'e.g. A1.1 Water, B2.1 membranes, genetics, ecology, SL / HL':'e.g. Paper 1, Paper 2, IO, literary works or authorial choices';if(idea)idea.placeholder=bio?'Describe the syllabus explanation, scientific diagram, cheat sheet or original practice questions you propose. Include reliable sources.':'Describe the English resource, review or improvement you propose.';try{if(subject?.value)sessionStorage.setItem('ibdplabs:contribution-subject',subject.value)}catch{}};
+    try{const preferred=sessionStorage.getItem('ibdplabs:contribution-subject');if(subject&&(preferred==='english'||preferred==='biology'))subject.value=preferred}catch{}
+    subject?.addEventListener('change',syncSubject);syncSubject();
     form.addEventListener('change',event=>{if(event.target instanceof HTMLInputElement&&event.target.name==='applicant_type')syncRole(form)});
     form.addEventListener('submit',event=>{event.preventDefault();void submitApplication(form)});
     syncRole(form);
