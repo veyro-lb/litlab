@@ -5,3 +5,7 @@ html[data-litlab-contributor-route-handoff=admin-contributors] #root main#main,
 html[data-litlab-contributor-route-handoff=admin-contributors] #root footer{
   visibility:hidden!important;
 }
+
+html[data-cas-portal-mounted=true]:has(#ll-contributor-root .ll-contrib-page) #root{display:none!important}
+#ll-contributor-root #ll-contributor-form[hidden]{display:none!important}
+#ll-contributor-root [data-cas-load-error]{padding:16px;border:1px solid var(--line,#ddd);border-radius:12px;background:var(--surface,#fff)}
