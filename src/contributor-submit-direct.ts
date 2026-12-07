@@ -109,7 +109,7 @@ function invalidFieldName(field:Field|null){
 }
 
 function renderPending(form:HTMLFormElement){
-  form.innerHTML='<div class="ll-contrib-thanks ll-contrib-pending"><span>✓</span><div class="ll-contrib-pending-badge">PENDING ADMIN REVIEW</div><h3>Your application has been submitted.</h3><p>Your application is saved to your ibdplabs account and is now waiting for LitLab admin review.</p><p class="ll-contrib-thanks-note"><b>What happens next:</b> review decisions, revision requests and next-step instructions stay attached to your ibdplabs account.</p><button type="button" data-contrib-home>Back to LitLab</button></div>';
+  form.innerHTML='<div class="ll-contrib-thanks ll-contrib-pending"><span>✓</span><div class="ll-contrib-pending-badge">PENDING ADMIN REVIEW</div><h3>Your application has been submitted.</h3><p>Your idea is saved. We’ll review it before you start.</p><p class="ll-contrib-thanks-note"><b>What happens next:</b> review decisions, revision requests and next-step instructions stay attached to your ibdplabs account.</p><button type="button" data-contrib-home>Back to IBDPLabs</button></div>';
   form.querySelector<HTMLButtonElement>('[data-contrib-home]')?.addEventListener('click',()=>{location.hash='home'});
   window.dispatchEvent(new CustomEvent('litlab:contributor-submitted'));
 }
@@ -142,7 +142,7 @@ async function directSubmit(form:HTMLFormElement,button:HTMLButtonElement){
 
     const cooldownKey=`${SUBMIT_COOLDOWN_KEY}:${subject}`;
     const last=Number(localStorage.getItem(cooldownKey)||0);
-    if(Date.now()-last<COOLDOWN_MS){renderPending(form);return}
+    if(Date.now()-last<COOLDOWN_MS)throw new Error('An application was recently submitted. Check your workspace before submitting again.');
     if(String(data.get('website')||'').trim())throw new Error('This application could not be submitted. Please reload the page and try again.');
     const subjectLabel=subject==='biology'?'BioLab — Biology':'LitLab — English';
     const payload={
@@ -159,7 +159,7 @@ async function directSubmit(form:HTMLFormElement,button:HTMLButtonElement){
       contribution_type:role==='teacher'?'teacher-review':String(data.get('contribution_type')||'content'),
       topics:'['+subjectLabel+'] '+String(data.get('topics')||'').trim(),
       contribution_idea:String(data.get('contribution_idea')||'').trim(),
-      motivation:String(data.get('motivation')||'').trim(),
+      motivation:(String(data.get('motivation')||'').trim()||String(data.get('contribution_idea')||'').trim()).slice(0,2500),
       experience:clean(data,'experience'),availability:clean(data,'availability'),
       cas_goal:role==='student'?clean(data,'cas_goal'):null,
       cas_impact:role==='student'?clean(data,'cas_impact'):null,
