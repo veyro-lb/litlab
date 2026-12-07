@@ -7,7 +7,6 @@ type Lab = 'english' | 'biology';
 type Resource = {title:string; description:string; route:string; icon:LucideIcon};
 const SEEN='ibdplabs:first-visit-guide:v1';
 const OPEN='ibdplabs:open-quick-tour';
-let seenInSession=false;
 const resources:Record<Lab,Resource[]> = {
   english:[
     {title:'Start Here',description:'Learn the basics of DP English and literary analysis.',route:'start',icon:Compass},
@@ -28,11 +27,8 @@ const resources:Record<Lab,Resource[]> = {
   ]
 };
 const labName=(lab:Lab)=>lab==='biology'?'BioLab':'LitLab';
-function wasSeen(){try{return seenInSession||localStorage.getItem(SEEN)==='1'}catch{return seenInSession}}
-function markSeen(){seenInSession=true;try{localStorage.setItem(SEEN,'1')}catch{/* Session fallback. */}}
-const publicRoute=(page:string)=>!/^(admin|contribut|account|auth|access_token=|error=)/i.test(page);
+function markSeen(){try{localStorage.setItem(SEEN,'1')}catch{/* Session fallback. */}}
 const busy=()=>Boolean(document.querySelector('[data-auth-modal],[data-auth-role-setup],.modal[aria-modal=true]'));
-function signedIn(){try{return Boolean(JSON.parse(localStorage.getItem('litlabSupabaseSession')||'null')?.access_token)}catch{return false}}
 
 export function FirstVisitGuideLauncher(){
   return <section className="fv-home-launcher" aria-labelledby="fv-home-title">
@@ -42,21 +38,19 @@ export function FirstVisitGuideLauncher(){
   </section>;
 }
 
-export default function FirstVisitGuide({page,go}:{page:string;go:(route:string)=>void}){
+export default function FirstVisitGuide({go}:{page:string;go:(route:string)=>void}){
   const [stage,setStage]=useState<1|2>(1);
   const [lab,setLab]=useState<Lab>('english');
   const dialog=useRef<HTMLDialogElement>(null);
   const heading=useRef<HTMLHeadingElement>(null);
   const navigated=useRef(false);
   const initialFocus=useRef<HTMLElement|null>(null);
-  const opened=useRef(false);
 
   function open(){
     const el=dialog.current;
     if(!el||el.open||busy())return;
     navigated.current=false;
     initialFocus.current=document.activeElement instanceof HTMLElement?document.activeElement:null;
-    opened.current=true;
     setStage(1);
     setLab(location.hash.startsWith('#biology')?'biology':'english');
     el.showModal();
@@ -77,13 +71,6 @@ export default function FirstVisitGuide({page,go}:{page:string;go:(route:string)
     window.addEventListener(OPEN,open);
     return()=>window.removeEventListener(OPEN,open);
   },[]);
-  useEffect(()=>{
-    if(wasSeen()||opened.current||signedIn()||!publicRoute(page))return;
-    const timer=window.setTimeout(()=>{
-      if(!wasSeen()&&!signedIn()&&!busy()&&!location.search.includes('code=')&&!location.hash.includes('access_token='))open();
-    },450);
-    return()=>window.clearTimeout(timer);
-  },[page]);
   useEffect(()=>{
     if(dialog.current?.open){
       dialog.current.querySelector('.fv-scroll')?.scrollTo({top:0,behavior:'instant'});
