@@ -86,15 +86,15 @@ function pageMarkup(){
         
 
         <div data-student-fields>
-          <div class="ll-contrib-grid two"><label><span>DP year</span><select name="dp_year"><option value="dp1">DP1</option><option value="dp2">DP2</option><option value="other">Other / preparing for DP</option></select></label><label><span>Is this for CAS?</span><select name="cas_intent"><option value="yes">Yes</option><option value="maybe">Maybe / I need to ask my coordinator</option><option value="no">No</option></select></label></div>
+          <div class="ll-contrib-grid two"><label><span>DP year</span><select name="dp_year"><option value="dp1">DP1</option><option value="dp2">DP2</option><option value="other">Other / preparing for DP</option></select></label><label><span>Is this for CAS?</span><select name="cas_intent"><option value="yes">Yes</option><option value="maybe" selected>Not sure yet</option><option value="no">No</option></select></label></div>
         </div>
 
         <div data-teacher-fields hidden><label><span>Subject / role you teach</span><input name="subject_taught" maxlength="160" placeholder="${bio?'e.g. IB Biology SL &amp; HL':'e.g. IB English A'}"/></label></div>
 
         <input type="hidden" name="contribution_subject" value="${subject}"/>
         <p class="ll-contrib-subject-text"><strong>Contribution subject</strong> · ${lab}</p><label><span>Contribution type</span><select name="contribution_type" required><option value="content">Write or improve content</option><option value="research">Research and source a topic</option><option value="review">Review / proofread content</option></select></label>
-        <label><span>Topic or syllabus code</span><textarea name="topics" required maxlength="1200" rows="2" placeholder="${bio?'e.g. A1.1 Water, B2.1 Membranes, SL or HL':'e.g. Paper 1, IO, a literary work'}"></textarea></label>
-        <label><span>What will you make?</span><textarea name="contribution_idea" required minlength="10" maxlength="3000" rows="3" placeholder="Describe the resource, topic, review or improvement you have in mind."></textarea></label>
+        <label><span>${bio?'Topic or syllabus code':'Literary work, topic or assessment'}</span><textarea name="topics" required maxlength="1200" rows="2" placeholder="${bio?'e.g. A1.1 Water, B2.1 Membranes, SL or HL':'e.g. Paper 1, IO, a literary work'}"></textarea></label>
+        <label><span>What will you make?</span><textarea name="contribution_idea" required minlength="10" maxlength="3000" rows="3" placeholder="${bio?'e.g. A labelled cell membrane diagram with clear explanations.':'e.g. A poetry guide explaining imagery, voice and authorial choices.'}"></textarea></label>
         <label><span>Why will it help students?</span><textarea name="motivation" required minlength="10" maxlength="2500" rows="2" placeholder="Who will benefit and why?"></textarea></label>
         <details class="cas-optional-fields"><summary>Additional details (optional)</summary><div class="ll-contrib-grid two"><label><span>School <small>(optional)</small></span><input name="school" maxlength="160" autocomplete="organization"/></label><label><span>Country <small>(optional)</small></span><input name="country" maxlength="100" autocomplete="country-name"/></label></div><div class="ll-contrib-grid two"><label><span>Relevant strengths / experience <small>(optional)</small></span><textarea name="experience" maxlength="2000" rows="3"></textarea></label><label><span>Availability <small>(optional)</small></span><textarea name="availability" maxlength="500" rows="3" placeholder="For example: around 1–2 hours per week for a month"></textarea></label></div></details>
 
