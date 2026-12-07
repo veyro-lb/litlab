@@ -169,7 +169,7 @@ function syncTeacherReviewForms(){
     const button=form.querySelector<HTMLButtonElement>('button[type="submit"]');
     if(!button||button.getAttribute('aria-busy')==='true')return;
     const recommendation=form.querySelector<HTMLSelectElement>('select[name="recommendation"]')?.value||'';
-    button.textContent=recommendation==='approve'?'Approve & send to LitLab admin':recommendation==='request_changes'?'Request changes from student':'Submit teacher review';
+    button.textContent=recommendation==='approve'?'Approve & send to IBDPLabs team':recommendation==='request_changes'?'Request changes from student':'Submit teacher review';
   });
 }
 
@@ -198,12 +198,12 @@ function syncAdminCompletionGate(){
     const tone=card.querySelector<HTMLElement>('[data-admin-final-doc-clarity]')?.dataset.tone||'';
     const allowed=select.value==='completed'||tone==='final'||tone==='done';
     option.disabled=!allowed;
-    if(!allowed){select.title='Completion unlocks when the exact Final submission DOCX reaches LitLab admin review.'}
+    if(!allowed){select.title='Completion unlocks when the exact Final submission DOCX reaches IBDPLabs team review.'}
     else select.removeAttribute('title');
     let note=card.querySelector<HTMLElement>('[data-admin-completion-gate-note]');
     if(!allowed){
       if(!note){note=document.createElement('small');note.dataset.adminCompletionGateNote='true';note.className='ll-admin-completion-gate-note';const notify=card.querySelector('.admin-contrib-notify-note');if(notify)notify.before(note);else select.parentElement?.after(note)}
-      note.textContent='Completion is locked until the intended DOCX is marked “Final submission” and reaches LitLab admin review.';
+      note.textContent='Completion is locked until the intended DOCX is marked “Final submission” and reaches IBDPLabs team review.';
     }else note?.remove();
   });
 }
@@ -267,7 +267,7 @@ function clearReadyDoc(button:HTMLButtonElement){delete button.dataset.secureRea
 function placeholderWindow(){
   try{
     const popup=window.open('about:blank','_blank');
-    if(popup){popup.opener=null;try{popup.document.title='Opening LitLab DOCX';popup.document.body.innerHTML='<main style="font:16px system-ui;padding:32px;color:#20242c"><b>Opening secure LitLab DOCX…</b><p>Please keep this tab open for a moment.</p></main>'}catch{}}
+    if(popup){popup.opener=null;try{popup.document.title='Opening IBDPLabs DOCX';popup.document.body.innerHTML='<main style="font:16px system-ui;padding:32px;color:#20242c"><b>Opening secure IBDPLabs DOCX…</b><p>Please keep this tab open for a moment.</p></main>'}catch{}}
     return popup;
   }catch{return null}
 }
@@ -277,7 +277,7 @@ async function openSecureDocument(button:HTMLButtonElement){
   if(ready&&Date.now()-readyAt<240_000){
     const popup=window.open(ready,'_blank');
     if(popup){popup.opener=null;clearReadyDoc(button);restoreDocFeedback(button);return}
-    setDocFeedback(button,'Allow pop-ups, then click again');button.title='Your browser blocked the new tab. Allow pop-ups for LitLab, then click this button again.';return;
+    setDocFeedback(button,'Allow pop-ups, then click again');button.title='Your browser blocked the new tab. Allow pop-ups for IBDPLabs, then click this button again.';return;
   }
   clearReadyDoc(button);
   const path=docPath(button);if(!path)return;

@@ -34,7 +34,7 @@ async function requestWithTimeout(input:string,init:RequestInit){
   const timeout=window.setTimeout(()=>controller.abort(),REQUEST_TIMEOUT_MS);
   try{return await fetch(input,{...init,signal:controller.signal})}
   catch(error){
-    if(error instanceof DOMException&&error.name==='AbortError')throw new Error('LitLab did not receive a response in time. Please try submitting again.');
+    if(error instanceof DOMException&&error.name==='AbortError')throw new Error('IBDPLabs did not receive a response in time. Please try submitting again.');
     throw error;
   }finally{window.clearTimeout(timeout)}
 }
@@ -68,7 +68,7 @@ function forceRole(form:HTMLFormElement,role:ApplicantType){
 async function resolveOrSetRole(form:HTMLFormElement):Promise<ApplicantType>{
   let state=await rpc<RoleState>('get_my_litlab_contributor_account_role');
   if(state?.is_admin)throw new Error('Admin accounts do not submit contributor applications.');
-  if(state?.has_conflict)throw new Error('This account has a contributor-role conflict. LitLab admin must resolve it before you can apply.');
+  if(state?.has_conflict)throw new Error('This account has a contributor-role conflict. IBDPLabs team must resolve it before you can apply.');
 
   let role=state?.role;
   if(role!=='student'&&role!=='teacher'){
@@ -77,7 +77,7 @@ async function resolveOrSetRole(form:HTMLFormElement):Promise<ApplicantType>{
     setStatus(form,`Saving this account as ${chosen==='teacher'?'Teacher / mentor':'Student contributor'}…`,'ready');
     state=await rpc<RoleState>('set_my_litlab_contributor_account_role',{p_role:chosen});
     role=state?.role;
-    if(role!=='student'&&role!=='teacher')throw new Error('LitLab could not save your contributor account type. Please try again.');
+    if(role!=='student'&&role!=='teacher')throw new Error('IBDPLabs could not save your contributor account type. Please try again.');
     window.dispatchEvent(new CustomEvent('litlab:contributor-account-role',{detail:state}));
   }
 

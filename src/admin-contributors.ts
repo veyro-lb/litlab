@@ -138,9 +138,9 @@ function renderAccessState(main:HTMLElement,kind:'loading'|'signin'|'denied'|'er
     :kind==='signin'
       ?'<h1>Developer sign-in required.</h1><p>Sign in with an approved ibdplabs developer account to review contributor applications.</p>'
       :kind==='denied'
-        ?'<h1>Developer access only.</h1><p>This account can use LitLab normally, but it cannot access contributor applications.</p>'
+        ?'<h1>Developer access only.</h1><p>This account can use IBDPLabs normally, but it cannot access contributor applications.</p>'
         :'<h1>Contributor dashboard could not load.</h1><p>Your developer session may need to be refreshed. Try again or return to Developer Analytics.</p>';
-  main.innerHTML=`<section class="admin-gate" data-litlab-admin-contributors-page><div class="admin-gate-card"><span class="admin-kicker">LITLAB • CONTRIBUTORS</span>${copy}<div class="admin-contrib-gate-actions"><button type="button" data-admin-contrib-retry>${kind==='error'?'Try again':'Back to LitLab'}</button>${kind==='error'?'<button type="button" class="quiet" data-admin-contrib-analytics>Developer analytics</button>':''}</div></div></section>`;
+  main.innerHTML=`<section class="admin-gate" data-litlab-admin-contributors-page><div class="admin-gate-card"><span class="admin-kicker">IBDPLABS • CONTRIBUTORS</span>${copy}<div class="admin-contrib-gate-actions"><button type="button" data-admin-contrib-retry>${kind==='error'?'Try again':'Back to IBDPLabs'}</button>${kind==='error'?'<button type="button" class="quiet" data-admin-contrib-analytics>Developer analytics</button>':''}</div></div></section>`;
   main.querySelector<HTMLButtonElement>('[data-admin-contrib-retry]')?.addEventListener('click',()=>{if(kind==='error')void loadPage(true);else location.hash='home'});
   main.querySelector<HTMLButtonElement>('[data-admin-contrib-analytics]')?.addEventListener('click',()=>{location.hash='admin'});
 }
@@ -149,7 +149,7 @@ function renderPage(main:HTMLElement){
   const values=stats();
   main.innerHTML=`<section class="admin-page admin-contributors-page" data-litlab-admin-contributors-page>
     <header class="admin-hero admin-contrib-page-hero">
-      <div><span class="admin-kicker">LITLAB • CONTRIBUTOR DASHBOARD</span><h1>CASLab contributions</h1><p>Review applications, active contributions and completed records for both subjects.</p></div>
+      <div><span class="admin-kicker">IBDPLABS • CONTRIBUTOR DASHBOARD</span><h1>CASLab contributions</h1><p>Review applications, active contributions and completed records for both subjects.</p></div>
       <div class="admin-hero-actions"><button type="button" data-contrib-refresh>Refresh applications</button><button type="button" class="quiet" data-contrib-analytics>Developer analytics</button><button type="button" class="quiet" data-contrib-home>Back to site</button></div>
     </header>
     <section class="admin-contrib-quick-queues" aria-label="Contribution queues"><button type="button" data-cas-admin-queue="new"><strong>Applications</strong><span data-cas-queue-count="new">${values.fresh} pending</span></button><button type="button" data-cas-admin-queue="active"><strong>Active reviews</strong><span data-cas-queue-count="active">${applications.filter(a=>['accepted','reviewing'].includes(a.status)).length} active</span></button><button type="button" data-cas-admin-queue="completed"><strong>Completed records</strong><span data-cas-queue-count="completed">${applications.filter(a=>a.status==='completed').length} completed</span></button></section>

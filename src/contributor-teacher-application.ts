@@ -74,7 +74,7 @@ function addPromotionOption(form:HTMLFormElement){
 
 function addPromotionCard(){
   const host=document.querySelector<HTMLElement>('.ll-contrib-hero-card');if(!host||host.querySelector('[data-promotion-contribution]'))return;
-  const card=document.createElement('div');card.dataset.promotionContribution='true';card.className='ll-promotion-card';card.innerHTML='<b>Promotion</b><small>Social media, awareness posters, outreach materials and campaigns that help more students discover LitLab. Keep links, drafts and results as evidence.</small>';
+  const card=document.createElement('div');card.dataset.promotionContribution='true';card.className='ll-promotion-card';card.innerHTML='<b>Promotion</b><small>Social media, awareness posters, outreach materials and campaigns that help more students discover IBDPLabs. Keep links, drafts and results as evidence.</small>';
   const note=host.querySelector('p');if(note)note.before(card);else host.appendChild(card);
 }
 
@@ -97,18 +97,18 @@ function stepState(stage:string,key:string,mentorRequired:boolean){
 
 function pipelineSteps(data:Pipeline){
   const mentor=Boolean(data.mentor_required);
-  const defs:[string,string,string][]=[['student','1','Student submission'],['teacher','2','Teacher / mentor'],['admin','3','LitLab admin'],['complete','4','Complete']];
-  return `<div class="ll-mentor-steps">${defs.map(([key,n,title])=>{const state=stepState(data.stage,key,mentor);const copy=key==='student'?'Create, evidence and submit the latest work.':key==='teacher'?(mentor?'Review DOCX, request changes or approve as testimony.':'Skipped — no mentor declared.'):(key==='admin'?'Final LitLab review after required teacher approval.':'Final decision and record saved.');return `<div class="ll-mentor-step ${state}"><i>${state==='done'?'✓':n}</i><b>${esc(title)}</b><small>${esc(copy)}</small></div>`}).join('')}</div>`;
+  const defs:[string,string,string][]=[['student','1','Student submission'],['teacher','2','Teacher / mentor'],['admin','3','IBDPLabs team'],['complete','4','Complete']];
+  return `<div class="ll-mentor-steps">${defs.map(([key,n,title])=>{const state=stepState(data.stage,key,mentor);const copy=key==='student'?'Create, evidence and submit the latest work.':key==='teacher'?(mentor?'Review DOCX, request changes or approve as testimony.':'Skipped — no mentor declared.'):(key==='admin'?'Final IBDPLabs review after required teacher approval.':'Final decision and record saved.');return `<div class="ll-mentor-step ${state}"><i>${state==='done'?'✓':n}</i><b>${esc(title)}</b><small>${esc(copy)}</small></div>`}).join('')}</div>`;
 }
 
 function stageNote(data:Pipeline){
   const doc=data.latest_document;
-  if(!data.mentor_required)return `<div class="ll-mentor-note"><strong>Direct LitLab review</strong>You did not declare an existing mentor, so teacher approval is not required. Your submitted work goes directly to LitLab admin review.</div>`;
-  if(!doc)return `<div class="ll-mentor-note"><strong>Mentor pathway enabled</strong>When you submit your DOCX, LitLab will match your mentor using <b>${esc(data.mentor_email||'the mentor email you provided')}</b>. The teacher must have your exact student email on their teacher application.</div>`;
-  if(doc.mentor_review_status==='waiting_for_mentor')return `<div class="ll-mentor-note warning"><strong>Waiting to link your mentor</strong>Your latest document is saved, but the reciprocal teacher account has not matched yet. Your mentor must apply/sign in with <b>${esc(data.mentor_email||'the declared mentor email')}</b> and enter your exact LitLab email.</div>`;
-  if(doc.mentor_review_status==='pending')return `<div class="ll-mentor-note"><strong>Teacher review in progress</strong>${data.assignment?.teacher_name?`<b>${esc(data.assignment.teacher_name)}</b> is linked to this submission. `:''}LitLab admin will not mark the supervised contribution complete until the teacher approves the latest document.</div>`;
-  if(doc.mentor_review_status==='changes_requested')return `<div class="ll-mentor-note warning"><strong>Teacher requested changes</strong>Revise the work and upload a new DOCX version. The new version returns to the teacher before LitLab admin review.</div>`;
-  if(doc.mentor_review_status==='approved')return `<div class="ll-mentor-note success"><strong>Teacher testimony recorded ✓</strong>${esc(data.teacher_testimony?.reviewer_name||data.assignment?.teacher_name||'Your mentor')} academically approved the latest document. It is now ready for LitLab admin’s final review, and the teacher review is preserved as evidence in your report.</div>`;
+  if(!data.mentor_required)return `<div class="ll-mentor-note"><strong>Direct IBDPLabs review</strong>You did not declare an existing mentor, so teacher approval is not required. Your submitted work goes directly to IBDPLabs team review.</div>`;
+  if(!doc)return `<div class="ll-mentor-note"><strong>Mentor pathway enabled</strong>When you submit your DOCX, IBDPLabs will match your mentor using <b>${esc(data.mentor_email||'the mentor email you provided')}</b>. The teacher must have your exact student email on their teacher application.</div>`;
+  if(doc.mentor_review_status==='waiting_for_mentor')return `<div class="ll-mentor-note warning"><strong>Waiting to link your mentor</strong>Your latest document is saved, but the reciprocal teacher account has not matched yet. Your mentor must apply/sign in with <b>${esc(data.mentor_email||'the declared mentor email')}</b> and enter your exact IBDPLabs email.</div>`;
+  if(doc.mentor_review_status==='pending')return `<div class="ll-mentor-note"><strong>Teacher review in progress</strong>${data.assignment?.teacher_name?`<b>${esc(data.assignment.teacher_name)}</b> is linked to this submission. `:''}IBDPLabs team will not mark the supervised contribution complete until the teacher approves the latest document.</div>`;
+  if(doc.mentor_review_status==='changes_requested')return `<div class="ll-mentor-note warning"><strong>Teacher requested changes</strong>Revise the work and upload a new DOCX version. The new version returns to the teacher before IBDPLabs team review.</div>`;
+  if(doc.mentor_review_status==='approved')return `<div class="ll-mentor-note success"><strong>Teacher testimony recorded ✓</strong>${esc(data.teacher_testimony?.reviewer_name||data.assignment?.teacher_name||'Your mentor')} academically approved the latest document. It is now ready for IBDPLabs team’s final review, and the teacher review is preserved as evidence in your report.</div>`;
   return '';
 }
 
@@ -136,7 +136,7 @@ function renderUserPipeline(data:Pipeline){
   root.querySelector('[data-mentor-pipeline]')?.remove();
   const head=root.querySelector('.ll-workspace-head');const panel=document.createElement('section');panel.dataset.mentorPipeline='true';panel.className='ll-mentor-pipeline';
   const status=data.stage==='complete'?'Complete':data.stage==='admin_review'?'Admin review':data.stage==='mentor_review'||data.stage==='mentor_link'?'Teacher review':data.stage==='student_revision'?'Revision needed':'Student work';
-  panel.innerHTML=`<div class="ll-mentor-pipeline-head"><div><span>REVIEW PATH</span><h3>${data.mentor_required?'Student → teacher → LitLab admin':'Student → LitLab admin'}</h3><p>The latest submission controls the path. Every evidence item, review decision and workflow event stays attached to this ibdplabs account.</p></div><div class="ll-mentor-pill">${esc(status)}</div></div>${pipelineSteps(data)}${stageNote(data)}${evidenceMarkup(data)}${activityMarkup(data)}`;
+  panel.innerHTML=`<div class="ll-mentor-pipeline-head"><div><span>REVIEW PATH</span><h3>${data.mentor_required?'Student → teacher → IBDPLabs team':'Student → IBDPLabs team'}</h3><p>The latest submission controls the path. Every evidence item, review decision and workflow event stays attached to this ibdplabs account.</p></div><div class="ll-mentor-pill">${esc(status)}</div></div>${pipelineSteps(data)}${stageNote(data)}${evidenceMarkup(data)}${activityMarkup(data)}`;
   if(head)head.after(panel);else root.prepend(panel);
 }
 
@@ -145,7 +145,7 @@ async function refreshUserPipeline(id:string){if(!id||!token())return;try{const 
 function addTeacherTestimonyCopy(){
   document.querySelectorAll<HTMLFormElement>('.ll-review-form[data-teacher-review]').forEach(form=>{
     if(form.previousElementSibling?.matches('[data-teacher-testimony-note]'))return;
-    const note=document.createElement('div');note.dataset.teacherTestimonyNote='true';note.className='ll-teacher-testimony-note';note.innerHTML='<b>Your review is part of the evidence trail.</b>If you approve the latest DOCX, your rubric scores, written review, name and approval date become the teacher testimony for this version. The contribution then moves to LitLab admin for the final decision.';form.before(note);
+    const note=document.createElement('div');note.dataset.teacherTestimonyNote='true';note.className='ll-teacher-testimony-note';note.innerHTML='<b>Your review is part of the evidence trail.</b>If you approve the latest DOCX, your rubric scores, written review, name and approval date become the teacher testimony for this version. The contribution then moves to IBDPLabs team for the final decision.';form.before(note);
   });
 }
 
@@ -157,7 +157,7 @@ async function renderTeacherStage(assignment:AssignmentLite){
     const doc=data.latest_document;let text='Waiting for the student to submit a DOCX.';
     if(doc?.mentor_review_status==='pending')text=`Review ${doc.version_label} — ${doc.original_name}. Choose Approve only when you can stand behind its academic quality.`;
     else if(doc?.mentor_review_status==='changes_requested')text='You requested changes. Wait for the student to upload a revised DOCX before approving.';
-    else if(doc?.mentor_review_status==='approved')text='Your approval testimony is recorded. LitLab admin now owns the final review step.';
+    else if(doc?.mentor_review_status==='approved')text='Your approval testimony is recorded. IBDPLabs team now owns the final review step.';
     box.innerHTML=`<strong>Stage: ${esc(label(data.stage))}</strong>${esc(text)}`;card.querySelector('.ll-card-title')?.after(box);
   }catch(error){console.debug('Teacher pipeline unavailable',error)}
 }
@@ -166,7 +166,7 @@ function adminPanel(data:Pipeline){
   const mentor=data.mentor_required;const assigned=data.assignment;const testimony=data.teacher_testimony;const evidence=data.evidence||[];
   const gate=mentor?(data.latest_document?.mentor_review_status==='approved'?'Teacher gate passed — admin may make the final completion decision.':'Completion is blocked until the mentor approves the latest document.'):'No mentor declared — teacher approval is not required for this student.';
   return `<section class="ll-admin-mentor-pipeline" data-admin-mentor-pipeline><span>REVIEW PIPELINE</span><h3>${mentor?'Student → teacher → admin':'Student → admin'}</h3><p>${esc(gate)}</p><div class="ll-admin-mentor-meta"><div><span>CURRENT STAGE</span><b>${esc(label(data.stage))}</b></div><div><span>DECLARED MENTOR</span><b>${esc(mentor?(data.mentor_email||'Email missing'):'Not required')}</b></div><div><span>LINKED TEACHER</span><b>${esc(assigned?.teacher_name||data.matching_teacher?.full_name||(mentor?'Waiting for reciprocal email match':'Not required'))}</b></div></div>
-  ${mentor&&!assigned?`<div class="ll-mentor-note warning"><strong>Reciprocal match required</strong>The teacher must sign in/apply using <b>${esc(data.mentor_email||'the mentor email')}</b> and must enter the student’s exact LitLab email <b>${esc(data.student_email||'')}</b>. A different accepted teacher cannot replace a specifically declared mentor.</div>`:''}
+  ${mentor&&!assigned?`<div class="ll-mentor-note warning"><strong>Reciprocal match required</strong>The teacher must sign in/apply using <b>${esc(data.mentor_email||'the mentor email')}</b> and must enter the student’s exact IBDPLabs email <b>${esc(data.student_email||'')}</b>. A different accepted teacher cannot replace a specifically declared mentor.</div>`:''}
   ${testimony?.recommendation==='approve'?`<div class="ll-admin-testimony"><b>Teacher testimony ✓ — ${esc(testimony.reviewer_name||'Teacher reviewer')}</b><p>${esc(testimony.summary||'Academic approval recorded.')} ${testimony.accuracy?`Scores: accuracy ${testimony.accuracy}/5, clarity ${testimony.clarity}/5, DP relevance ${testimony.dp_relevance}/5, originality ${testimony.originality}/5, sources ${testimony.sources}/5.`:''}</p></div>`:''}
   ${evidence.length?`<div class="ll-admin-evidence-mini"><b>Contributor evidence (${evidence.length})</b>${evidence.slice(0,6).map(e=>`<div><strong>${esc(e.title)}</strong> · ${esc(label(e.evidence_type))}${e.url?` · <a href="${esc(e.url)}" target="_blank" rel="noopener noreferrer">open ↗</a>`:''}</div>`).join('')}</div>`:''}</section>`;
 }

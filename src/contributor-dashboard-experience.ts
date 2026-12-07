@@ -53,15 +53,15 @@ function waitingState(accountRole:Role,app:Workspace|null){
     if(needsTeacherReview().length)return {text:'Waiting on you',tone:'action' as const};
     if(waitingTeacherAssignments().length)return {text:'Waiting on student',tone:'waiting' as const};
     if(assignments.length)return {text:'Queue clear',tone:'success' as const};
-    return {text:'Waiting on LitLab',tone:'waiting' as const};
+    return {text:'Waiting on IBDPLabs',tone:'waiting' as const};
   }
   if(!app)return {text:'Waiting on you',tone:'action' as const};
   if(status(app)==='completed')return {text:'Complete',tone:'success' as const};
   if(status(app)==='declined')return {text:'Application closed',tone:'danger' as const};
   if(openRevisions(app).length)return {text:'Waiting on you',tone:'action' as const};
-  if(status(app)==='new')return {text:'Waiting on LitLab',tone:'waiting' as const};
+  if(status(app)==='new')return {text:'Waiting on IBDPLabs',tone:'waiting' as const};
   const review=latestReview(app);
-  if(review&&String(review.recommendation||'').toLowerCase()==='approve')return {text:'Waiting on LitLab admin',tone:'waiting' as const};
+  if(review&&String(review.recommendation||'').toLowerCase()==='approve')return {text:'Waiting on IBDPLabs team',tone:'waiting' as const};
   if(!latestDoc(app))return {text:'Waiting on you',tone:'action' as const};
   return {text:'In progress',tone:'action' as const};
 }
@@ -101,7 +101,7 @@ function teacherNext():NextAction{
   if(review.length)return {title:`Review ${review[0].student_name||'the next student'}'s DOCX`,copy:`${review.length} assigned contribution${review.length===1?' needs':'s need'} a current teacher review. Open the latest DOCX, complete the rubric and send one clear decision.`,target:'review',tone:'action'};
   if(waitingTeacherAssignments().length)return {title:'Waiting for student revisions',copy:'You already handled the current teacher step. New review work becomes relevant when a student submits a newer DOCX.',target:'students',tone:'waiting'};
   if(assignments.length)return {title:'Your review queue is clear',copy:'All currently assigned student work has a teacher decision. Check history or wait for another student version.',target:'history',tone:'success'};
-  return {title:'Ready for a student assignment',copy:'LitLab will place assigned students here when review work becomes available.',target:'students',tone:'waiting'};
+  return {title:'Ready for a student assignment',copy:'IBDPLabs will place assigned students here when review work becomes available.',target:'students',tone:'waiting'};
 }
 
 function commandItems(accountRole:Role){return accountRole==='teacher'?[['overview','Overview'],['students','Students'],['review','Review queue'],['feedback','Feedback'],['messages','Messages'],['history','History']]:[['overview','Overview'],['journey','Journey'],['tasks','Tasks'],['documents','Documents'],['feedback','Feedback'],['messages','Messages'],['history','History']]}
@@ -115,13 +115,13 @@ function statMarkup(accountRole:Role,app:Workspace|null){
 function studentDocumentCard(app:Workspace|null){
   const doc=latestDoc(app);
   if(!doc)return `<article class="ll-dashboard-card"><div class="ll-dashboard-card-head"><div><span class="ll-dashboard-card-label">CURRENT DOCUMENT</span><h3>Your latest DOCX</h3></div><em>No version yet</em></div><div class="ll-dashboard-empty">Your newest Word document will stay visible here. Older versions remain available below without taking over the dashboard.</div></article>`;
-  return `<article class="ll-dashboard-card"><div class="ll-dashboard-card-head"><div><span class="ll-dashboard-card-label">CURRENT DOCUMENT</span><h3>Your latest DOCX</h3></div><em>${esc(dateTime(doc.created_at))}</em></div><div class="ll-dashboard-current-doc"><span class="ll-dashboard-doc-icon">W</span><div><b>${esc(doc.version_label||'Current version')} — ${esc(doc.original_name||'LitLab contribution.docx')}</b><small>${doc.note?esc(doc.note):'Latest private submission saved to this contribution.'}</small></div><button type="button" data-dashboard-open-doc="${esc(doc.storage_path||'')}">Open securely</button></div></article>`;
+  return `<article class="ll-dashboard-card"><div class="ll-dashboard-card-head"><div><span class="ll-dashboard-card-label">CURRENT DOCUMENT</span><h3>Your latest DOCX</h3></div><em>${esc(dateTime(doc.created_at))}</em></div><div class="ll-dashboard-current-doc"><span class="ll-dashboard-doc-icon">W</span><div><b>${esc(doc.version_label||'Current version')} — ${esc(doc.original_name||'IBDPLabs contribution.docx')}</b><small>${doc.note?esc(doc.note):'Latest private submission saved to this contribution.'}</small></div><button type="button" data-dashboard-open-doc="${esc(doc.storage_path||'')}">Open securely</button></div></article>`;
 }
 function feedbackCard(app:Workspace|null){
   const review=latestReview(app);const revision=latest(revisions(app));const latestIsRevision=revision&&(!review||stamp(revision.created_at)>=stamp(review.created_at));
   if(latestIsRevision){const state=String(revision.status||'open').toLowerCase();return `<article class="ll-dashboard-card"><div class="ll-dashboard-card-head"><div><span class="ll-dashboard-card-label">LATEST FEEDBACK</span><h3>Revision request</h3></div><em>${esc(dateTime(revision.created_at))}</em></div><div class="ll-dashboard-feedback"><div class="ll-dashboard-feedback-lead"><strong>${esc(revision.title||'Changes requested')}</strong><p>${esc(revision.details||'Open the feedback section for the full revision request.')}</p></div><div class="ll-dashboard-feedback-meta"><span class="${state==='resolved'?'good':'attention'}">${esc(label(state))}</span>${openRevisions(app).length?`<span class="attention">${openRevisions(app).length} open request${openRevisions(app).length===1?'':'s'}</span>`:''}</div></div></article>`}
   if(review){const scores=['accuracy','clarity','dp_relevance','originality','sources'].map(key=>Number(review[key]||0)).filter(Boolean);const strong=scores.filter(score=>score>=4).length;const attention=scores.filter(score=>score<=2).length;const approved=String(review.recommendation||'').toLowerCase()==='approve';return `<article class="ll-dashboard-card"><div class="ll-dashboard-card-head"><div><span class="ll-dashboard-card-label">LATEST FEEDBACK</span><h3>${approved?'Review approved':'Changes requested'}</h3></div><em>${esc(dateTime(review.created_at))}</em></div><div class="ll-dashboard-feedback"><div class="ll-dashboard-feedback-lead"><strong>${esc(review.reviewer_name||'Contributor review')}</strong><p>${esc(review.summary||'Open the feedback section for the complete review.')}</p></div><div class="ll-dashboard-feedback-meta">${strong?`<span class="good">${strong} strong area${strong===1?'':'s'}</span>`:''}${attention?`<span class="attention">${attention} attention area${attention===1?'':'s'}</span>`:''}<span class="${approved?'good':'attention'}">${approved?'Approved':'Revision needed'}</span></div></div></article>`}
-  return `<article class="ll-dashboard-card"><div class="ll-dashboard-card-head"><div><span class="ll-dashboard-card-label">LATEST FEEDBACK</span><h3>Nothing to review yet</h3></div><em>Updates appear here</em></div><div class="ll-dashboard-empty">When a teacher or LitLab reviewer responds, the latest decision and the most important next step will be summarized here.</div></article>`;
+  return `<article class="ll-dashboard-card"><div class="ll-dashboard-card-head"><div><span class="ll-dashboard-card-label">LATEST FEEDBACK</span><h3>Nothing to review yet</h3></div><em>Updates appear here</em></div><div class="ll-dashboard-empty">When a teacher or IBDPLabs reviewer responds, the latest decision and the most important next step will be summarized here.</div></article>`;
 }
 function teacherQueueCard(){
   if(!assignments.length)return `<article class="ll-dashboard-card"><div class="ll-dashboard-card-head"><div><span class="ll-dashboard-card-label">REVIEW QUEUE</span><h3>Assigned students</h3></div><em>0 assigned</em></div><div class="ll-dashboard-empty">Assigned student contributions will appear here with a clear needs-review, waiting-on-student or complete state.</div></article>`;

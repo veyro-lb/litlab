@@ -40,7 +40,7 @@ function accountGate(){
   const gate=document.createElement('div');
   gate.className='ll-contrib-account-gate';
   gate.dataset.contributorAccountGate='true';
-  gate.innerHTML=`<span>ACCOUNT REQUIRED</span><h3>Sign in before you apply.</h3><p>Your contributor application, review status, private live chat and future updates are saved to your ibdplabs account. This lets LitLab notify you about review decisions and new messages when you sign in.</p><button type="button">Sign in with Google to apply</button><small>Your Google password is never shared with ibdplabs.</small>`;
+  gate.innerHTML=`<span>ACCOUNT REQUIRED</span><h3>Sign in before you apply.</h3><p>Your contributor application, review status, private live chat and future updates are saved to your ibdplabs account. This lets IBDPLabs notify you about review decisions and new messages when you sign in.</p><button type="button">Sign in with Google to apply</button><small>Your Google password is never shared with ibdplabs.</small>`;
   gate.querySelector('button')?.addEventListener('click',signInToApply);
   return gate;
 }
@@ -59,7 +59,7 @@ function addRelationshipFields(form:HTMLFormElement){
   if(teacher&&!teacher.querySelector('[data-mentee-email]')){
     const label=document.createElement('label');
     label.dataset.menteeEmail='true';
-    label.innerHTML='<span>Student you are mentoring — email</span><input type="email" name="mentee_email" maxlength="254" placeholder="student@example.com"/><small>Enter the email address of the student whose LitLab contribution you are mentoring or reviewing.</small>';
+    label.innerHTML='<span>Student you are mentoring — email</span><input type="email" name="mentee_email" maxlength="254" placeholder="student@example.com"/><small>Enter the email address of the student whose IBDPLabs contribution you are mentoring or reviewing.</small>';
     teacher.appendChild(label);
   }
 }

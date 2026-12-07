@@ -29,9 +29,9 @@ function revisionSource(app:Workspace,latestDoc:DocumentRow){
 function lockCopy(app:Workspace,latestDoc:DocumentRow){
   const docTime=stamp(latestDoc.created_at);
   const approved=(app.reviews||[]).some(r=>r.recommendation==='approve'&&stamp(r.created_at)>docTime);
-  if(approved)return {title:'Upload locked — with LitLab admin',body:'Your teacher approved the current DOCX. It is now with LitLab admin for review. You can upload again only if LitLab sends you a new revision request.'};
-  if(app.reviewer?.name)return {title:`Upload locked — with ${app.reviewer.name}`,body:`Your current DOCX is being reviewed by ${app.reviewer.name}. Wait for the decision. If changes are requested, LitLab will reopen one revised-DOCX upload for you.`};
-  return {title:'Upload locked — with LitLab admin',body:'Your current DOCX is under LitLab review. You can upload another version only when LitLab sends you a new revision request.'};
+  if(approved)return {title:'Upload locked — with IBDPLabs team',body:'Your teacher approved the current DOCX. It is now with IBDPLabs team for review. You can upload again only if IBDPLabs sends you a new revision request.'};
+  if(app.reviewer?.name)return {title:`Upload locked — with ${app.reviewer.name}`,body:`Your current DOCX is being reviewed by ${app.reviewer.name}. Wait for the decision. If changes are requested, IBDPLabs will reopen one revised-DOCX upload for you.`};
+  return {title:'Upload locked — with IBDPLabs team',body:'Your current DOCX is under IBDPLabs review. You can upload another version only when IBDPLabs sends you a new revision request.'};
 }
 
 function removeNotice(card:HTMLElement){card.querySelector('[data-docx-turn-notice]')?.remove()}
@@ -64,8 +64,8 @@ function apply(){
   if(source){
     card.classList.remove('ll-docx-turn-locked');card.classList.add('ll-docx-turn-open');
     if(form)form.hidden=false;
-    const title=source==='teacher'?'Changes requested — upload one revised DOCX':'LitLab requested changes — upload one revised DOCX';
-    const body=source==='teacher'?'Make the requested changes, submit one new DOCX, and it will return to your teacher. Uploads lock again immediately after submission.':'Make the requested changes and submit one new DOCX. Uploads lock again immediately while LitLab reviews the new version.';
+    const title=source==='teacher'?'Changes requested — upload one revised DOCX':'IBDPLabs requested changes — upload one revised DOCX';
+    const body=source==='teacher'?'Make the requested changes, submit one new DOCX, and it will return to your teacher. Uploads lock again immediately after submission.':'Make the requested changes and submit one new DOCX. Uploads lock again immediately while IBDPLabs reviews the new version.';
     ensureNotice(card,'open',title,body);
     return;
   }
