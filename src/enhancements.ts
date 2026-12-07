@@ -3,8 +3,9 @@ import './enhancements.css';
 type RouteInfo={label:string;parent?:string;back?:string;next?:string;nextLabel?:string};
 
 const routes:Record<string,RouteInfo>={
-  home:{label:'Home',next:'start',nextLabel:'Start Here'},
-  start:{label:'Start Here',back:'home',next:'papers',nextLabel:'Papers'},
+  home:{label:'Home',next:'litlab',nextLabel:'LitLab'},
+  litlab:{label:'LitLab',back:'home',next:'start',nextLabel:'Start Here'},
+  start:{label:'Start Here',back:'litlab',next:'papers',nextLabel:'Papers'},
   papers:{label:'Papers',back:'start',next:'paper-1',nextLabel:'Paper 1'},
   'paper-1':{label:'Paper 1',parent:'papers',back:'papers',next:'paper-2',nextLabel:'Paper 2'},
   'paper-2':{label:'Paper 2',parent:'papers',back:'paper-1',next:'io',nextLabel:'IO'},
@@ -98,7 +99,7 @@ function syncNavigation(){
     button.classList.toggle('ux-active',active);
   });
 
-  document.title=current==='home'?'LitLab — Explore. Analyze. Understand.':`LitLab — ${info.label}`;
+  document.title=current==='home'?'IBDPLabs — English & Biology':`LitLab — ${info.label}`;
 
   const dock=ensureRouteDock();
   if(!dock)return;
