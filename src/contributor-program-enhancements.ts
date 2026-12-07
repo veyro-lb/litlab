@@ -48,10 +48,6 @@ function enhanceContributionSelect(root:HTMLElement){
     const review=select.querySelector('option[value="review"]');
     if(review)select.insertBefore(option,review);else select.appendChild(option);
   }
-  const topic=form.querySelector<HTMLTextAreaElement>('textarea[name="topics"]');
-  if(topic)topic.placeholder='Paper 1, Paper 2, IO, EE, a literary work, authorial choices, original practice questions, mock exam tasks, sample responses…';
-  const idea=form.querySelector<HTMLTextAreaElement>('textarea[name="contribution_idea"]');
-  if(idea)idea.placeholder='Describe the resource, topic, original practice material, sample response, review or improvement you have in mind.';
 }
 
 function enhance(root:HTMLElement){

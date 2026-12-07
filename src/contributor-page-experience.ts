@@ -25,8 +25,7 @@ const icons={
   mentor:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="10" r="2"/><path d="M4.5 18c.7-3 2.3-4.5 4.5-4.5s3.8 1.5 4.5 4.5M14 18c.4-1.9 1.4-3 3-3 1.4 0 2.4.9 2.9 2.5"/></svg>'
 };
 
-function workItems(role:ContributorRole):{eyebrow:string;title:string;copy:string;items:WorkItem[];foot:string}{
-  let bio=false;try{bio=sessionStorage.getItem('ibdplabs:contribution-subject')==='biology'}catch{}
+function workItems(role:ContributorRole,bio:boolean):{eyebrow:string;title:string;copy:string;items:WorkItem[];foot:string}{
   if(bio&&role!=='teacher')return {eyebrow:'BIOLAB CONTRIBUTIONS',title:'What you can work on',copy:'Create original, scientifically accurate IB Biology resources.',items:[{icon:icons.create,title:'Create explanations',copy:'Syllabus-aligned SL and HL notes and labelled diagrams.',tag:'Content'},{icon:icons.research,title:'Research evidence',copy:'Check scientific sources, terminology and syllabus alignment.',tag:'Research'},{icon:icons.practice,title:'Build practice',copy:'Original questions, data interpretation and marking guidance.',tag:'Practice'},{icon:icons.review,title:'Improve resources',copy:'Identify inaccuracies and suggest evidence-based corrections.',tag:'Review'}],foot:'Scientific approval requires a qualified Biology reviewer. School CAS approval is separate.'};
   if(role==='teacher')return {
     eyebrow:'TEACHER REVIEW WORK',
@@ -35,7 +34,7 @@ function workItems(role:ContributorRole):{eyebrow:string;title:string;copy:strin
     items:[
       {icon:icons.review,title:'Review DOCX work',copy:'Open the current student submission and check academic quality.',tag:'Student work'},
       {icon:icons.feedback,title:'Give useful feedback',copy:'Point out strengths and give exact, actionable revision requests.',tag:'Clear next steps'},
-      {icon:icons.rubric,title:'Score & decide',copy:'Use the LitLab rubric, then approve or request changes for that version.',tag:'Rubric'},
+      {icon:icons.rubric,title:'Score & decide',copy:'Use the review rubric, then approve or request changes for that version.',tag:'Rubric'},
       {icon:icons.mentor,title:'Mentor multiple students',copy:'Move between assigned students from one clean roster and review only what needs you.',tag:'One account'}
     ],
     foot:'LitLab handles publishing, website code and final admin decisions.'
@@ -68,8 +67,11 @@ function workItems(role:ContributorRole):{eyebrow:string;title:string;copy:strin
 
 function enhanceWorkOptions(host:HTMLElement){
   const card=host.querySelector<HTMLElement>('.ll-contrib-hero-card');if(!card)return;
-  const role=accountRole();const signature=role||'guest';if(card.dataset.experienceSignature===signature)return;
-  const model=workItems(role);card.dataset.experienceSignature=signature;card.classList.add('ll-work-options');
+  const role=accountRole();
+  const bio=host.querySelector('.ll-contrib-page')?.getAttribute('data-cas-subject')==='biology';
+  const signature=`${role || 'guest'}:${bio}`;
+  if(card.dataset.experienceSignature===signature)return;
+  const model=workItems(role,bio);card.dataset.experienceSignature=signature;card.classList.add('ll-work-options');
   card.innerHTML=`<div class="ll-work-options-head"><span>${esc(model.eyebrow)}</span><h2>${esc(model.title)}</h2><p>${esc(model.copy)}</p></div><div class="ll-work-options-grid">${model.items.map((item,index)=>`<article style="--ll-work-index:${index}"><i>${item.icon}</i><div><b>${esc(item.title)}</b><p>${esc(item.copy)}</p></div><em>${esc(item.tag)}</em></article>`).join('')}</div><div class="ll-work-options-foot"><span>✓</span><p>${esc(model.foot)}</p></div>`;
   prepareReveal(card);
 }
@@ -170,7 +172,7 @@ window.addEventListener('litlab:contributor-account-role',schedule);
 window.addEventListener('litlab:contributor-workspace-data',schedule);
 window.addEventListener('litlab:contributor-workspace-updated',schedule);
 window.addEventListener('litlab:contributor-submitted',schedule);
-document.addEventListener('change',event=>{const target=event.target;if(target instanceof HTMLInputElement&&target.name==='applicant_type')schedule()});
+document.addEventListener('change',event=>{const target=event.target;if((target instanceof HTMLInputElement&&target.name==='applicant_type')||(target instanceof HTMLSelectElement&&target.name==='contribution_subject'))schedule()});
 
 const observer=new MutationObserver(()=>schedule());observer.observe(document.body,{childList:true,subtree:true});
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',schedule,{once:true});else schedule();

@@ -23,7 +23,9 @@ function headers(){
 }
 
 function pageMarkup(){
-  let bio=false;try{bio=sessionStorage.getItem('ibdplabs:contribution-subject')==='biology'}catch{}
+  let preferredSubject: string | null = null;
+  try { preferredSubject = sessionStorage.getItem('ibdplabs:contribution-subject'); } catch {}
+  const bio = preferredSubject === 'biology';
   return `<main class="ll-contrib-page" data-cas-subject="${bio?'biology':'english'}">
     <header class="ll-contrib-topbar">
       <button type="button" class="ll-contrib-brand" data-contrib-home aria-label="Back to IBDPLabs home"><span class="ll-contrib-mark">CAS</span><b>CAS<span>Lab</span></b></button>
@@ -89,9 +91,9 @@ function pageMarkup(){
           <div class="ll-contrib-grid two"><label><span>DP year</span><select name="dp_year"><option value="dp1">DP1</option><option value="dp2">DP2</option><option value="other">Other / preparing for DP</option></select></label><label><span>Are you considering this for CAS?</span><select name="cas_intent"><option value="yes">Yes</option><option value="maybe">Maybe / I need to ask my coordinator</option><option value="no">No</option></select></label></div>
         </div>
 
-        <div data-teacher-fields hidden><label><span>Subject / role you teach</span><input name="subject_taught" maxlength="160" placeholder="e.g. DP English A: Language & Literature"/></label></div>
+        <div data-teacher-fields hidden><label><span>Subject / role you teach</span><input name="subject_taught" maxlength="160" placeholder="e.g. DP English A: Language &amp; Literature"/></label></div>
 
-        <label><span>Contribution subject</span><select name="contribution_subject" required><option value="">Choose your study space</option><option value="english">LitLab — English</option><option value="biology">BioLab — Biology</option></select><small>Choose the subject your contribution supports.</small></label><label><span>How would you like to contribute?</span><select name="contribution_type" required><option value="content">Write or improve content</option><option value="research">Research and source a topic</option><option value="review">Review / proofread content</option></select></label>
+        <label><span>Contribution subject</span><select name="contribution_subject" required><option value="">Choose your study space</option><option value="english"${preferredSubject === 'english' ? ' selected' : ''}>LitLab — English</option><option value="biology"${bio ? ' selected' : ''}>BioLab — Biology</option></select><small>Choose the subject your contribution supports.</small></label><label><span>How would you like to contribute?</span><select name="contribution_type" required><option value="content">Write or improve content</option><option value="research">Research and source a topic</option><option value="review">Review / proofread content</option></select></label>
         <label><span>Topics you are interested in</span><textarea name="topics" required maxlength="1200" rows="3" placeholder="Paper 1, Paper 2, IO, EE, a literary work, authorial choices, glossary terms…"></textarea></label>
         <label><span>What would you like to contribute?</span><textarea name="contribution_idea" required minlength="10" maxlength="3000" rows="4" placeholder="Describe the resource, topic, review or improvement you have in mind."></textarea></label>
         <label><span>Why do you want to contribute?</span><textarea name="motivation" required minlength="10" maxlength="2500" rows="4"></textarea></label>
@@ -195,13 +197,19 @@ function wirePage(root:HTMLElement){
   }));
   const form=root.querySelector<HTMLFormElement>('#ll-contributor-form');
   if(form){
-    const subject=form.querySelector<HTMLSelectElement>('select[name="contribution_subject"]');
-    const topics=form.querySelector<HTMLTextAreaElement>('textarea[name="topics"]');
-    const idea=form.querySelector<HTMLTextAreaElement>('textarea[name="contribution_idea"]');
-    const syncSubject=()=>{const bio=subject?.value==='biology';if(topics)topics.placeholder=bio?'e.g. A1.1 Water, B2.1 membranes, genetics, ecology, SL / HL':'e.g. Paper 1, Paper 2, IO, literary works or authorial choices';if(idea)idea.placeholder=bio?'Describe the syllabus explanation, scientific diagram, cheat sheet or original practice questions you propose. Include reliable sources.':'Describe the English resource, review or improvement you propose.';try{if(subject?.value)sessionStorage.setItem('ibdplabs:contribution-subject',subject.value)}catch{}};
-    try{const preferred=sessionStorage.getItem('ibdplabs:contribution-subject');if(subject&&(preferred==='english'||preferred==='biology'))subject.value=preferred}catch{}
-    subject?.addEventListener('change',syncSubject);syncSubject();
-    form.addEventListener('change',event=>{if(event.target instanceof HTMLInputElement&&event.target.name==='applicant_type')syncRole(form)});
+    form.addEventListener('change', event => {
+      const field = event.target;
+      if (field instanceof HTMLInputElement && field.name === 'applicant_type') syncRole(form);
+      if (!(field instanceof HTMLSelectElement) || field.name !== 'contribution_subject') return;
+
+      const bio = field.value === 'biology';
+      const page = root.querySelector<HTMLElement>('.ll-contrib-page');
+      if (page) page.dataset.casSubject = field.value;
+      try {
+        if (field.value) sessionStorage.setItem('ibdplabs:contribution-subject', field.value);
+        else sessionStorage.removeItem('ibdplabs:contribution-subject');
+      } catch {}
+    });
     form.addEventListener('submit',event=>{event.preventDefault();void submitApplication(form)});
     syncRole(form);
   }
