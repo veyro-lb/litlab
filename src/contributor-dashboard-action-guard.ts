@@ -40,7 +40,7 @@ function targetFor(key:string){
   if(key==='project')return firstVisible<HTMLElement>('.ll-workspace-brief,.ll-workspace-wait',workspace);
   if(key==='journey')return firstVisible<HTMLElement>('[data-v3-journey],.ll-v3-journey',workspace);
   if(key==='tasks')return firstVisible<HTMLElement>('.ll-task-list',workspace)?.closest<HTMLElement>('.ll-workspace-card')||null;
-  if(key==='documents')return firstVisible<HTMLElement>('[data-promotion-submission-page],.ll-workspace-docs',workspace)||cardByLabel('CURRENT DOCUMENT');
+  if(key==='documents')return firstVisible<HTMLElement>('[data-docx-upload-session] .ll-workspace-docs')||firstVisible<HTMLElement>('[data-promotion-submission-page],.ll-workspace-docs',workspace)||cardByLabel('CURRENT DOCUMENT');
   if(key==='evidence')return firstVisible<HTMLElement>('[data-promotion-submission-page], [data-clarity-evidence-primary],[data-v3-evidence],.ll-activity-form',workspace);
   if(key==='certificate')return firstVisible<HTMLElement>('[data-contributor-completion-archive],[data-lifecycle-complete-card],.ll-recognition',workspace);
   if(key==='feedback')return firstVisible<HTMLElement>('[data-student-teacher-feedback],.ll-teacher-feedback-panel,.ll-revision-list,.ll-review-history',workspace)?.closest<HTMLElement>('.ll-workspace-card,.ll-teacher-assignment,[data-student-teacher-feedback]')||cardByLabel('LATEST FEEDBACK');
@@ -51,7 +51,7 @@ function targetFor(key:string){
   if(key==='application')return firstVisible<HTMLElement>('#contribute-apply,[data-contributor-application-launcher]')||null;
   return null;
 }
-function unavailableCopy(key:string){return ({journey:'The contribution journey is not available at this stage yet.',tasks:'Tasks are not available at this stage yet.',documents:'Document submission is not available at this stage yet.',feedback:'No detailed feedback is available yet.',messages:'Messages are not available right now.',history:'No saved contribution history is available yet.',students:'No assigned students are available yet.',review:'No student review is waiting right now.',application:'The application form is not available right now.'} as Record<string,string>)[key]||'That dashboard section is not available at the current stage.'}
+function unavailableCopy(key:string){return ({journey:'The contribution journey is not available at this stage yet.',tasks:'Tasks are not available at this stage yet.',documents:'Upload opens once your application and required steps are approved.',certificate:'Your certificate is available after verified completion.',evidence:'Your CAS record is not available yet.',feedback:'No detailed feedback is available yet.',messages:'Messages are not available right now.',history:'No saved contribution history is available yet.',students:'No assigned students are available yet.',review:'No student review is waiting right now.',application:'The application form is not available right now.'} as Record<string,string>)[key]||'That dashboard section is not available at the current stage.'}
 
 function openApplication(){
   const guide=guideButton('application');
@@ -80,6 +80,7 @@ function jump(key:string){
   if(key==='application'){openApplication();return}
   if(key==='messages'){openMessages();return}
   if(key==='review'&&openTeacherReview())return;
+  const activeUpload=firstVisible<HTMLElement>('[data-docx-upload-session]');if(key==='documents'&&activeUpload){scrollToTarget(activeUpload,true);return}
   const promotion=firstVisible<HTMLElement>('[data-promotion-submission-page]',host()||document);
   if(promotion&&(key==='documents'||key==='evidence')){scrollToTarget(promotion,true);return}
   const guide=guideButton(mappedGuideKey(key));
