@@ -80,21 +80,21 @@ function healthState(accountRole:Role,app:Workspace|null){
 }
 
 function studentNext(app:Workspace|null):NextAction{
-  if(!app)return {title:'Start your contributor application',copy:'Tell us your idea. Once accepted, your project workspace will open.',target:'application',tone:'action'};
-  const state=status(app);
-  if(state==='completed')return {title:'Contribution complete',copy:'Your documents, feedback and contribution history remain saved. Review the record or start a new contribution when ready.',target:'history',tone:'success'};
-  if(state==='declined')return {title:'Review the saved application record',copy:'This application is closed. Read any saved feedback before deciding whether to submit a new focused application.',target:'history',tone:'danger'};
-  const open=openRevisions(app);
-  if(open.length)return {title:'Respond to the current revision',copy:`${open.length} revision request${open.length===1?' needs':'s need'} your attention. Make the requested changes and respond from the same workspace.`,target:'feedback',tone:'action'};
-  if(state==='new')return {title:'Application is with LitLab',copy:'There is nothing you need to resubmit right now. LitLab owns the next decision.',target:'journey',tone:'waiting'};
-  if(!app.brief&&['accepted','reviewing'].includes(state))return {title:'Your project brief is being prepared',copy:'Use messages if you need clarification. Start the full deliverable after the brief is available.',target:'messages',tone:'waiting'};
-  const doc=latestDoc(app);const review=latestReview(app);
-  if(!doc)return {title:'Upload your first DOCX',copy:'Follow the approved brief, complete the quality check and submit the current Word document for review.',target:'documents',tone:'action'};
-  if(review&&String(review.recommendation||'').toLowerCase()==='request_changes')return {title:'Upload the revised DOCX',copy:'Your latest review requested changes. Revise this contribution and submit the next version.',target:'documents',tone:'action'};
-  if(review&&String(review.recommendation||'').toLowerCase()==='approve')return {title:'Your approved review is moving forward',copy:'Your reviewer has approved this version. Wait for the final decision.',target:'feedback',tone:'waiting'};
-  const pending=tasks(app).filter(item=>!['approved','submitted'].includes(String(item.status||'').toLowerCase()));
-  if(pending.length)return {title:'Continue the current task list',copy:`${pending.length} task${pending.length===1?' remains':'s remain'} before the contribution is ready for final review.`,target:'tasks',tone:'action'};
-  return {title:'Keep the current contribution moving',copy:'Your latest document is saved. Use tasks, feedback and messages to decide whether another version is needed.',target:'documents',tone:'action'};
+ if(!app)return {title:'Start your contribution',copy:'Tell us what you want to create.',target:'application',tone:'action'};
+ const state=status(app);
+ if(state==='completed')return {title:'Contribution complete',copy:'Your contribution and review record are saved.',target:'certificate',tone:'success'};
+ if(state==='declined')return {title:'Application closed',copy:'View feedback and saved records.',target:'history',tone:'danger'};
+ if(state==='new')return {title:'Application under review',copy:'We’ll update this space when a decision is made.',tone:'waiting'};
+ const doc=latestDoc(app), review=latestReview(app);
+ const currentReview=review&&doc&&stamp(review.created_at)>=stamp(doc.created_at)?review:null;
+ const open=openRevisions(app).filter(item=>item.status==='open'&&(!doc||stamp(item.created_at)>stamp(doc.created_at)));
+ if(open.length||currentReview?.recommendation==='request_changes')return {title:'Changes requested',copy:'Read the feedback and upload the improved resource when ready.',target:'feedback',tone:'action'};
+ if(!doc){
+  if(!app.brief)return {title:'Your project is being prepared',copy:'The team will confirm what you should create.',target:'messages',tone:'waiting'};
+  return {title:'Create and submit your resource',copy:'Follow your project brief and upload your work when ready.',target:'documents',tone:'action'};
+ }
+ if(currentReview?.recommendation==='approve')return {title:'Your work has been reviewed',copy:'The team will make the final decision. No new upload is needed.',target:'feedback',tone:'waiting'};
+ return {title:'Your submission is under review',copy:'Your latest version is saved. We’ll let you know if changes are needed.',target:'documents',tone:'waiting'};
 }
 function teacherNext():NextAction{
   const review=needsTeacherReview();
@@ -144,18 +144,18 @@ function simpleStudentDashboard(app:Workspace|null){
  const v=app?.v3;
  let next:NextAction=studentNext(app);
  if(app&&['accepted','reviewing'].includes(state)){
-   if(v&&(!v.onboarding||Number(v.onboarding.handbook_version)<1))next={title:'Read the contributor guidelines',copy:'Complete the one-time quality and privacy checklist.',target:'orientation',tone:'action'};
+   if(v&&(!v.onboarding||Number(v.onboarding.handbook_version)<1))next={title:'Confirm the guidelines',copy:'A one-time confirmation before you begin.',target:'orientation',tone:'action'};
    else if(v&&app.brief&&!v.brief_agreement?.is_current)next={title:'Confirm your project brief',copy:'Read the agreed goal and accept the current brief before submitting.',target:'project',tone:'action'};
    else if(promotion&&!openRevisions(app).length)next={title:'Submit outreach evidence',copy:'Add proof of your activity when ready, or check your feedback.',target:'documents',tone:'action'};
    else if(next.target==='documents'&&!latestDoc(app))next={title:'Upload your first draft',copy:'Choose your Word document, confirm the quality checks and submit.',target:'documents',tone:'action'};
  }
- if(state==='new')next={title:'Application under review',copy:'No need to apply again. Check back for a decision.',...(v&&(!v.onboarding||Number(v.onboarding.handbook_version)<1)?{target:'orientation'}:{}),tone:'waiting'};
+ if(state==='new')next={title:'Application under review',copy:'You don’t need to submit anything else right now.',tone:'waiting'};
  if(state==='completed')next={title:'Contribution complete',copy:'Your completed work and recognition records are saved.',target:'certificate',tone:'success'};
  const stage=state==='completed'?3:state==='new'||!app||state==='declined'?1:2;
  const paths:Record<string,string>={documents:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 18v-6m-3 3 3-3 3 3"/>',feedback:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.7-4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/>',evidence:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18M2 7h5M2 12h5M2 17h5m5-7h5m-5 4h5"/>',certificate:'<circle cx="12" cy="9" r="6"/><path d="m8 14-2 8 6-3 6 3-2-8"/>',arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>'};
  const icon=(key:string)=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[key]||paths.arrow}</svg>`;
- const cards=[['documents',promotion?'Submit evidence':'My submission',promotion?'Add or view activity evidence.':latestDoc(app)?'View your work and upload revisions.':'Submit your resource.'],['feedback','Feedback','Read comments and next steps.'],['evidence','CAS record','Keep track of your activity.'],['certificate','Certificate',state==='completed'?'View your completion record.':'Available after completion.']];
- const action=next.target?({documents:promotion?'Submit evidence':'Upload or view work',orientation:'Read guidelines',project:'Open project brief',feedback:'Read feedback',messages:'Open messages',tasks:'View tasks',certificate:'View completion',application:'Start application',history:'View history'} as Record<string,string>)[next.target]||'Continue':'';
+ const cards=[['documents',promotion?'Submit evidence':'My submission',promotion?'Add or view activity evidence.':latestDoc(app)?'View your work and upload revisions.':'Submit your resource.'],['feedback','Feedback','Read comments and next steps.'],['evidence','CAS record','Keep track of your activity.'],['certificate','Certificate',state==='completed'?'View your completion record.':'Available after completion.']].filter(([key])=>key!=='certificate'||state==='completed');
+ const action=next.target?({documents:promotion?'Submit evidence':next.tone==='waiting'?'View submission':'Upload work',orientation:'Read guidelines',project:'Open project brief',feedback:'Read feedback',messages:'Open messages',tasks:'View tasks',certificate:'View completion',application:'Start application',history:'View history'} as Record<string,string>)[next.target]||'Continue':'';
  const stateLabel=app?({new:'Pending review',reviewing:'In review',accepted:'Accepted',declined:'Closed',completed:'Completed'} as Record<string,string>)[state]||label(state):'Not started';
  return `<section data-dashboard-experience class="ll-dashboard-experience cas-simple-dashboard cas-student-studio"><header class="cas-student-welcome" data-dashboard-overview><div class="cas-student-welcome-copy"><span class="cas-dashboard-subject">${esc(lab)} · CASLab</span><h2>Your contribution space</h2><p>Make something useful. Share it with the IB community.</p></div><span class="cas-student-status">${esc(stateLabel)}</span><div class="cas-student-project"><small>YOUR PROJECT</small><h3>${esc(title)}</h3><ol class="cas-student-steps" aria-label="Contribution progress">${['Apply','Create & improve','Complete'].map((name,i)=>`<li class="${i<stage-1||state==='completed'?'is-done':i===stage-1?'is-current':''}" ${i===stage-1&&state!=='completed'?'aria-current="step"':''}><i>${i<stage-1||state==='completed'?'✓':i+1}</i><span>${name}</span></li>`).join('')}</ol></div></header><article class="cas-next-step"><div class="cas-next-icon">${icon(next.target==='feedback'?'feedback':next.target==='certificate'?'certificate':'arrow')}</div><div class="cas-next-copy"><small>YOUR NEXT STEP</small><h3>${esc(next.title)}</h3><p>${esc(next.copy)}</p></div>${next.target?`<button class="btn primary" type="button" data-dashboard-jump="${esc(next.target)}">${esc(action)} ${icon('arrow')}</button>`:''}</article><h3 class="cas-tools-title">Your workspace</h3><div class="cas-student-tools">${cards.map(([key,name,copy])=>`<button class="cas-tool-card" type="button" data-dashboard-jump="${key}"><span class="cas-tool-icon" aria-hidden="true">${icon(key)}</span><span class="cas-tool-copy"><strong>${name}</strong><small>${copy}</small></span><span class="cas-tool-arrow" aria-hidden="true">${icon('arrow')}</span></button>`).join('')}</div><p class="cas-student-footnote">CAS recognition is decided by your school.</p></section>`;
 }
