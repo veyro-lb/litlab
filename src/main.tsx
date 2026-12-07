@@ -27,9 +27,10 @@ function App(){
  useEffect(()=>{const fn=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();if(isBiologyRoute(parse()))document.querySelector('[data-biology-host]')?.shadowRoot?.querySelector<HTMLInputElement>('input[type=search]')?.focus();else setSearchOpen(true)}if(e.key==='Escape'){setSearchOpen(false);setMenu(false)}};addEventListener('keydown',fn);return()=>removeEventListener('keydown',fn)},[]);
  useEffect(()=>{const header=document.querySelector<HTMLElement>('.topbar');if(!header)return;const sync=()=>document.documentElement.style.setProperty('--litlab-header-height',header.getBoundingClientRect().height+'px');sync();const observer=new ResizeObserver(sync);observer.observe(header);return()=>observer.disconnect()},[]);
  const biology=isBiologyRoute(page);
+ const shared=page==='home'||page==='about';
  const biologyTheme=page.match(/^biology\/(?:theme|topic)\/([A-D])/i)?.[1]?.toUpperCase();
  const courseLinks=biology&&<>
-  <a href="#biology" onClick={()=>setMenu(false)} aria-current={!biologyTheme?'page':undefined}>Curriculum</a>
+  <a href="#biology" onClick={()=>setMenu(false)} aria-current={!biologyTheme?'page':undefined}>Overview</a>
   {(['A','B','C','D'] as const).map(theme=>
    <a key={theme} href={'#biology/theme/'+theme} onClick={()=>setMenu(false)} aria-current={biologyTheme===theme?'page':undefined}>Theme {theme}</a>
   )}
@@ -38,31 +39,31 @@ function App(){
  const go:Go=(to)=>{const [p,anchor]=to.split('#');if(parse()!==p) location.hash=p;else setPage(p);setMenu(false);setSearchOpen(false);setTimeout(()=>{if(anchor)document.getElementById(anchor)?.scrollIntoView({behavior:'smooth',block:'start'});else scrollTo({top:0,behavior:'smooth'})},80)};
  const mark=(id:string)=>setDone(v=>{const n=v.includes(id)?v:[...v,id];localStorage.litlabDone=JSON.stringify(n);return n});
  const results=useMemo(()=>{const q=query.trim().toLowerCase();return q?searchItems.filter(x=>(x.title+' '+x.preview+' '+x.category).toLowerCase().includes(q)).slice(0,10):[]},[query]);
- return <div className="app-shell" data-workspace={page==='home'?'hub':biology?'biology':'english'}>
+ return <div className="app-shell" data-workspace={shared?'hub':biology?'biology':'english'}>
   <a className="skip" href="#main" onClick={e=>{e.preventDefault();const main=document.getElementById('main');main?.focus();main?.scrollIntoView({block:'start'});}}>Skip to content</a>
   <header className="topbar" data-subject={biology?'biology':'english'}>
    <button className="brand-btn" onClick={()=>go('home')} aria-label="IBDPLabs home"><Logo/></button>
-   {biology
+   {shared?<nav key="shared" className="labs-shared-nav" aria-label="IBDPLabs navigation"><a href="#home" aria-current={page==='home'?'page':undefined}>Home</a><a href="#about" aria-current={page==='about'?'page':undefined}>About</a></nav>:biology
     ? <nav key="biology" className="biolab-section-navigation" aria-label="BioLab course navigation">{courseLinks}</nav>
-    : <nav key="english" aria-label="Primary navigation">{nav.map(([slug,label])=><button key={slug} className={(page===slug||(slug==='home'&&page==='litlab'))?'active':''} onClick={()=>go(slug==='home'?'litlab':slug)}>{label}</button>)}</nav>}
+    : <nav key="english" aria-label="Primary navigation">{nav.map(([slug,label])=><button key={slug} className={(page===slug||(slug==='home'&&page==='litlab'))?'active':''} onClick={()=>go(slug==='home'?'litlab':slug)}>{slug==='home'?'Overview':label}</button>)}</nav>}
    <div className="top-actions">
     <div className="account-slot" data-account-slot/>
-    {!biology&&<button className="search-trigger" onClick={()=>setSearchOpen(true)}><Search size={17}/><span>Search</span><kbd>⌘K</kbd></button>}
+    {!biology&&!shared&&<button className="search-trigger" onClick={()=>setSearchOpen(true)}><Search size={17}/><span>Search</span><kbd>⌘K</kbd></button>}
     <button className="icon-btn" onClick={()=>setDark(v=>!v)} aria-label="Toggle theme">{dark?<Sun/>:<Moon/>}</button>
     <button className="icon-btn mobile-only" onClick={()=>setMenu(v=>!v)} aria-expanded={menu} aria-label="Toggle menu">{menu?<X/>:<Menu/>}</button>
    </div>
   </header>
   <div className="subject-bar" data-subject={biology?'biology':'english'}>
-   <span className="subject-bar-label">STUDY SPACES</span>
+   <a className="workspace-home-link" href="#home"><HomeIcon size={16}/> All subjects</a><div className="workspace-identity" data-lab={shared?'hub':biology?'biology':'english'}>{shared?<HomeIcon size={20}/>:biology?<FlaskConical size={20}/>:<BookOpen size={20}/>}<span><strong>{shared?'IBDPLabs':biology?'BioLab':'LitLab'}</strong><small>{shared?'Choose your study space':biology?'IB Biology SL & HL':'IB English A'}</small></span></div>
    <nav className="subject-navigation" aria-label="Switch between LitLab and BioLab">
-    <a href="#litlab" aria-current={!biology&&page!=='home'?'page':undefined} aria-label="LitLab — English"><BookOpen size={17} aria-hidden="true"/><span>LitLab</span></a>
+    <a href="#litlab" aria-current={!biology&&!shared?'page':undefined} aria-label="LitLab — English"><BookOpen size={17} aria-hidden="true"/><span>LitLab</span></a>
     <a href="#biology" aria-current={biology?'page':undefined} aria-label="BioLab — Biology"><FlaskConical size={17} aria-hidden="true"/><span>BioLab</span></a>
    </nav>
   </div>
   <FirstVisitGuide page={page} go={go}/>
-  {menu&&(biology
+  {menu&&(shared?<div className="mobile-menu"><button onClick={()=>go('home')}>Home<ChevronRight/></button><button onClick={()=>go('about')}>About<ChevronRight/></button></div>:biology
    ? <nav className="mobile-menu biolab-section-navigation" aria-label="BioLab course navigation">{courseLinks}</nav>
-   : <div className="mobile-menu">{nav.map(([slug,label])=><button key={slug} onClick={()=>go(slug==='home'?'litlab':slug)}>{label}<ChevronRight/></button>)}<button onClick={()=>setSearchOpen(true)}>Search<Search/></button></div>)}
+   : <div className="mobile-menu">{nav.map(([slug,label])=><button key={slug} onClick={()=>go(slug==='home'?'litlab':slug)}>{slug==='home'?'Overview':label}<ChevronRight/></button>)}<button onClick={()=>setSearchOpen(true)}>Search<Search/></button></div>)}
   {searchOpen&&<SearchModal query={query} setQuery={setQuery} results={results} close={()=>setSearchOpen(false)} go={go}/>} 
   <main id="main" tabIndex={-1}>{biology?<BiologyBoundary><Suspense fallback={<p role="status" style={{padding:'3rem'}}>Loading Biology…</p>}><BiologyEntry hash={page}/></Suspense></BiologyBoundary>:page==='home'?<Home/>:page==='litlab'?<EnglishHome go={go} done={done}/>:page==='start'?<StartHere go={go} done={done} mark={mark}/>:page==='papers'?<Papers go={go}/>:page==='paper-1'?<PaperPage kind="Paper 1" go={go} done={done} mark={mark}/>:page==='paper-2'?<PaperPage kind="Paper 2" go={go} done={done} mark={mark}/>:page==='io'?<IOPage go={go} done={done} mark={mark}/>:page.split('?')[0]==='books'?<BooksPage go={go} done={done} mark={mark}/>:page==='ee'?<EEPage go={go} done={done} mark={mark}/>:page==='glossary'?<GlossaryPage/>:<AboutPage/>}</main>
   {!biology&&<Footer go={go}/>}
