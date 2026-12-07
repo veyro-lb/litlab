@@ -41,15 +41,15 @@ function launcherCopy(accountRole:ContributorRole){
     return {
       state:open?'open':'closed',
       html:'<span>TEACHER REVIEWER APPLICATION</span><h2>Want to review or mentor LitLab students?</h2><p>Open the application when you are ready, complete it once, then use the same Teacher account for every student assigned to you.</p>',
-      closed:'<span>＋</span><b>Apply as a Teacher Reviewer</b><small>Open full application</small>',
-      opened:'<span>×</span><b>Close teacher application</b><small>Hide form</small>'
+      closed:'<span>＋</span><b>Apply as a Teacher Reviewer</b><small></small>',
+      opened:'<span>×</span><b>Close teacher application</b><small></small>'
     };
   }
 
   const blocked=studentApplicationLocked();
   if(blocked)return {
     state:'locked',
-    html:'<span>ONE ACTIVE CONTRIBUTION AT A TIME</span><h2>Finish your current contribution before starting another.</h2><p>Your current Student contribution stays active until LitLab marks it completed. A new Student application unlocks automatically after completion, so your work does not split across overlapping projects.</p>',
+    html:'<span>ONE ACTIVE CONTRIBUTION AT A TIME</span><h2>One active contribution</h2><p>Finish your current project before starting another.</p>',
     closed:'<span>🔒</span><b>New contribution locked</b><small>Complete the current contribution first</small>',
     opened:''
   };
@@ -57,11 +57,11 @@ function launcherCopy(accountRole:ContributorRole){
   return {
     state:open?'open':existing?'returning':'closed',
     html:existing
-      ?'<span>STUDENT CONTRIBUTOR</span><h2>Your previous contribution is closed. Ready for another?</h2><p>Completed or closed work stays saved to your account. You can open a fresh Student application here when you are ready for a new contribution.</p>'
-      :'<span>STUDENT CONTRIBUTOR APPLICATION</span><h2>Ready to contribute as a DP student?</h2><p>Open the application below and tell LitLab what you want to create, research or improve. Your application and future work stay attached to this Student account.</p>',
+      ?'<span>STUDENT CONTRIBUTOR</span><h2>Start another contribution</h2><p>Your previous work stays saved.</p>'
+      :'<span>STUDENT CONTRIBUTOR APPLICATION</span><h2>Start a contribution</h2><p>Tell us what you want to make. We’ll review your idea.</p>',
     closed:existing
       ?'<span>＋</span><b>Start another Student contribution</b><small>Open fresh application</small>'
-      :'<span>＋</span><b>Apply as a Student Contributor</b><small>Open full application</small>',
+      :'<span>＋</span><b>Start application</b><small>Open full application</small>',
     opened:'<span>×</span><b>Close student application</b><small>Hide form</small>'
   };
 }
