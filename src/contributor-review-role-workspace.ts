@@ -141,7 +141,7 @@ function declaration(form:HTMLFormElement,ctx:ReviewContext,copy:WorkspaceCopy){
     const anchor=form.querySelector('.ll-role-annotated,.ll-role-review-actions');
     if(anchor)anchor.before(box);else form.appendChild(box);
   }
-  const checked=box.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked||false;
+  const checked=box.dataset.reviewContext===ctx&&Boolean(box.querySelector<HTMLInputElement>('input[type="checkbox"]')?.checked);
   box.innerHTML=`<span>${copy.declarationTitle}</span><p>${copy.declarationCopy}</p><label><input type="checkbox" name="role_scope_confirmation" required ${checked?'checked':''}/><b>${reviewSubjectCopy(copy.declaration)}</b></label>`;
   box.dataset.reviewContext=ctx;
 }
