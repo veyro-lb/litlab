@@ -14,3 +14,17 @@
 #ll-contributor-root .cas-simple-dashboard p{line-height:1.5}
 #ll-contributor-root .cas-simple-dashboard button:focus-visible{outline:3px solid #b78542;outline-offset:3px}
 @media(max-width:600px){#ll-contributor-root .ll-contrib-page .cas-portal-intro{padding:16px!important;margin-top:12px!important}}
+
+/* BioLab contribution workspace uses the same green palette as Biology study tools. */
+#ll-contributor-root .ll-contrib-page[data-cas-subject=biology]{--llc-purple:#20724d;--llc-purple2:#40966c;--llc-soft:#e5f3eb;--llc-line:#cce2d5;--llc-bg:#f1f8f4;--violet:#20724d;--accent:#20724d;background:linear-gradient(180deg,#f1f8f4,#fafcfb 65%,#fff)}
+#ll-contributor-root .ll-contrib-page[data-cas-subject=biology] .cas-portal-intro{background:#e8f5ee;border-color:#b6d9c4}
+#ll-contributor-root .ll-contrib-page[data-cas-subject=biology] :is(.ll-contrib-kicker,.ll-contrib-section-head>span,.ll-contrib-form-kicker,.ll-dashboard-eyebrow,.ll-dashboard-card-label){color:#20724d!important}
+#ll-contributor-root .ll-contrib-page[data-cas-subject=biology] :is(.ll-contrib-primary,.ll-contrib-account-gate button,.ll-contrib-submit-row button,.cas-simple-dashboard .btn.primary){background:#20724d!important;color:white!important;border-color:#20724d!important;box-shadow:0 4px 12px #20724d22!important}
+#ll-contributor-root .ll-contrib-page[data-cas-subject=biology] :is(.ll-contrib-role-icon,.ll-contrib-role-grid a,.ll-dashboard-badge,.ll-contrib-form-guide,.ll-contrib-account-gate){background:#e5f3eb!important;color:#164f37!important;border-color:#b6d9c4!important}
+#ll-contributor-root .ll-contrib-page[data-cas-subject=biology] .cas-simple-dashboard button>span[aria-hidden=true]{background:#e5f3eb!important;color:#20724d!important}
+#ll-contributor-root .ll-contrib-page[data-cas-subject=biology] :is(button,a,input,textarea,select):focus-visible{outline:3px solid #37976b!important;outline-offset:3px}
+#ll-contributor-root .ll-contrib-page[data-cas-subject=biology] .cas-simple-dashboard article span[style*="border-top"]{border-top-color:#b6d9c4!important}
+#ll-contributor-root .ll-contrib-page[data-cas-subject=biology] .cas-simple-dashboard article span[style*="font-weight: 800"],#ll-contributor-root .ll-contrib-page[data-cas-subject=biology] .cas-simple-dashboard article span[style*="168, 121, 53"]{border-top-color:#20724d!important}
+[data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=biology]{--llc-ink:#e0f3e7;--llc-card:#172b22;--llc-bg:#10241a;--llc-line:#365746;--llc-purple:#83d4a5;--llc-soft:#203e2e;background:#10241a;color:#e0f3e7}
+[data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=biology] .cas-portal-intro{background:#203e2e;border-color:#365746}
+[data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=biology] :is(.ll-contrib-kicker,.ll-contrib-section-head>span,.ll-contrib-form-kicker,.ll-dashboard-card-label){color:#83d4a5!important}
