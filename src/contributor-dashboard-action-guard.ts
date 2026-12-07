@@ -31,14 +31,16 @@ function scrollToTarget(target:HTMLElement,focus=false){
   if(focus){const candidate=firstVisible<HTMLElement>('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled]),a[href]',target);window.setTimeout(()=>candidate?.focus({preventScroll:true}),motion()==='auto'?0:260)}
 }
 function guideButton(key:string){return firstVisible<HTMLButtonElement>(`[data-contributor-state-guide] [data-section-key="${CSS.escape(key)}"]`)}
-function mappedGuideKey(key:string){return ({documents:'submission',feedback:'teacher-feedback',students:'assigned-students',review:'review-student'} as Record<string,string>)[key]||key}
+function mappedGuideKey(key:string){return ({documents:'submission',certificate:'completion',feedback:'teacher-feedback',students:'assigned-students',review:'review-student'} as Record<string,string>)[key]||key}
 
 function targetFor(key:string){
   const workspace=host();if(!workspace)return null;
   if(key==='overview')return firstVisible<HTMLElement>('[data-dashboard-overview]',workspace);
   if(key==='journey')return firstVisible<HTMLElement>('[data-v3-journey],.ll-v3-journey',workspace);
   if(key==='tasks')return firstVisible<HTMLElement>('.ll-task-list',workspace)?.closest<HTMLElement>('.ll-workspace-card')||null;
-  if(key==='documents')return firstVisible<HTMLElement>('.ll-workspace-docs',workspace)||cardByLabel('CURRENT DOCUMENT');
+  if(key==='documents')return firstVisible<HTMLElement>('[data-promotion-submission-page],.ll-workspace-docs',workspace)||cardByLabel('CURRENT DOCUMENT');
+  if(key==='evidence')return firstVisible<HTMLElement>('[data-promotion-submission-page], [data-clarity-evidence-primary],[data-v3-evidence],.ll-activity-form',workspace);
+  if(key==='certificate')return firstVisible<HTMLElement>('[data-contributor-completion-archive],[data-lifecycle-complete-card],.ll-recognition',workspace);
   if(key==='feedback')return firstVisible<HTMLElement>('[data-student-teacher-feedback],.ll-teacher-feedback-panel,.ll-revision-list,.ll-review-history',workspace)?.closest<HTMLElement>('.ll-workspace-card,.ll-teacher-assignment,[data-student-teacher-feedback]')||cardByLabel('LATEST FEEDBACK');
   if(key==='history')return firstVisible<HTMLElement>('[data-v3-history],.ll-v3-history,[data-contributor-completion-archive]',workspace)||firstVisible<HTMLElement>('[data-my-contributions]')||cardByLabel('RECENT ACTIVITY');
   if(key==='students')return firstVisible<HTMLElement>('[data-teacher-student-roster],[data-teacher-student-browser],.ll-teacher-zone',workspace)||cardByLabel('REVIEW QUEUE');
@@ -76,6 +78,8 @@ function jump(key:string){
   if(key==='application'){openApplication();return}
   if(key==='messages'){openMessages();return}
   if(key==='review'&&openTeacherReview())return;
+  const promotion=firstVisible<HTMLElement>('[data-promotion-submission-page]',host()||document);
+  if(promotion&&(key==='documents'||key==='evidence')){scrollToTarget(promotion,true);return}
   const guide=guideButton(mappedGuideKey(key));
   if(guide){
     if(guide.matches('[data-contributor-locked],[aria-disabled="true"]')){
