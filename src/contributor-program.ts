@@ -78,7 +78,7 @@ function pageMarkup(){
     </section>
 
     <section class="ll-contrib-section ll-contrib-apply" id="contribute-apply">
-      <div class="ll-contrib-section-head"><span>Apply</span><h2>Tell us how you want to contribute.</h2><p>Applications are reviewed by the ${lab} team. Applying does not automatically mean a contribution will be accepted or published.</p></div>
+      <div class="ll-contrib-section-head"><span>Apply</span><h2>Apply to contribute</h2><p>Tell us your idea. We’ll review it before you start.</p></div>
       <form id="ll-contributor-form" class="ll-contributor-form">
         <fieldset class="ll-contrib-role-choice"><legend>I am applying as</legend><label><input type="radio" name="applicant_type" value="student" checked/><span><b>DP student</b><small>I want to create, research or review content.</small></span></label><label><input type="radio" name="applicant_type" value="teacher"/><span><b>Teacher</b><small>I want to review or mentor academic content.</small></span></label></fieldset>
 
@@ -86,13 +86,13 @@ function pageMarkup(){
         
 
         <div data-student-fields>
-          <div class="ll-contrib-grid two"><label><span>DP year</span><select name="dp_year"><option value="dp1">DP1</option><option value="dp2">DP2</option><option value="other">Other / preparing for DP</option></select></label><label><span>Are you considering this for CAS?</span><select name="cas_intent"><option value="yes">Yes</option><option value="maybe">Maybe / I need to ask my coordinator</option><option value="no">No</option></select></label></div>
+          <div class="ll-contrib-grid two"><label><span>DP year</span><select name="dp_year"><option value="dp1">DP1</option><option value="dp2">DP2</option><option value="other">Other / preparing for DP</option></select></label><label><span>Is this for CAS?</span><select name="cas_intent"><option value="yes">Yes</option><option value="maybe">Maybe / I need to ask my coordinator</option><option value="no">No</option></select></label></div>
         </div>
 
-        <div data-teacher-fields hidden><label><span>Subject / role you teach</span><input name="subject_taught" maxlength="160" placeholder="e.g. DP English A: Language &amp; Literature"/></label></div>
+        <div data-teacher-fields hidden><label><span>Subject / role you teach</span><input name="subject_taught" maxlength="160" placeholder="${bio?'e.g. IB Biology SL &amp; HL':'e.g. IB English A'}"/></label></div>
 
         <input type="hidden" name="contribution_subject" value="${subject}"/>
-        <p class="ll-contrib-subject-text"><strong>Contribution subject</strong> · ${lab}</p><label><span>How would you like to contribute?</span><select name="contribution_type" required><option value="content">Write or improve content</option><option value="research">Research and source a topic</option><option value="review">Review / proofread content</option></select></label>
+        <p class="ll-contrib-subject-text"><strong>Contribution subject</strong> · ${lab}</p><label><span>Contribution type</span><select name="contribution_type" required><option value="content">Write or improve content</option><option value="research">Research and source a topic</option><option value="review">Review / proofread content</option></select></label>
         <label><span>Topic or syllabus code</span><textarea name="topics" required maxlength="1200" rows="2" placeholder="${bio?'e.g. A1.1 Water, B2.1 Membranes, SL or HL':'e.g. Paper 1, IO, a literary work'}"></textarea></label>
         <label><span>What will you make?</span><textarea name="contribution_idea" required minlength="10" maxlength="3000" rows="3" placeholder="Describe the resource, topic, review or improvement you have in mind."></textarea></label>
         <label><span>Why will it help students?</span><textarea name="motivation" required minlength="10" maxlength="2500" rows="2" placeholder="Who will benefit and why?"></textarea></label>
@@ -106,12 +106,12 @@ function pageMarkup(){
           <label><span>How will you measure success?</span><textarea name="cas_success" maxlength="1800" rows="3" placeholder="For example: accurate final resource, revision after feedback, publication on IBDPLabs, useful student response…"></textarea></label>
         </div>
 
-        <fieldset class="ll-contrib-credit"><legend>If your work is published, how would you like to be credited?</legend><label><input type="radio" name="credit_preference" value="name" checked/>Use my name</label><label><input type="radio" name="credit_preference" value="anonymous"/>Keep my contribution anonymous</label></fieldset>
+        <fieldset class="ll-contrib-credit"><legend>Publication credit</legend><label><input type="radio" name="credit_preference" value="name" checked/>Use my name</label><label><input type="radio" name="credit_preference" value="anonymous"/>Keep my contribution anonymous</label></fieldset>
 
         <label class="ll-contrib-check"><input type="checkbox" required/><span>I understand that CASLab reviews work and may request changes or decline publication.</span></label>
         <label class="ll-contrib-check"><input type="checkbox" required/><span>I understand that CAS approval is decided by my school/CAS coordinator, not by CASLab.</span></label>
         <label class="ll-contrib-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"/></label>
-        <p class="ll-contrib-privacy">Only submit information needed for the application. Do not include passwords, student IDs, home addresses, phone numbers or other sensitive personal information.</p>
+        <p class="ll-contrib-privacy">Do not include private student information.</p>
         <div class="ll-contrib-submit-row"><p id="ll-contributor-status" role="status" aria-live="polite"></p><button type="submit">Submit application</button></div>
       </form>
     </section>
@@ -125,7 +125,7 @@ function syncRole(form:HTMLFormElement){
   const cas=form.querySelector<HTMLElement>('[data-cas-fields]');
   if(student)student.hidden=role!=='student';
   if(teacher)teacher.hidden=role!=='teacher';
-  if(cas)cas.hidden=role!=='student';
+  if(cas)cas.hidden=role!=='student'||new FormData(form).get('cas_intent')!=='yes';
   const type=form.querySelector<HTMLSelectElement>('select[name="contribution_type"]');
   if(type){
     if(role==='teacher'){
