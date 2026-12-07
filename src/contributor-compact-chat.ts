@@ -56,7 +56,7 @@ function apply(){
   button.dataset.chatTitle=title;
   button.setAttribute('aria-label',teacher?'Open private live chat with LitLab for teacher support':'Open private live chat with LitLab for this contribution');
   button.title=teacher?'Private teacher support with LitLab':'Private contributor chat with LitLab';
-  button.innerHTML='<span aria-hidden="true"><i></i></span><b>Chat with LitLab</b>';
+  button.innerHTML='<span aria-hidden="true"><i></i></span><b>Messages</b>';
 }
 
 function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(apply)}
