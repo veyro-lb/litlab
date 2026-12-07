@@ -85,8 +85,8 @@ function pageMarkup(){
         <div data-teacher-fields hidden><label><span>Subject / role you teach</span><input name="subject_taught" maxlength="160" placeholder="${bio?'e.g. IB Biology SL &amp; HL':'e.g. IB English A'}"/></label></div>
 
         <input type="hidden" name="contribution_subject" value="${subject}"/>
-        <p class="ll-contrib-subject-text"><strong>Contribution subject</strong> · ${lab}</p><label><span>Contribution type</span><select name="contribution_type" required><option value="content">Write or improve content</option><option value="research">Research and source a topic</option><option value="review">Review / proofread content</option></select></label>
-        <label><span>${bio?'Topic or syllabus code':'Literary work, topic or assessment'}</span><textarea name="topics" required maxlength="1200" rows="2" placeholder="${bio?'e.g. A1.1 Water, B2.1 Membranes, SL or HL':'e.g. Paper 1, IO, a literary work'}"></textarea></label>
+        <p class="ll-contrib-subject-text"><strong>Contribution subject</strong> · ${lab}</p><label><span>Contribution type</span><select name="contribution_type" required><option value="content">${bio?'Create notes, diagrams or revision guides':'Create book, poetry or skills guides'}</option><option value="research">Research and fact-check resources</option><option value="practice">Create original exam practice</option><option value="review">Improve or proofread a resource</option><option value="promotion">Outreach and awareness</option></select></label>
+        <details class="cas-contribution-examples"><summary>Examples of useful contributions</summary><ul>${bio?'<li>A syllabus-aligned explanation or labelled diagram.</li><li>An original data question with marking guidance.</li><li>A correction to an existing resource with scientific sources.</li>':'<li>A book or poetry guide connecting themes, authorial choices and textual evidence.</li><li>A Paper 1 annotation guide or original practice prompt with marking guidance.</li><li>A Paper 2 comparison planner or IO preparation guide, without writing someone’s assessed work.</li><li>A correction to a published resource, supported by a precise textual reference.</li>'}</ul><p>Create original work. Do not submit copied exam material, copyrighted study guides or assessed work prepared for another student.</p></details><label><span>${bio?'Topic or syllabus code':'Literary work, topic or assessment'}</span><textarea name="topics" required maxlength="1200" rows="2" placeholder="${bio?'e.g. A1.1 Water, B2.1 Membranes, SL or HL':'e.g. Paper 1, IO, a literary work'}"></textarea></label>
         <label><span>What will you make, and how will it help students?</span><textarea name="contribution_idea" required minlength="10" maxlength="2500" rows="3" placeholder="${bio?'e.g. A labelled membrane diagram to help SL students understand transport.':'e.g. A poetry guide to help students analyse imagery and authorial choices.'}"></textarea></label>
         <label hidden><span>Motivation</span><textarea name="motivation" maxlength="2500" rows="2"></textarea></label>
         <details class="cas-optional-fields"><summary>Additional details (optional)</summary><div class="ll-contrib-grid two"><label><span>School <small>(optional)</small></span><input name="school" maxlength="160" autocomplete="organization"/></label><label><span>Country <small>(optional)</small></span><input name="country" maxlength="100" autocomplete="country-name"/></label></div><div class="ll-contrib-grid two"><label><span>Relevant strengths / experience <small>(optional)</small></span><textarea name="experience" maxlength="2000" rows="3"></textarea></label><label><span>Availability <small>(optional)</small></span><textarea name="availability" maxlength="500" rows="3" placeholder="For example: around 1–2 hours per week for a month"></textarea></label></div></details>
@@ -112,6 +112,7 @@ function pageMarkup(){
 }
 
 function syncRole(form:HTMLFormElement){
+  const bio=activeContributionSubject()==='biology';
   const role=(new FormData(form).get('applicant_type')||'student') as ApplicantType;
   const student=form.querySelector<HTMLElement>('[data-student-fields]');
   const teacher=form.querySelector<HTMLElement>('[data-teacher-fields]');
@@ -124,7 +125,7 @@ function syncRole(form:HTMLFormElement){
     if(role==='teacher'){
       type.innerHTML='<option value="teacher-review">Teacher review / mentoring</option>';
     }else{
-      type.innerHTML='<option value="content">Write or improve content</option><option value="research">Research and source a topic</option><option value="review">Review / proofread content</option>';
+      const previous=type.value;type.innerHTML=`<option value="content">${bio?'Create notes, diagrams or revision guides':'Create book, poetry or skills guides'}</option><option value="research">Research and fact-check resources</option><option value="practice">Create original exam practice</option><option value="review">Improve or proofread a resource</option><option value="promotion">Outreach and awareness</option>`;if(Array.from(type.options).some(option=>option.value===previous))type.value=previous;
     }
   }
 }

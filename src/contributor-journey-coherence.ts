@@ -54,16 +54,14 @@ function teacherNeedsReview(){return assignments.some(item=>assignmentState(item
 function teacherQueueClear(){return assignments.length>0&&!teacherNeedsReview()}
 
 function studentMilestones(app:Workspace|null):Milestone[]{
-  const docs=studentDocuments(app);
-  return [
-    {label:'Application',detail:'Submitted',done:Boolean(app)},
-    {label:'Approval',detail:'Accepted',done:applicationApproved(app)},
-    {label:'Orientation',detail:'Completed',done:orientationDone(app)},
-    {label:'Project',detail:'Brief ready',done:Boolean(app?.brief)&&applicationApproved(app)},
-    {label:'Submission',detail:'DOCX sent',done:docs.length>0},
-    {label:'Review',detail:'Feedback / handoff',done:reviewRecorded(app)||contributionComplete(app)},
-    {label:'Completion',detail:'Finished',done:contributionComplete(app)}
-  ];
+ const approved=applicationApproved(app),complete=contributionComplete(app);
+ const submitted=studentDocuments(app).length>0;
+ const promotion=app?.contribution_type==='promotion';
+ return [
+  {label:'Start',detail:complete||approved?'Accepted':app?'Awaiting approval':'Propose an idea',done:approved||complete},
+  {label:'Create & submit',detail:complete?'Submitted':!approved?'After approval':promotion?'Outreach evidence':!orientationDone(app)?'Confirm guidelines':!app?.brief?'Awaiting brief':!app.v3?.brief_agreement?.is_current?'Confirm brief':submitted?'Work submitted':'Create your resource',done:complete||submitted},
+  {label:'Review & complete',detail:complete?'Completed':submitted?'Review and revisions':'After submission',done:complete}
+ ];
 }
 function teacherMilestones(app:Workspace|null):Milestone[]{
   return [
@@ -128,7 +126,7 @@ function renderJourney(host:HTMLElement){
   const copy=accountRole==='teacher'
     ?'Student assignments, review actions and waiting states stay separate so you always know whether IBDPLabs, the student or you own the next step.'
     :'Finish one contribution before opening another. The guide above and this journey always reflect the same active Student workflow.';
-  if(accountRole==='student'){const expanded=host.querySelector<HTMLDetailsElement>('details')?.open;host.innerHTML=`<details class="cas-timeline-details"${expanded?' open':''}><summary>Progress history · ${count}/${items.length} milestones</summary><div class="ll-v3-milestones">${milestoneMarkup(items)}</div></details>`;return}
+  if(accountRole==='student'){const expanded=host.querySelector<HTMLDetailsElement>('details')?.open;host.innerHTML=`<details class="cas-timeline-details"${expanded?' open':''}><summary>Contribution progress · ${count}/${items.length} stages</summary><div class="ll-v3-milestones">${milestoneMarkup(items)}</div></details>`;return}
   host.innerHTML=`<div class="ll-v3-journey-head"><div><span>${accountRole==='teacher'?'TEACHER REVIEW JOURNEY':'CONTRIBUTOR JOURNEY'}</span><h2>${esc(title)}</h2><p>${esc(copy)}</p></div><strong>${count}/${items.length}<small>milestones</small></strong></div><div class="ll-v3-next is-${next.tone}"><div><span>NEXT ACTION</span><h3>${esc(next.title)}</h3><p>${esc(next.copy)}</p></div>${next.section?`<button type="button" data-contributor-journey-jump="${esc(next.section)}">Go there ↓</button>`:''}</div><div class="ll-v3-milestones">${milestoneMarkup(items)}</div><p class="ll-v3-milestone-note">${accountRole==='teacher'?'A Teacher account stays active across assigned students; do not submit a new reviewer application for each student.':'A new Student contribution unlocks only after the current active contribution is completed. Completed work remains saved in your account.'}</p>`;
 }
 function enhance(){

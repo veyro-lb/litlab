@@ -37,11 +37,11 @@ const pathways = {
 type Subject = keyof typeof pathways;
 const ideaIcons = [FileText, PenLine, Layers, ListChecks];
 
-function ContributionSteps({subject}: {subject: Subject | null}) {
+function ContributionSteps() {
   const steps = [
-    {title: 'Join & choose', detail: 'Sign in, propose a contribution and agree on a plan once accepted.'},
-    {title: 'Create & submit', detail: 'Upload your work, keep evidence and use feedback to improve it.'},
-    {title: 'Complete & get recognised', detail: subject === 'biology' ? 'A suitable reviewer checks your work. Once verified, you may receive a contribution certificate.' : 'Once your work is reviewed and verified, you may receive a contribution certificate.'},
+    {title: 'Start a contribution', detail: 'Tell us what you want to create. If this is for CAS, agree your plan with your school coordinator.'},
+    {title: 'Create and submit', detail: 'Follow your approved project brief and submit your original work. Your uploads and feedback are saved automatically.'},
+    {title: 'Review and complete', detail: 'Respond to reviewer feedback. The IBDPLabs team confirms completion after the required reviews.'},
   ];
 
   return <section className="cas-section" aria-labelledby="cas-steps">
@@ -109,7 +109,7 @@ export default function CASLab({page}: {page: string}) {
       </div>
     </section>}
 
-    <ContributionSteps subject={subject}/>
+    <ContributionSteps/>
     {!pathway && <div className="cas-mentor-note"><HeartHandshake size={24} aria-hidden="true"/><div><strong>Teachers are welcome, too.</strong><p>Choose a subject, sign in and apply to review or mentor student contributions.</p></div></div>}
     <p className="cas-recognition-note">Sign in to apply or manage your contributions. Your school determines CAS recognition.</p>
 

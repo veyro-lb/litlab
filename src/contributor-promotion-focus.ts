@@ -37,7 +37,7 @@ function promotionBriefMarkup(){
         <option value="">Choose a format</option><option>Social post / carousel</option><option>Short video / Reel / TikTok</option><option>Story series</option><option>Awareness poster / flyer</option><option>Campaign series</option><option>Presentation / outreach material</option><option>Other</option>
       </select></label>
       <label><span>Who is it for?</span><select name="promotion_audience" data-promotion-required>
-        <option value="">Choose an audience</option><option>DP English students</option><option>DP students generally</option><option>Pre-DP / MYP students</option><option>Teachers / schools</option><option>Wider student community</option><option>Other</option>
+        <option value="">Choose an audience</option><option>Students studying this subject</option><option>DP students generally</option><option>Pre-DP / MYP students</option><option>Teachers / schools</option><option>Wider student community</option><option>Other</option>
       </select></label>
     </div>
 
@@ -66,14 +66,14 @@ function syncGeneralQuestions(form:HTMLFormElement,active:boolean){
   const bio=activeContributionSubject()==='biology';
   if(active){
     fieldLabel(topics,bio?'What part of BioLab would you promote?':'What part of LitLab would you promote?');
-    fieldLabel(idea,'What is your promotion idea?');
+    fieldLabel(idea,'What will you promote, and how will it reach students?');
     fieldLabel(motivation,'Why would this reach the right students?');
     if(topics)topics.placeholder=bio?'e.g. BioLab lessons, revision flashcards or exam practice':'For example: the overall site, Paper 1 resources, IO help, study tools, contributor program…';
     if(idea){if(idea.placeholder!=='Describe the campaign or awareness idea in your own words.')idea.placeholder='Describe the campaign or awareness idea in your own words.';if(idea.maxLength!==900)idea.maxLength=900}
     if(motivation&&motivation.placeholder!=='Briefly explain why this approach fits the students you want to reach.')motivation.placeholder='Briefly explain why this approach fits the students you want to reach.';
   }else{
-    fieldLabel(topics,'Topics you are interested in');
-    fieldLabel(idea,'What would you like to contribute?');
+    fieldLabel(topics,bio?'Topic or syllabus code':'Literary work, topic or assessment');
+    fieldLabel(idea,'What will you create, and how will it help students?');
     fieldLabel(motivation,'Why do you want to contribute?');
     if(topics)topics.placeholder=bio?'e.g. B2.1 Membranes and membrane transport (SL)':'Paper 1, Paper 2, IO, EE, a literary work, authorial choices, glossary terms…';
     if(idea){
@@ -128,7 +128,7 @@ function validateAndAttachPlan(event:SubmitEvent,form:HTMLFormElement){
   const channels=checkedChannels(form);
   if(!channels.length){
     event.preventDefault();event.stopImmediatePropagation();
-    if(channelError){channelError.textContent='Choose at least one place or channel where you would promote LitLab.';channelError.dataset.state='error'}
+    if(channelError){channelError.textContent='Choose at least one outreach channel.';channelError.dataset.state='error'}
     form.querySelector<HTMLElement>('[data-promotion-channels]')?.scrollIntoView({behavior:'smooth',block:'center'});
     return false;
   }

@@ -52,9 +52,9 @@ const COPY:Record<ReviewContext,WorkspaceCopy>={
     title:'English / Language & Literature Teacher Review',
     intro:'Review the current DOCX for DP English academic quality. Your approval confirms the academic review of this version; it does not approve the student’s school CAS record.',
     criteria:{
-      accuracy:['Academic accuracy','Are claims, terminology and explanations academically sound for DP English?'],
+      accuracy:['Academic accuracy','Are interpretations supported by textual evidence, with accurate terminology and quotations?'],
       clarity:['Clarity & explanation','Is the contribution clear, precise, understandable and appropriately expressed?'],
-      dp_relevance:['DP relevance','Is the content useful and relevant to DP English A learning, assessment or skills?'],
+      dp_relevance:['DP relevance','Is this useful for DP English A skills, literary analysis or the relevant assessment criteria?'],
       originality:['Student ownership','Does the work show authentic student-created thinking rather than copied or over-produced material?'],
       sources:['Source use & integrity','Are sources, quotations and attributions appropriate, transparent and responsible?']
     },

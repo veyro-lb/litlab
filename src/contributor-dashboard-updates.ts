@@ -64,14 +64,14 @@ function cardMarkup(){
   const shown=expanded?items:items.slice(0,4);
   return `<section class="ll-dashboard-updates ${unread?'has-unread':''}" data-dashboard-updates aria-label="Contributor updates">
     <header class="ll-dashboard-updates-head">
-      <div class="ll-dashboard-updates-title"><span class="ll-dashboard-updates-icon" aria-hidden="true">${unread?'●':'✓'}</span><div><small>CONTRIBUTOR DASHBOARD</small><h3>Project updates</h3><p>${unread?`${unread} unread update${unread===1?'':'s'} needs your attention.`:'Briefs, reviews, assignments and publication updates stay here.'}</p></div></div>
+      <div class="ll-dashboard-updates-title"><span class="ll-dashboard-updates-icon" aria-hidden="true">${unread?'●':'✓'}</span><div><small>CONTRIBUTOR DASHBOARD</small><h3>Project updates</h3><p>${unread?`${unread} unread update${unread===1?'':'s'} needs your attention.`:'No new updates.'}</p></div></div>
       <div class="ll-dashboard-updates-actions">${unread?'<button type="button" data-dashboard-mark-read>Mark visible read</button>':''}<span class="ll-dashboard-updates-count">${items.length}</span></div>
     </header>
     <div class="ll-dashboard-updates-list">
       ${shown.length?shown.map(item=>`<button type="button" class="ll-dashboard-update ${item.is_unread?'is-unread':''}" data-dashboard-update="${esc(item.id)}" data-action="${esc(item.action_hash||'#contribute')}">
         <i aria-hidden="true">${item.is_unread?'●':'✓'}</i>
         <div><div class="ll-dashboard-update-meta"><span>${esc(label(item.kind))}</span><time>${esc(stamp(item.created_at))}</time></div><b>${esc(item.title)}</b><p>${esc(item.body)}</p></div><em aria-hidden="true">›</em>
-      </button>`).join(''):'<div class="ll-dashboard-updates-empty"><span>✓</span><div><b>You’re all caught up.</b><p>New contributor-program updates will appear here inside your dashboard.</p></div></div>'}
+      </button>`).join(''):'<div class="ll-dashboard-updates-empty"><span>✓</span><div><b>You’re all caught up.</b><p>You’ll see new feedback and decisions here.</p></div></div>'}
     </div>
     ${items.length>4?`<button type="button" class="ll-dashboard-updates-toggle" data-dashboard-updates-toggle>${expanded?'Show latest 4':'View all updates'} <span>${expanded?'↑':'↓'}</span></button>`:''}
   </section>`;
