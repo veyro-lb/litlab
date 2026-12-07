@@ -45,7 +45,7 @@ function syncTeacherForm(form:HTMLFormElement){
     const span=labelEl?.querySelector<HTMLElement>(':scope > span');
     const small=labelEl?.querySelector<HTMLElement>('small');
     if(span)span.textContent='Student email (required)';
-    if(small)small.textContent='Required for teacher reviewers. Use the exact email on the student’s ibdplabs account so the student → teacher → LitLab review path can be linked.';
+    if(small)small.textContent='Use the student’s IBDPLabs account email.';
   }
   const topics=form.querySelector('textarea[name="topics"]');
   const idea=form.querySelector('textarea[name="contribution_idea"]');
@@ -57,11 +57,11 @@ function syncTeacherForm(form:HTMLFormElement){
     const lab=bio?'BioLab':'LitLab';
     const teachingSubject=form.querySelector<HTMLInputElement>('input[name="subject_taught"]');
     if(teachingSubject)teachingSubject.placeholder=bio?'e.g. DP Biology SL / HL':'e.g. DP English A: Language & Literature';
-    setLabel(topics,bio?'IB Biology topics or skills you can review':'DP areas, books or skills you can review');setLabel(idea,`How would you like to support this ${lab} student?`);setLabel(motivation,`Why do you want to review or mentor for ${lab}?`);setLabel(experience,'Teaching / reviewing experience (optional)');setLabel(availability,'Review availability (optional)');
+    setLabel(topics,bio?'IB Biology topics or skills you can review':'DP areas, books or skills you can review');setLabel(idea,`How will you support this ${lab} student, and why?`);setLabel(motivation,`Why do you want to review or mentor for ${lab}?`);setLabel(experience,'Teaching / reviewing experience (optional)');setLabel(availability,'Review availability (optional)');
     if(topics instanceof HTMLTextAreaElement)topics.placeholder=bio?'e.g. Cell biology (SL/HL), scientific diagrams or data interpretation':'Paper 1, Paper 2, IO, EE, specific literary works, language analysis, academic writing…';
     if(idea instanceof HTMLTextAreaElement)idea.placeholder='For example: review this student’s DOCX drafts for DP accuracy, provide revision feedback, and approve the final academic quality.';
   }else{
-    setLabel(topics,'Topics you are interested in');setLabel(idea,'What would you like to contribute?');setLabel(motivation,'Why do you want to contribute?');setLabel(experience,'Relevant strengths / experience (optional)');setLabel(availability,'Availability (optional)');
+    setLabel(topics,activeContributionSubject()==='biology'?'Topic or syllabus code':'Literary work, topic or assessment');setLabel(idea,'What will you create, and how will it help students?');setLabel(motivation,'Why do you want to contribute?');setLabel(experience,'Relevant strengths / experience (optional)');setLabel(availability,'Availability (optional)');
   }
 }
 
