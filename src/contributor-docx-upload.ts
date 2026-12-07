@@ -65,10 +65,10 @@ function ensurePortal(form:HTMLFormElement){
   if(!card||!workspace)return;
   const portal=document.createElement('section');
   portal.className='ll-docx-upload-session';portal.dataset.docxUploadSession='true';
-  portal.innerHTML='<div class="ll-docx-upload-session-bar"><div><span>WORD DOCUMENT UPLOAD</span><b>Your file is ready. Confirm the checklist and send it for review.</b></div><button type="button" data-docx-session-cancel>Cancel upload</button></div>';
+  portal.innerHTML='<div class="ll-docx-upload-session-bar"><div><span>WORD DOCUMENT UPLOAD</span><b>Confirm your document and submit it.</b></div><button type="button" data-docx-session-cancel>Cancel upload</button></div>';
   workspace.insertAdjacentElement('afterend',portal);portal.appendChild(card);activePortal=portal;
   document.documentElement.setAttribute('data-litlab-docx-upload-session','true');
-  portal.querySelector('[data-docx-session-cancel]')?.addEventListener('click',()=>{if(uploading)return;form.reset();setState(form,'');const grid=workspace.querySelector<HTMLElement>('.ll-workspace-grid');if(grid&&!grid.querySelector('.ll-workspace-docs'))grid.appendChild(card);endPortal();window.dispatchEvent(new CustomEvent('litlab:contributor-workspace-updated'))});
+  portal.querySelector('[data-docx-session-cancel]')?.addEventListener('click',()=>{if(uploading)return;form.reset();const title=form.querySelector('[data-cas-docx-drop] b');if(title)title.textContent='Choose a Word document';const hint=form.querySelector('[data-cas-docx-drop] small');if(hint)hint.textContent='Or drop your .docx here · Up to 15 MB';setState(form,'');const grid=workspace.querySelector<HTMLElement>('.ll-workspace-grid');if(grid&&!grid.querySelector('.ll-workspace-docs'))grid.appendChild(card);endPortal();window.dispatchEvent(new CustomEvent('litlab:contributor-workspace-updated'))});
   requestAnimationFrame(()=>portal.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'}));
 }
 
@@ -80,7 +80,7 @@ function friendlyUploadFailure(status:number,message:string){
   if(status===401)return 'Your ibdplabs sign-in expired. Sign in again and retry the Word document.';
   if(status===403||lower.includes('row-level security')||lower.includes('policy'))return 'LitLab blocked this upload. Word submissions are available only for your own student contribution after it is Accepted or marked Needs review.';
   if(status===413)return 'This Word document is too large. The maximum size is 15 MB.';
-  if(status>=500)return 'LitLab file storage is temporarily unavailable. Your file was not lost—please retry in a moment.';
+  if(status>=500)return 'LitLab file storage is temporarily unavailable. Your selected file is still available. Please retry.';
   return message||`Upload failed (${status}). Please retry.`;
 }
 
@@ -91,7 +91,7 @@ async function submitDocx(form:HTMLFormElement,applicationId:string){
   if(!navigator.onLine){setState(form,'You are offline. Reconnect before uploading the Word document.','error');return}
   if(!form.checkValidity()){
     const missingConfirmations=Array.from(form.querySelectorAll<HTMLInputElement>('input[type="checkbox"][required]')).some(box=>!box.checked);
-    setState(form,missingConfirmations?'Confirm the originality and source checklist before submitting.':'Complete the required upload fields before submitting.','error');
+    setState(form,missingConfirmations?'Confirm your work is ready for review.':'Complete the required upload fields before submitting.','error');
     form.reportValidity();return;
   }
   const data=new FormData(form);const file=data.get('docx');
@@ -126,7 +126,7 @@ async function submitDocx(form:HTMLFormElement,applicationId:string){
     const message=error instanceof Error?error.message:'The Word document could not be uploaded. Please retry.';
     setState(form,message,'error');
   }finally{
-    uploading=false;if(button?.isConnected){button.disabled=false;button.textContent='Upload & send for review'}if(cancel?.isConnected)cancel.disabled=false;
+    uploading=false;if(button?.isConnected){button.disabled=false;button.textContent='Submit for review'}if(cancel?.isConnected)cancel.disabled=false;
   }
 }
 
@@ -136,8 +136,13 @@ document.addEventListener('change',event=>{
   const form=input.closest<HTMLFormElement>('form[data-docx-upload]');if(!form)return;
   const file=input.files[0];const safeName=normalizeDocxFileName(file.name);
   const renamed=safeName!==file.name?` Saved filename: ${safeName}.`:'';
-  ensurePortal(form);setState(form,`${file.name} selected.${renamed} Complete the checklist, then submit.`);
+  const drop=input.closest<HTMLElement>('[data-cas-docx-drop]');const title=drop?.querySelector('b');if(title)title.textContent=file.name;const hint=drop?.querySelector('small');if(hint)hint.textContent=`${(file.size/1024/1024).toFixed(2)} MB · Choose again to replace`;
+  ensurePortal(form);setState(form,`${file.name} selected.${renamed} Ready to submit.`);
 },true);
+
+document.addEventListener('dragover',event=>{const zone=event.target instanceof Element?event.target.closest<HTMLElement>('[data-cas-docx-drop]'):null;const input=zone?.querySelector<HTMLInputElement>('input[type=file]');if(zone&&input&&!input.disabled){event.preventDefault();zone.classList.add('is-dragging')}},true);
+document.addEventListener('dragleave',event=>{if(event.target instanceof Element)event.target.closest('[data-cas-docx-drop]')?.classList.remove('is-dragging')},true);
+document.addEventListener('drop',event=>{const zone=event.target instanceof Element?event.target.closest<HTMLElement>('[data-cas-docx-drop]'):null;if(!zone)return;event.preventDefault();zone.classList.remove('is-dragging');const input=zone.querySelector<HTMLInputElement>('input[type=file]');if(!input||input.disabled||uploading)return;const files=event.dataTransfer?.files;if(!files?.length)return;const form=input.form;if(files.length!==1||!files[0].name.toLowerCase().endsWith('.docx')||files[0].size>MAX_DOCX_BYTES){if(form)setState(form,'Choose one .docx document, no larger than 15 MB.','error');return}const transfer=new DataTransfer();transfer.items.add(files[0]);input.files=transfer.files;input.dispatchEvent(new Event('change',{bubbles:true}))},true);
 
 document.addEventListener('submit',event=>{
   const form=event.target instanceof HTMLFormElement?event.target:null;
