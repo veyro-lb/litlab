@@ -1,0 +1,16 @@
+/* CASLab portal: avoid repeating the public introduction inside a working account. */
+#ll-contributor-root .ll-contrib-page .cas-portal-intro{display:block!important;width:min(100% - 32px,1080px);margin:20px auto!important;padding:24px!important;min-height:0!important;box-sizing:border-box;border:1px solid #d9b77c;border-radius:18px;background:var(--surface,#fff)}
+#ll-contributor-root .cas-portal-intro .ll-contrib-hero-copy{max-width:none!important;width:100%!important}
+#ll-contributor-root .cas-portal-intro h1{font-size:clamp(1.8rem,3.6vw,2.6rem)!important;line-height:1.15!important;margin:10px 0!important;letter-spacing:-.025em!important}
+#ll-contributor-root .cas-portal-intro p{font-size:.95rem!important;line-height:1.5!important;margin:10px 0!important}
+#ll-contributor-root .cas-portal-intro .ll-contrib-kicker{color:#98631f!important}
+#ll-contributor-root .cas-portal-intro .ll-contrib-hero-card{display:none!important}
+#ll-contributor-root .cas-portal-intro .ll-contrib-actions{margin:14px 0!important;gap:8px;flex-wrap:wrap}
+#ll-contributor-root .cas-portal-intro .ll-contrib-disclaimer{padding:0!important;background:none!important;border:0!important;color:var(--muted,#5d586a)}
+#ll-contributor-root .ll-contrib-page:has([data-cas-has-work=true]) .cas-portal-intro,#ll-contributor-root .ll-contrib-page:has([data-cas-has-work=true]) .ll-contrib-section:has(>.ll-contrib-role-grid),#ll-contributor-root .ll-contrib-page:has([data-cas-has-work=true]) #contribute-cas,#ll-contributor-root .ll-contrib-page:has([data-cas-has-work=true]) .ll-contrib-certificate{display:none!important}
+#ll-contributor-root .ll-contributor-workspace{scroll-margin-top:100px}
+#ll-contributor-root .cas-simple-dashboard{margin:12px 0 24px!important}
+#ll-contributor-root .cas-simple-dashboard h2{font-size:clamp(1.5rem,3vw,2rem)!important}
+#ll-contributor-root .cas-simple-dashboard p{line-height:1.5}
+#ll-contributor-root .cas-simple-dashboard button:focus-visible{outline:3px solid #b78542;outline-offset:3px}
+@media(max-width:600px){#ll-contributor-root .ll-contrib-page .cas-portal-intro{padding:16px!important;margin-top:12px!important}}
