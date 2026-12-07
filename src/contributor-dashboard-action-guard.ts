@@ -65,8 +65,8 @@ function openApplication(){
   window.setTimeout(()=>{const target=targetFor('application');if(target)scrollToTarget(target,true);else showNotice(unavailableCopy('application'),'locked')},120);
 }
 function openMessages(){
+  const opener=document.querySelector<HTMLButtonElement>('[data-contributor-compact-chat][data-chat-open]');if(opener?.dataset.applicationId){opener.click();return true}
   const section=targetFor('messages');if(section){scrollToTarget(section);return true}
-  const opener=firstVisible<HTMLButtonElement>('[data-chat-open],[data-contributor-chat-open]');if(opener){opener.click();return true}
   showNotice(unavailableCopy('messages'),'locked');return false;
 }
 function openTeacherReview(){

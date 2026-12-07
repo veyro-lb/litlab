@@ -20,8 +20,11 @@ let activeChat:ActiveChat|null=null;
 let chatPollTimer=0;
 let chatLoadAbort:AbortController|null=null;
 let chatLoadSequence=0;
-let sendingChatKey='';
-let lastSignature='';
+const sendingChatKeys=new Set<string>();
+let chatOpener:HTMLElement|null=null;
+let chatToken='';
+let unreadIds=new Set<string>();
+let lastSignature:string|null=null;
 
 let hubLoading=false;
 let hubLoadedAt=0;
@@ -79,7 +82,10 @@ function cancelChatLoad(){chatLoadSequence+=1;chatLoadAbort?.abort();chatLoadAbo
 
 function closeChat(){
   activeChat=null;
-  lastSignature='';
+  chatToken='';
+  const opener=chatOpener;chatOpener=null;
+  if(opener?.isConnected)opener.focus({preventScroll:true});
+  lastSignature=null;
   clearChatPoll();
   cancelChatLoad();
   const modal=document.getElementById('ll-contributor-chat-modal');
@@ -95,14 +101,14 @@ function chatShell(chat:ActiveChat){
   overlay.className='ll-contributor-chat-overlay';
   overlay.innerHTML=`<section class="ll-contributor-chat" role="dialog" aria-modal="true" aria-label="Contributor live chat">
     <header class="ll-contributor-chat-head">
-      <div class="ll-contributor-chat-brand"><span>LL</span><div><small>${chat.mode==='admin'?'CONTRIBUTOR CHAT':'LITLAB CHAT'}</small><h2>${esc(chat.title)}</h2></div></div>
+      <div class="ll-contributor-chat-brand"><span>IB</span><div><small>${chat.mode==='admin'?'CONTRIBUTOR CHAT':'IBDPLABS MESSAGES'}</small><h2>${esc(chat.title)}</h2></div></div>
       <div class="ll-contributor-chat-head-actions"><span class="ll-chat-live" data-chat-live><i></i><span>Live</span></span><button type="button" data-chat-close aria-label="Close chat">×</button></div>
     </header>
-    <p class="ll-contributor-chat-private">${chat.mode==='admin'?'Private thread with this contributor.':'Private thread between you and the LitLab team.'} Messages refresh automatically and stay attached to this contribution.</p>
+    <p class="ll-contributor-chat-private">${chat.mode==='admin'?'Private thread with this contributor.':'Private thread between you and the IBDPLabs team.'} Messages refresh automatically and stay attached to this contribution.</p>
     <div class="ll-contributor-chat-messages" data-chat-messages><div class="ll-chat-loading"><span></span>Loading conversation…</div></div>
     <form class="ll-contributor-chat-compose" data-chat-form>
-      <textarea name="message" maxlength="4000" rows="3" placeholder="Write a message…" aria-label="Chat message"></textarea>
-      <div><small>Ctrl/⌘ + Enter to send</small><button type="submit">Send message</button></div>
+      <textarea name="message" maxlength="4000" rows="3" disabled placeholder="Write a message…" aria-label="Chat message"></textarea>
+      <div><small>Ctrl/⌘ + Enter to send</small><button type="submit" disabled>Send message</button></div>
     </form>
     <p class="ll-contributor-chat-error" data-chat-error role="status" aria-live="polite"></p>
   </section>`;
@@ -121,7 +127,7 @@ function chatShell(chat:ActiveChat){
       void sendMessage();
     }
   });
-  textarea?.focus();
+  overlay.querySelector<HTMLButtonElement>('[data-chat-close]')?.focus();
 }
 
 function updateConnectionState(){
@@ -143,7 +149,7 @@ function renderMessages(messages:Message[],chat:ActiveChat){
   const myRole=chat.mode==='admin'?'admin':'contributor';
   container.innerHTML=messages.length?messages.map(message=>{
     const mine=message.sender_role===myRole;
-    return `<article class="ll-chat-bubble ${mine?'mine':'theirs'}"><span>${esc(mine?'You':message.sender_role==='admin'?'LitLab':'Contributor')}</span><p>${esc(message.body)}</p><time>${esc(fmtTime(message.created_at))}</time></article>`;
+    return `<article class="ll-chat-bubble ${mine?'mine':'theirs'}"><span>${esc(mine?'You':message.sender_role==='admin'?'IBDPLabs team':'Contributor')}</span><p>${esc(message.body)}</p><time>${esc(fmtTime(message.created_at))}</time></article>`;
   }).join(''):`<div class="ll-chat-empty"><span>✦</span><h3>No messages yet.</h3><p>Start the conversation here. Replies will appear automatically while this chat is open.</p></div>`;
   if(wasNearBottom)requestAnimationFrame(()=>{if(container.isConnected)container.scrollTop=container.scrollHeight});
 }
@@ -164,7 +170,8 @@ function scheduleChatPoll(delay=CHAT_POLL_MS){
 
 async function loadMessages(force=false){
   const chat=activeChat;
-  if(!chat||!token())return false;
+  if(!chat)return false;
+  if(!token()||token()!==chatToken){closeChat();return false;}
 
   if(force)cancelChatLoad();
   else if(chatLoadAbort)return true;
@@ -178,9 +185,11 @@ async function loadMessages(force=false){
   try{
     const name=chat.mode==='admin'?'admin_get_litlab_contributor_messages':'get_my_litlab_contributor_messages';
     const rows=await rpc<Message[]>(name,{p_application_id:chat.applicationId},controller.signal);
-    if(sequence!==chatLoadSequence||!sameChat(activeChat,chat))return true;
+    if(sequence!==chatLoadSequence||!sameChat(activeChat,chat)||token()!==chatToken)return true;
     renderMessages(Array.isArray(rows)?rows:[],chat);
     if(error?.isConnected)error.textContent='';
+    const compose=document.querySelector<HTMLFormElement>('#ll-contributor-chat-modal [data-chat-form]');if(compose){compose.querySelector<HTMLTextAreaElement>('textarea')!.disabled=false;const send=compose.querySelector<HTMLButtonElement>('button[type=submit]');if(send&&!sendingChatKeys.has(chatKey(chat)))send.disabled=false;}
+    if(chat.mode==='user'){unreadIds.delete(chat.applicationId);window.dispatchEvent(new CustomEvent('caslab:chat-unread',{detail:{ids:[...unreadIds]}}));}
     return true;
   }catch(err){
     if(isAbort(err)||sequence!==chatLoadSequence||!sameChat(activeChat,chat))return true;
@@ -196,7 +205,8 @@ async function sendMessage(){
   const chat=activeChat;
   if(!chat)return;
   const key=chatKey(chat);
-  if(sendingChatKey===key)return;
+  if(sendingChatKeys.has(key))return;
+  if(!token()||token()!==chatToken){closeChat();return;}
 
   const form=document.querySelector<HTMLFormElement>('#ll-contributor-chat-modal [data-chat-form]');
   const textarea=form?.querySelector<HTMLTextAreaElement>('textarea');
@@ -206,15 +216,15 @@ async function sendMessage(){
   if(!body){textarea?.focus();return}
   if(!navigator.onLine){if(error)error.textContent='You are offline. Reconnect before sending.';return}
 
-  sendingChatKey=key;
+  sendingChatKeys.add(key);
   if(button){button.disabled=true;button.textContent='Sending…'}
   if(error)error.textContent='';
   try{
     const name=chat.mode==='admin'?'admin_send_litlab_contributor_message':'send_my_litlab_contributor_message';
     await rpc<Message>(name,{p_application_id:chat.applicationId,p_body:body});
-    if(!sameChat(activeChat,chat))return;
-    if(textarea)textarea.value='';
-    lastSignature='';
+    if(!sameChat(activeChat,chat)||token()!==chatToken)return;
+    if(textarea&&textarea.value.trim()===body)textarea.value='';
+    lastSignature=null;
     await loadMessages(true);
     textarea?.focus();
     scheduleChatPoll();
@@ -222,7 +232,7 @@ async function sendMessage(){
     console.error(err);
     if(error?.isConnected&&sameChat(activeChat,chat))error.textContent=navigator.onLine?'Message could not be sent. Please try again.':'You are offline. Reconnect before sending.';
   }finally{
-    if(sendingChatKey===key)sendingChatKey='';
+    sendingChatKeys.delete(key);
     if(button?.isConnected&&sameChat(activeChat,chat)){button.disabled=false;button.textContent='Send message'}
   }
 }
@@ -233,14 +243,16 @@ function scrollToApplication(){
 
 function openChat(applicationId:string,mode:ChatMode,title:string){
   if(!token())return;
-  if(mode==='user'&&!hubApps.some(app=>app.id===applicationId)){
-    scrollToApplication();
-    return;
-  }
+  // Application access is enforced by the authenticated RPC. Do not block a valid
+  // workspace button because the separate conversation list has not loaded yet.
+  if(!applicationId)return;
+  if(activeChat&&sameChat(activeChat,{applicationId,mode,title})&&document.getElementById('ll-contributor-chat-modal'))return;
+  chatOpener=document.activeElement instanceof HTMLElement?document.activeElement:null;
+  chatToken=token();
   clearChatPoll();
   cancelChatLoad();
   activeChat={applicationId,mode,title:title||'Contributor conversation'};
-  lastSignature='';
+  lastSignature=null;
   chatShell(activeChat);
   void loadMessages(true).finally(()=>{
     scheduleChatPoll();
@@ -335,13 +347,13 @@ function renderUserHub(){
   if(developerAccess===true){removeUserUi();return}
   if(!token()){
     shortcutRoot()?.remove();
-    setHubMarkup('signed-out','<div class="ll-contrib-section-head"><span>Private messages</span><h2>Live chat with LitLab</h2><p>Sign in and submit a contributor application before live chat becomes available.</p></div><div class="ll-chat-hub-empty ll-chat-hub-locked"><span>🔒</span><div><b>Live chat is locked.</b><p>You need a signed-in ibdplabs account and at least one submitted contributor application before you can message the LitLab team here.</p></div></div>');
+    setHubMarkup('signed-out','<div class="ll-contrib-section-head"><span>Private messages</span><h2>Messages with IBDPLabs</h2><p>Sign in and submit a contributor application before live chat becomes available.</p></div><div class="ll-chat-hub-empty ll-chat-hub-locked"><span>🔒</span><div><b>Live chat is locked.</b><p>You need a signed-in ibdplabs account and at least one submitted contributor application before you can message the IBDPLabs team here.</p></div></div>');
     return;
   }
   const signature=hubApps.map(app=>`${app.id}:${app.status}:${app.topics}:${app.contribution_type}`).join('|');
   renderShortcut();
-  setHubMarkup(`apps:${signature}:unread:${hubUnreadCount}`,`<div class="ll-contrib-section-head"><span>Private messages</span><h2>Live chat with LitLab</h2><p>${hubApps.length?'Ask questions, receive feedback and discuss revisions with the LitLab team. Chats refresh automatically.':'Live chat unlocks only after you submit your first contributor application.'}</p></div>
-    ${hubApps.length?`<div class="ll-chat-thread-list">${hubApps.map(app=>`<button type="button" class="ll-chat-thread" data-chat-open data-chat-mode="user" data-application-id="${esc(app.id)}" data-chat-title="${esc(app.topics||'Contributor conversation')}"><div><span>${esc(label(app.contribution_type))}</span><b>${esc(app.topics||'Untitled contribution')}</b><small>${esc(statusLabel(app.status))}</small></div><i>Chat with LitLab →</i></button>`).join('')}</div>`:`<div class="ll-chat-hub-empty ll-chat-hub-locked"><span>🔒</span><div><b>Submit an application to unlock live chat.</b><p>Once your first application is submitted, this private chat becomes available for questions, review feedback, revision requests, approval details and next steps.</p><button type="button" data-chat-locked-apply>Go to application form</button></div></div>`}`);
+  setHubMarkup(`apps:${signature}:unread:${hubUnreadCount}`,`<div class="ll-contrib-section-head"><span>Private messages</span><h2>Messages with IBDPLabs</h2><p>${hubApps.length?'Ask questions, receive feedback and discuss revisions with the IBDPLabs team. Chats refresh automatically.':'Live chat unlocks only after you submit your first contributor application.'}</p></div>
+    ${hubApps.length?`<div class="ll-chat-thread-list">${hubApps.map(app=>`<button type="button" class="ll-chat-thread" data-chat-open data-chat-mode="user" data-application-id="${esc(app.id)}" data-chat-title="${esc(app.topics||'Contributor conversation')}"><div><span>${esc(label(app.contribution_type))}</span><b>${esc(app.topics||'Untitled contribution')}</b><small>${esc(statusLabel(app.status))}</small></div><i>Message the IBDPLabs team →</i></button>`).join('')}</div>`:`<div class="ll-chat-hub-empty ll-chat-hub-locked"><span>🔒</span><div><b>Submit an application to unlock live chat.</b><p>Once your first application is submitted, this private chat becomes available for questions, review feedback, revision requests, approval details and next steps.</p><button type="button" data-chat-locked-apply>Go to application form</button></div></div>`}`);
 }
 
 function scheduleHubMountRetry(force:boolean){
@@ -377,13 +389,13 @@ async function loadUserHub(force=false,quiet=false){
     const isDeveloper=await resolveDeveloperAccess();
     if(isDeveloper===true){removeUserUi();hubLoadedAt=Date.now();return}
     if(isDeveloper===null){
-      if(!quiet)setHubMarkup('verify-error','<div class="ll-contrib-section-head"><span>Private messages</span><h2>Live chat with LitLab</h2></div><div class="ll-chat-hub-empty">We could not verify your contributor account right now. This section will retry automatically.</div>');
+      if(!quiet)setHubMarkup('verify-error','<div class="ll-contrib-section-head"><span>Private messages</span><h2>Messages with IBDPLabs</h2></div><div class="ll-chat-hub-empty">We could not verify your contributor account right now. This section will retry automatically.</div>');
       return;
     }
     if(!mountUserHub()){scheduleHubMountRetry(force);return}
     hubMountAttempts=0;
     clearMountRetry();
-    if(!quiet&&!hubLoadedAt)setHubMarkup('loading','<div class="ll-contrib-section-head"><span>Private messages</span><h2>Live chat with LitLab</h2></div><div class="ll-chat-hub-empty">Loading your contributor area…</div>');
+    if(!quiet&&!hubLoadedAt)setHubMarkup('loading','<div class="ll-contrib-section-head"><span>Private messages</span><h2>Messages with IBDPLabs</h2></div><div class="ll-chat-hub-empty">Loading your contributor area…</div>');
     const [rows,unread]=await Promise.all([
       rpc<Application[]>('get_my_litlab_contributor_applications'),
       rpc<UnreadChatMessage[]>('get_my_litlab_contributor_unread_messages')
@@ -391,12 +403,13 @@ async function loadUserHub(force=false,quiet=false){
     if(route()!=='contribute')return;
     hubApps=contributionsForSubject(Array.isArray(rows)?rows:[]);
     const ids=new Set(hubApps.map(app=>app.id));
-    hubUnreadCount=Array.isArray(unread)?unread.filter(message=>ids.has(message.application_id)).length:0;
+    const relevant=Array.isArray(unread)?unread.filter(message=>ids.has(message.application_id)):[];
+    hubUnreadCount=relevant.length;unreadIds=new Set(relevant.map(message=>message.application_id));window.dispatchEvent(new CustomEvent('caslab:chat-unread',{detail:{ids:[...unreadIds]}}));
     hubLoadedAt=Date.now();
     renderUserHub();
   }catch(err){
     console.error(err);
-    if(!quiet||!hubLoadedAt)setHubMarkup('error',`<div class="ll-contrib-section-head"><span>Private messages</span><h2>Live chat with LitLab</h2></div><div class="ll-chat-hub-empty">${navigator.onLine?'Contributor chat could not load right now. It will retry automatically.':'You are offline. Contributor chat will reconnect automatically.'}</div>`);
+    if(!quiet||!hubLoadedAt)setHubMarkup('error',`<div class="ll-contrib-section-head"><span>Private messages</span><h2>Messages with IBDPLabs</h2></div><div class="ll-chat-hub-empty">${navigator.onLine?'Contributor chat could not load right now. It will retry automatically.':'You are offline. Contributor chat will reconnect automatically.'}</div>`);
     renderShortcut();
   }finally{
     hubLoading=false;
@@ -429,7 +442,10 @@ document.addEventListener('click',event=>{
   if(applicationId)openChat(applicationId,mode,target.dataset.chatTitle||'Contributor conversation');
 },true);
 
-window.addEventListener('hashchange',()=>{closeChat();scheduleRouteWork()});
+let lastRouteHash=location.hash;
+window.addEventListener('hashchange',()=>{if(lastRouteHash!==location.hash){lastRouteHash=location.hash;closeChat();hubApps=[];unreadIds.clear();}scheduleRouteWork()});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'&&activeChat){event.preventDefault();closeChat();}});
+window.addEventListener('caslab:open-messages',()=>{const button=document.querySelector<HTMLButtonElement>('[data-contributor-compact-chat][data-chat-open]');if(button?.dataset.applicationId)openChat(button.dataset.applicationId,'user',button.dataset.chatTitle||'Contribution messages');});
 window.addEventListener('focus',()=>{
   if(activeChat){void loadMessages(true).finally(()=>scheduleChatPoll())}
   if(route()==='contribute'){void loadUserHub(true,true);scheduleHubPoll()}

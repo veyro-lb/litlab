@@ -4,7 +4,7 @@ type ContributorRole=''|'student'|'teacher';
 type WorkspaceRow={id:string;status?:string;applicant_type?:string;documents?:unknown[];reviews?:unknown[];revisions?:Array<{status?:string}>;tasks?:Array<{status?:string}>};
 type Assignment={application_id?:string;documents?:unknown[];reviews?:unknown[];status?:string};
 type WorkspaceEvent={selectedId?:string;workspaces?:WorkspaceRow[];assignments?:Assignment[]};
-type SectionAction='application';
+type SectionAction='application'|'messages';
 type SectionLink={label:string;key:string;target?:HTMLElement|null;locked?:boolean;reason?:string;action?:SectionAction};
 type Tone='neutral'|'waiting'|'action'|'success'|'closed';
 type StudentFlow='not-applied'|'pending'|'closed'|'working'|'submitted'|'revision'|'waiting-teacher'|'waiting-admin'|'completed';
@@ -194,7 +194,7 @@ function studentSections(host:HTMLElement,app:WorkspaceRow|null){
     addLocked(links,'Submission','submission','Word submission is locked while your application is awaiting approval.');
     addLocked(links,'Teacher feedback','teacher-feedback','Feedback appears after approved work is submitted and reviewed.');
     addLocked(links,'Completion','completion','Completion becomes available after the contribution workflow is finished.');
-    addOpen(links,'Messages',messageSection(),'messages');
+    if(app?.id)addAction(links,'Messages','messages','messages');
     return links;
   }
   if(flow==='closed'){
@@ -202,7 +202,7 @@ function studentSections(host:HTMLElement,app:WorkspaceRow|null){
     addLocked(links,'Tasks','tasks','This application is closed.');
     addLocked(links,'Submission','submission','This application is closed, so new submissions are disabled.');
     addOpenOrLocked(links,'History',historySection(host),'history','No saved contribution history is available yet.');
-    addOpen(links,'Messages',messageSection(),'messages');
+    if(app?.id)addAction(links,'Messages','messages','messages');
     return links;
   }
 
@@ -229,7 +229,7 @@ function studentSections(host:HTMLElement,app:WorkspaceRow|null){
     addOpenOrLocked(links,'History',historySection(host),'history','The contribution history is loading.');
     if(visible(impactSection(host)))addOpen(links,'Impact',impactSection(host),'impact');
   }else addLocked(links,'Completion','completion',flow==='waiting-admin'?'Available after LitLab finishes final review.':'Available after the contribution is fully approved and completed.');
-  addOpen(links,'Messages',messageSection(),'messages');
+  if(app?.id)addAction(links,'Messages','messages','messages');
   return links;
 }
 function teacherSections(host:HTMLElement,app:WorkspaceRow|null){
@@ -249,14 +249,14 @@ function teacherSections(host:HTMLElement,app:WorkspaceRow|null){
     addLocked(links,'Assigned students','assigned-students','Student assignments are locked while your Teacher application is awaiting approval.');
     addLocked(links,'Review student','review-student','Review controls unlock after approval and assignment.');
     addLocked(links,'Review history','review-history','No review history exists yet.');
-    addOpen(links,'Messages',messageSection(),'messages');
+    if(app?.id)addAction(links,'Messages','messages','messages');
     return links;
   }
   if(flow==='closed'){
     addLocked(links,'Application','application','This Teacher reviewer application is closed. Contact the IBDPLabs team if you need clarification.');
     addLocked(links,'Assigned students','assigned-students','This reviewer application is closed.');
     addLocked(links,'Review student','review-student','This reviewer application is closed.');
-    addOpen(links,'Messages',messageSection(),'messages');
+    if(app?.id)addAction(links,'Messages','messages','messages');
     return links;
   }
   if(flow==='application-update')addOpenOrLocked(links,'Application update',revisionsSection(host),'application-update','The IBDPLabs team requested an application update.');
@@ -270,7 +270,7 @@ function teacherSections(host:HTMLElement,app:WorkspaceRow|null){
   else addLocked(links,'Review history','review-history','Review history appears after you submit a teacher review.');
 
   if(visible(completionSection(host)))addOpen(links,'Saved record',completionSection(host),'saved-record');
-  addOpen(links,'Messages',messageSection(),'messages');
+  if(app?.id)addAction(links,'Messages','messages','messages');
   return links;
 }
 
@@ -279,6 +279,7 @@ function buttonMarkup(item:SectionLink){
     const reason=item.reason||'This section is not available at the current stage.';
     return `<button type="button" class="locked" data-contributor-locked="${esc(reason)}" data-section-key="${esc(item.key)}" aria-disabled="true" title="${esc(reason)}"><span aria-hidden="true">🔒</span>${esc(item.label)}</button>`;
   }
+  if(item.action==='messages')return `<button type="button" data-dashboard-jump="messages" data-section-key="messages">Messages</button>`;
   if(item.action)return `<button type="button" data-contributor-action="${esc(item.action)}" data-section-key="${esc(item.key)}">${esc(item.label)}</button>`;
   if(!item.target)return '';
   const id=ensureId(item.target,item.key);
@@ -298,7 +299,7 @@ function renderGuide(){
   }
   const info=flowInfo(activeRole,host,app);guide.dataset.tone=info.tone;guide.dataset.flow=info.flow;
   const compact=activeRole==='student'&&Boolean(app);
-  const primaryKeys=new Set(['status','submission','teacher-feedback','completion','application']);
+  const primaryKeys=new Set(['status','submission','teacher-feedback','completion','application','messages']);
   const secondary=compact?links.filter(item=>!primaryKeys.has(item.key)):[];const main=compact?links.filter(item=>primaryKeys.has(item.key)):links;
   const html=`<span class="ll-contributor-toc-heading">${compact?'My CASLab':activeRole?'Workspace':'CASLab'}</span><em class="ll-contributor-toc-state">${esc(info.label)}</em><div class="ll-contributor-toc-links">${main.map(buttonMarkup).join('')}${secondary.length?`<details class="cas-more-nav"><summary>More</summary><div>${secondary.map(buttonMarkup).join('')}</div></details>`:''} </div><div class="ll-contributor-toc-toast" data-contributor-toc-toast role="status" aria-live="polite" hidden></div>`;
   if(guide.dataset.signature!==html){guide.dataset.signature=html;guide.innerHTML=html}

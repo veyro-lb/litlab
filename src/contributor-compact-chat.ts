@@ -7,6 +7,7 @@ type WorkspaceEvent={selectedId?:string;workspaces?:WorkspaceRow[]};
 let selectedId='';
 let workspaces:WorkspaceRow[]=[];
 let scheduled=false;
+let unreadIds=new Set<string>();
 
 function route(){return location.hash.replace(/^#/,'').split('#')[0].split('?')[0]||'home'}
 function current(){return workspaces.find(row=>row.id===selectedId)||workspaces[0]||null}
@@ -54,9 +55,11 @@ function apply(){
   button.dataset.chatMode='user';
   button.dataset.applicationId=app.id;
   button.dataset.chatTitle=title;
-  button.setAttribute('aria-label',teacher?'Open private live chat with LitLab for teacher support':'Open private live chat with LitLab for this contribution');
-  button.title=teacher?'Private teacher support with LitLab':'Private contributor chat with LitLab';
-  button.innerHTML='<span aria-hidden="true"><i></i></span><b>Messages</b>';
+  button.setAttribute('aria-label',teacher?'Open private live chat with IBDPLabs for teacher support':'Open private live chat with IBDPLabs for this contribution');
+  button.title=teacher?'Private teacher support with IBDPLabs':'Private contributor chat with IBDPLabs';
+  const unread=unreadIds.has(app.id);const markup=`<span aria-hidden="true"><i></i></span><b>Messages</b>${unread?'<em class="cas-chat-unread" aria-label="Unread messages">New</em>':''}`;
+  if(button.dataset.chatMarkup!==markup){button.dataset.chatMarkup=markup;button.innerHTML=markup;}
+  button.classList.toggle('has-unread',unread);
 }
 
 function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(apply)}
@@ -68,8 +71,10 @@ window.addEventListener('litlab:contributor-workspace-data',event=>{
   schedule();
 });
 window.addEventListener('litlab:contributor-workspace-updated',schedule);
-window.addEventListener('hashchange',()=>{if(route()!=='contribute'){selectedId='';workspaces=[]}schedule()});
+let previousHash=location.hash;
+window.addEventListener('hashchange',()=>{if(previousHash!==location.hash){previousHash=location.hash;selectedId='';workspaces=[];unreadIds.clear()}schedule()});
 window.addEventListener('focus',schedule);
+window.addEventListener('caslab:chat-unread',event=>{unreadIds=new Set((event as CustomEvent<{ids:string[]}>).detail?.ids||[]);schedule()});
 
 const observer=new MutationObserver(()=>schedule());
 observer.observe(document.body,{childList:true,subtree:true});

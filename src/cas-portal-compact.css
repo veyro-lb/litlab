@@ -348,3 +348,9 @@ html:has(.ll-contrib-page[data-cas-subject=biology]) .ll-reviewer-specialization
 #ll-contributor-root .ll-dashboard-updates:not(.has-unread):has(.ll-dashboard-updates-empty) .ll-dashboard-updates-title h3{font-size:1rem}
 #ll-contributor-root .ll-dashboard-updates:not(.has-unread):has(.ll-dashboard-updates-empty) .ll-dashboard-updates-count{display:none}
 @media(max-width:600px){#ll-contributor-root .ll-v3-journey[data-journey-role=student] .ll-v3-milestones{grid-template-columns:1fr}}
+
+#ll-contributor-root .ll-contributor-compact-chat{min-height:42px;border-color:var(--llc-line);background:var(--llc-soft);color:var(--llc-purple);font-size:.85rem}
+#ll-contributor-root .ll-contributor-compact-chat b{font-size:.8rem}
+#ll-contributor-root .cas-chat-unread{font-style:normal;background:var(--llc-purple);color:white;padding:3px 6px;border-radius:7px;font-size:.67rem}
+#ll-contributor-chat-modal [data-chat-error]:empty{display:none}
+@media(max-width:470px){#ll-contributor-root .ll-contributor-compact-chat{width:auto;padding:8px 10px}#ll-contributor-root .ll-contributor-compact-chat b{display:inline}#ll-contributor-root .ll-contributor-compact-chat>span{display:none}}
