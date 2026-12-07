@@ -39,14 +39,9 @@ const ideaIcons = [FileText, PenLine, Layers, ListChecks];
 
 function ContributionSteps({subject}: {subject: Subject | null}) {
   const steps = [
-    {title: 'Apply with an idea', detail: 'Sign in, propose one resource and explain who it will help.'},
-    {title: 'Agree on a plan', detail: 'If your application is accepted, agree on the scope, goals and next steps.'},
-    {title: 'Create and submit', detail: 'Research your topic, make an original resource and upload a draft in your workspace.'},
-    {title: 'Review and revise', detail: subject === 'english'
-      ? 'Use reviewer feedback to improve your draft and resubmit if requested.'
-      : 'Use feedback to improve your draft. A qualified Biology reviewer handles academic approval for BioLab.'},
-    {title: 'Document your work', detail: 'Save drafts, feedback and reflections for your records.'},
-    {title: 'Receive recognition', detail: 'Once your contribution is approved and verified, you may receive a certificate.'},
+    {title: 'Join & choose', detail: 'Sign in, propose a contribution and agree on a plan once accepted.'},
+    {title: 'Create & submit', detail: 'Upload your work, keep evidence and use feedback to improve it.'},
+    {title: 'Complete & get recognised', detail: subject === 'biology' ? 'A suitable reviewer checks your work. Once verified, you may receive a contribution certificate.' : 'Once your work is reviewed and verified, you may receive a contribution certificate.'},
   ];
 
   return <section className="cas-section" aria-labelledby="cas-steps">
@@ -73,11 +68,10 @@ export default function CASLab({page}: {page: string}) {
     <header className="cas-intro-restored" style={{textAlign:"center",padding:"12px 0 22px",background:"transparent",border:0}}>
       <span className="cas-kicker" style={{color:'#98631f',fontSize:'.8rem',fontWeight:800,letterSpacing:'.12em'}}>IBDPLABS · CASLAB{pathway?' · '+pathway.subject.toUpperCase():''}</span>
       <h1 style={{fontSize:'clamp(2rem,4.6vw,3.5rem)',lineHeight:1.12,margin:'12px 0',letterSpacing:'-.04em'}}>{pathway ? `Contribute to ${pathway.lab}` : 'CASLab'}</h1>
-      <p style={{margin:'0 0 12px',color:'var(--muted)'}}>{pathway ? pathway.overview : 'Choose your contribution pathway. One account, one shared contribution system.'}</p>
+      <p style={{margin:'0 0 12px',color:'var(--muted)'}}>{pathway ? pathway.overview : 'Choose a subject to get started.'}</p>
       {subject && <div className="cas-actions">
-        <a className="cas-primary" href={contributionLink(subject)}>Apply or open your workspace</a>
+        <a className="cas-primary" href={contributionLink(subject)}>Open contribution workspace</a>
       </div>}
-      {pathway && <small>Sign in to apply or check your progress.</small>}
     </header>
 
     {pathway ? <section className="cas-section" aria-labelledby="cas-ideas">
@@ -109,7 +103,6 @@ export default function CASLab({page}: {page: string}) {
     <p style={{textAlign:"center",fontSize:".85rem",color:"var(--muted)",margin:"18px 0 24px"}}>Sign-in required for applications. CAS recognition is decided by your school.</p>
     <ContributionSteps subject={subject}/>
     <div className="cas-footer">
-      <p>If you’re doing this for CAS, check with your school’s CAS coordinator.</p>
       <a href="#home">Back to IBDPLabs</a>
     </div>
   </div>;
