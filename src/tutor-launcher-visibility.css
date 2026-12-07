@@ -60,3 +60,5 @@
 @media(prefers-reduced-motion:reduce){.tutor-topbar-trigger{transition:none!important}.tutor-topbar-trigger:hover,.tutor-topbar-trigger:focus-visible{transform:none!important}}
 
 /* Loaded after the tutor styles so launcher visibility always wins. */
+
+body:has(.app-shell[data-workspace=hub]) .litlab-tutor,body:has(.app-shell[data-workspace=biology]) .litlab-tutor{display:none!important}body:has(.app-shell[data-workspace=english]) .tutor-topbar-trigger{display:inline-flex!important}body:has(.tutor-topbar-trigger) .litlab-tutor .tutor-launcher{display:none!important}body:has(.app-shell[data-workspace=hub]) .tutor-topbar-trigger,body:has(.app-shell[data-workspace=biology]) .tutor-topbar-trigger{display:none!important}
