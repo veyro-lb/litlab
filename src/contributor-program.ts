@@ -94,16 +94,16 @@ function pageMarkup(){
         <input type="hidden" name="contribution_subject" value="${subject}"/>
         <p class="ll-contrib-subject-text"><strong>Contribution subject</strong> · ${lab}</p><label><span>Contribution type</span><select name="contribution_type" required><option value="content">Write or improve content</option><option value="research">Research and source a topic</option><option value="review">Review / proofread content</option></select></label>
         <label><span>${bio?'Topic or syllabus code':'Literary work, topic or assessment'}</span><textarea name="topics" required maxlength="1200" rows="2" placeholder="${bio?'e.g. A1.1 Water, B2.1 Membranes, SL or HL':'e.g. Paper 1, IO, a literary work'}"></textarea></label>
-        <label><span>What will you make?</span><textarea name="contribution_idea" required minlength="10" maxlength="3000" rows="3" placeholder="${bio?'e.g. A labelled cell membrane diagram with clear explanations.':'e.g. A poetry guide explaining imagery, voice and authorial choices.'}"></textarea></label>
-        <label><span>Why will it help students?</span><textarea name="motivation" required minlength="10" maxlength="2500" rows="2" placeholder="Who will benefit and why?"></textarea></label>
+        <label><span>What will you make, and how will it help students?</span><textarea name="contribution_idea" required minlength="10" maxlength="2500" rows="3" placeholder="${bio?'e.g. A labelled membrane diagram to help SL students understand transport.':'e.g. A poetry guide to help students analyse imagery and authorial choices.'}"></textarea></label>
+        <label hidden><span>Motivation</span><textarea name="motivation" maxlength="2500" rows="2"></textarea></label>
         <details class="cas-optional-fields"><summary>Additional details (optional)</summary><div class="ll-contrib-grid two"><label><span>School <small>(optional)</small></span><input name="school" maxlength="160" autocomplete="organization"/></label><label><span>Country <small>(optional)</small></span><input name="country" maxlength="100" autocomplete="country-name"/></label></div><div class="ll-contrib-grid two"><label><span>Relevant strengths / experience <small>(optional)</small></span><textarea name="experience" maxlength="2000" rows="3"></textarea></label><label><span>Availability <small>(optional)</small></span><textarea name="availability" maxlength="500" rows="3" placeholder="For example: around 1–2 hours per week for a month"></textarea></label></div></details>
 
         <div class="ll-contrib-cas-fields" data-cas-fields>
           <span class="ll-contrib-form-kicker">Your CAS plan</span>
-          <p>Complete these if you plan to count the contribution toward CAS.</p>
-          <label><span>What is your goal?</span><textarea name="cas_goal" maxlength="1800" rows="3" placeholder="What do you want to create or improve, and what do you want to learn?"></textarea></label>
-          <label><span>Who could benefit from your contribution?</span><textarea name="cas_impact" maxlength="1800" rows="3" placeholder="Describe the students or community your work is intended to support."></textarea></label>
-          <label><span>How will you measure success?</span><textarea name="cas_success" maxlength="1800" rows="3" placeholder="For example: accurate final resource, revision after feedback, publication on IBDPLabs, useful student response…"></textarea></label>
+          <p>Three short answers for your school CAS record.</p>
+          <label><span>Your CAS goal</span><textarea name="cas_goal" maxlength="1800" rows="2" placeholder="What do you want to create or improve, and what do you want to learn?"></textarea></label>
+          <label><span>Who will benefit?</span><textarea name="cas_impact" maxlength="1800" rows="2" placeholder="Describe the students or community your work is intended to support."></textarea></label>
+          <label><span>What would success look like?</span><textarea name="cas_success" maxlength="1800" rows="2" placeholder="For example: accurate final resource, revision after feedback, publication on IBDPLabs, useful student response…"></textarea></label>
         </div>
 
         <fieldset class="ll-contrib-credit"><legend>Publication credit</legend><label><input type="radio" name="credit_preference" value="name" checked/>Use my name</label><label><input type="radio" name="credit_preference" value="anonymous"/>Keep my contribution anonymous</label></fieldset>
