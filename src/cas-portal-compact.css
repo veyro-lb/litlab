@@ -223,3 +223,53 @@ html:has(.ll-contrib-page[data-cas-subject=biology]) .ll-reviewer-specialization
 #ll-contributor-root .ll-contributor-workspace:has(.cas-teacher-studio) .ll-teacher-student-browser{margin-top:18px}
 #ll-contributor-root .ll-contributor-workspace:has(.cas-teacher-studio) .ll-teacher-selected-head{border-top:3px solid var(--llc-purple);padding:20px}
 @media(max-width:600px){#ll-contributor-root .cas-teacher-studio{padding:17px!important}#ll-contributor-root .cas-teacher-studio .cas-teacher-actions{width:100%}#ll-contributor-root .cas-teacher-studio .cas-teacher-actions .primary{flex:1 1 100%}#ll-contributor-root .cas-teacher-studio .cas-teacher-actions .secondary{flex:1}}
+
+/* CASLab contributor studio: a welcoming project hub rather than an administrative form. */
+#ll-contributor-root .ll-contrib-page{--cas-studio:#6849aa;--cas-studio-deep:#473079;--cas-studio-paper:#f2ecfb}
+#ll-contributor-root .ll-contrib-page[data-cas-subject=biology]{--cas-studio:#20724d;--cas-studio-deep:#14503a;--cas-studio-paper:#e5f3eb}
+#ll-contributor-root .ll-contrib-page .cas-entry-studio{display:grid!important;grid-template-columns:minmax(0,1fr) 180px;align-items:center;gap:20px;background:var(--llc-soft)!important;border-color:var(--llc-line)!important;padding:26px!important}
+#ll-contributor-root .ll-contrib-page:has([data-cas-has-work=true]) .cas-entry-studio{display:none!important}
+#ll-contributor-root .cas-entry-art{color:var(--llc-purple);max-width:180px;pointer-events:none}
+#ll-contributor-root .cas-entry-art svg{display:block;width:100%;height:auto}
+#ll-contributor-root .cas-student-studio{margin:14px 0 26px!important}
+#ll-contributor-root .cas-student-welcome{display:flex;position:relative;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:16px;overflow:hidden;border-radius:24px;padding:25px;background:linear-gradient(120deg,var(--cas-studio),var(--cas-studio-deep));color:white;box-shadow:0 8px 24px #14291b12}
+#ll-contributor-root .cas-student-welcome:after{content:'';position:absolute;right:-105px;top:-155px;width:290px;height:290px;border:40px solid #ffffff0d;border-radius:50%;pointer-events:none}
+#ll-contributor-root .cas-student-welcome>*{position:relative;z-index:1}
+#ll-contributor-root .cas-student-welcome :is(h2,h3,p,.cas-dashboard-subject){color:white!important}
+#ll-contributor-root .cas-student-welcome h2{margin:6px 0!important;font-size:clamp(1.55rem,3.3vw,2.35rem)!important;font-weight:850;letter-spacing:-.035em}
+#ll-contributor-root .cas-student-welcome p{margin:0;font-size:.9rem;opacity:.9}
+#ll-contributor-root .cas-student-status{padding:6px 12px;border-radius:999px;border:1px solid #ffffff55;background:#ffffff16;font-size:.75rem;font-weight:750}
+#ll-contributor-root .cas-student-project{width:100%;border:1px solid #ffffff35;border-radius:16px;background:#ffffff0f;padding:16px}
+#ll-contributor-root .cas-student-project>small{font-size:.7rem;letter-spacing:.08em;font-weight:750}
+#ll-contributor-root .cas-student-project h3{margin:4px 0 16px;font-size:1.15rem;overflow-wrap:anywhere}
+#ll-contributor-root .cas-student-steps{margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;list-style:none}
+#ll-contributor-root .cas-student-steps li{display:flex;align-items:center;gap:8px;border-top:2px solid #ffffff40;padding-top:10px;font-size:.8rem;line-height:1.25}
+#ll-contributor-root .cas-student-steps li.is-done,#ll-contributor-root .cas-student-steps li.is-current{border-color:white;font-weight:800}
+#ll-contributor-root .cas-student-steps i{display:grid;place-items:center;flex:none;width:27px;height:27px;border:1px solid #ffffff66;border-radius:50%;font-size:.8rem;font-style:normal}
+#ll-contributor-root .cas-student-steps :is(.is-current,.is-done) i{background:white;color:var(--cas-studio-deep);border-color:white}
+#ll-contributor-root .cas-student-studio .cas-next-step{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding:18px;border:1px solid var(--llc-line);border-radius:18px;background:var(--llc-card);margin:16px 0 20px;box-shadow:0 4px 18px #162a2110}
+#ll-contributor-root .cas-next-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:var(--llc-soft);color:var(--llc-purple);flex:none}
+#ll-contributor-root .cas-next-copy{flex:1;min-width:160px}
+#ll-contributor-root .cas-next-copy small{font-size:.7rem;font-weight:800;color:var(--llc-purple);letter-spacing:.08em}
+#ll-contributor-root .cas-next-copy h3{margin:5px 0!important}
+#ll-contributor-root .cas-next-copy p{margin:0!important;font-size:.86rem;line-height:1.5}
+#ll-contributor-root .cas-next-step .primary{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px}
+#ll-contributor-root .cas-tools-title{font-size:1.15rem;margin:0 0 12px;letter-spacing:-.02em}
+#ll-contributor-root .cas-student-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+#ll-contributor-root .cas-student-tools .cas-tool-card{display:flex;align-items:center;text-align:left;gap:12px;padding:16px;min-width:0;min-height:90px;border:1px solid var(--llc-line);border-radius:16px;background:var(--llc-card);color:var(--llc-ink);font:inherit;cursor:pointer}
+#ll-contributor-root .cas-student-tools .cas-tool-icon{display:grid;place-items:center;width:46px;height:46px;flex:none;border-radius:14px;background:var(--llc-soft);color:var(--llc-purple)}
+#ll-contributor-root .cas-student-tools .cas-tool-copy{flex:1;min-width:0}
+#ll-contributor-root .cas-tool-copy strong{display:block;font-size:.98rem}
+#ll-contributor-root .cas-tool-copy small{display:block;margin-top:5px;font-size:.79rem;line-height:1.4;color:var(--muted,var(--llc-ink))}
+#ll-contributor-root .cas-student-tools .cas-tool-arrow{display:grid;place-items:center;flex:none;background:transparent!important;color:var(--llc-purple)!important}
+#ll-contributor-root .cas-tool-arrow svg{width:16px;height:16px}
+#ll-contributor-root .cas-student-footnote{font-size:.8rem;color:var(--muted);margin:12px 0}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-student-studio) .ll-workspace-docs{border-radius:18px;border-top:3px solid var(--llc-purple)!important;padding:20px}
+#ll-contributor-root .ll-docx-form input[type=file]{background:var(--llc-soft);padding:16px;border:1px dashed var(--llc-purple)}
+#ll-contributor-root .ll-contributor-form :is(input:not([type=checkbox]):not([type=radio]):not([type=hidden]),select,textarea){border-radius:12px;min-height:44px}
+#ll-contributor-root .ll-contributor-form>label>span,#ll-contributor-root .ll-contributor-form .ll-contrib-grid label>span{font-size:.9rem;font-weight:750}
+#ll-contributor-root .ll-contributor-form .ll-contrib-subject-text{padding:11px 14px;border-radius:12px;background:var(--llc-soft);color:var(--llc-purple)}
+#ll-contributor-root .ll-contributor-form .ll-contrib-role-choice label>span{border-radius:14px}
+#ll-contributor-root .ll-contributor-form .ll-contrib-role-choice input:checked+span{background:var(--llc-soft)!important;border-color:var(--llc-purple)!important}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){#ll-contributor-root .cas-tool-card{transition:transform 160ms ease,border-color 160ms ease,box-shadow 160ms ease}#ll-contributor-root .cas-tool-card:hover{transform:translateY(-2px);border-color:var(--llc-purple);box-shadow:0 6px 18px color-mix(in srgb,var(--llc-purple) 12%,transparent)}}
+@media(max-width:600px){#ll-contributor-root .ll-contrib-page .cas-entry-studio{grid-template-columns:1fr;padding:18px!important}#ll-contributor-root .cas-entry-art{display:none}#ll-contributor-root .cas-student-welcome{padding:18px;gap:12px}#ll-contributor-root .cas-student-project{padding:12px}#ll-contributor-root .cas-student-steps li{flex-direction:column;align-items:flex-start;gap:6px;font-size:.75rem}#ll-contributor-root .cas-student-tools{grid-template-columns:1fr;gap:9px}#ll-contributor-root .cas-student-tools .cas-tool-card{min-height:76px;padding:12px}#ll-contributor-root .cas-next-step .primary{flex:1 1 100%}#ll-contributor-root .ll-contributor-workspace:has(.cas-student-studio) .ll-workspace-docs{padding:14px}}
