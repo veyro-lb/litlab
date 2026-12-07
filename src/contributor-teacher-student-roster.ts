@@ -100,7 +100,7 @@ function ensureBrowser(host:HTMLElement){
   const signature=assignments.map(a=>`${a.application_id}:${a.student_name}:${a.topics||''}:${a.contribution_type||''}:${assignmentState(a).key}:${assignmentState(a).label}`).join('|')+`|selected:${selectedStudentId}`;
   if(nav.dataset.signature!==signature){nav.dataset.signature=signature;nav.innerHTML=rosterMarkup()}
   const selected=selectedAssignment();if(selected){const state=assignmentState(selected);const headSignature=`${selected.application_id}|${state.key}|${state.label}|${selected.topics||selected.contribution_type||''}`;if(selectedHead.dataset.signature!==headSignature){selectedHead.dataset.signature=headSignature;selectedHead.innerHTML=selectedHeaderMarkup(selected)}}
-  list.forEach((card,index)=>{const a=assignments[index];if(a)decorateCard(card,a,a.application_id===selectedStudentId)});
+  list.forEach(card=>{const id=card.dataset.teacherStudentId||card.querySelector<HTMLFormElement>('form[data-teacher-review]')?.dataset.teacherReview||card.querySelector<HTMLFormElement>('form[data-role-aware-review]')?.dataset.roleAwareReview;const a=assignments.find(row=>row.application_id===id);if(a)decorateCard(card,a,a.application_id===selectedStudentId);else card.hidden=true});
   zone.classList.add('ll-teacher-zone-roster-mode');
 }
 function removeBrowser(host:HTMLElement){
