@@ -6,7 +6,7 @@ let scheduled=false;
 function syncDashboard(){
   const dashboard=document.querySelector<HTMLElement>('.my-litlab-dashboard');
 
-  if(route()!=='home'){
+  if(route()!=='litlab'){
     dashboard?.remove();
     return;
   }
@@ -35,7 +35,7 @@ if(root)new MutationObserver(schedule).observe(root,{childList:true,subtree:true
 
 window.addEventListener('hashchange',()=>{
   // Remove a dashboard left behind by the previous React route immediately.
-  if(route()!=='home')document.querySelector('.my-litlab-dashboard')?.remove();
+  if(route()!=='litlab')document.querySelector('.my-litlab-dashboard')?.remove();
   setTimeout(schedule,80);
 });
 
