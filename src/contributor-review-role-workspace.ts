@@ -1,4 +1,4 @@
-import {reviewSubjectCopy} from './contributor-subject';
+import {activeContributionSubject,reviewSubjectCopy} from './contributor-subject';
 import './contributor-review-role-workspace.css';
 
 type ReviewContext='academic'|'cas'|'combined';
@@ -160,7 +160,7 @@ function renderForm(form:HTMLFormElement){
   if(form.dataset.roleWorkspaceContext===ctx&&form.querySelector('[data-role-specific-declaration]'))return;
   form.dataset.roleWorkspaceContext=ctx;
   identity(form,ctx,copy);
-  Object.entries(copy.criteria).forEach(([name,[title,help]])=>setCriterion(form,name,title,reviewSubjectCopy(help)));
+  Object.entries(copy.criteria).forEach(([name,[title,help]])=>{const bio=activeContributionSubject()==='biology';const guidance=bio&&ctx==='academic'&&name==='accuracy'?'Are biological explanations, terminology, labelled diagrams and supporting scientific evidence accurate?':bio&&ctx==='academic'&&name==='dp_relevance'?'Is the resource aligned with the IB Biology syllabus, level and relevant assessment skills?':reviewSubjectCopy(help);setCriterion(form,name,title,guidance)});
   setTextArea(form,'strengths',...copy.strengths);
   setTextArea(form,'improvements',...copy.improvements);
   setTextArea(form,'specific_corrections',...copy.nextSteps);
