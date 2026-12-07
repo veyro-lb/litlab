@@ -61,13 +61,13 @@ function App(){
     <button className="icon-btn mobile-only" onClick={()=>setMenu(v=>!v)} aria-expanded={menu} aria-label="Toggle menu">{menu?<X/>:<Menu/>}</button>
    </div>
   </header>
-  <div className="subject-bar" data-subject={biology?'biology':'english'}>
+  {!shared&&<div className="subject-bar" data-subject={biology?'biology':'english'}>
    <a className="workspace-home-link" href="#home" aria-current={page==='home'?'page':undefined}><HomeIcon size={16}/> All subjects</a>
    <nav className="subject-navigation" aria-label="Study spaces">
     <a href="#litlab" aria-current={!biology&&!shared?'page':undefined} aria-label="LitLab — IB English A"><BookOpen size={17} aria-hidden="true"/><span>LitLab{!biology&&!shared&&<small>IB English A</small>}</span></a>
     <a href="#biology" aria-current={biology?'page':undefined} aria-label="BioLab — IB Biology SL & HL"><FlaskConical size={17} aria-hidden="true"/><span>BioLab{biology&&<small>IB Biology SL &amp; HL</small>}</span></a>
    </nav>
-  </div>
+  </div>}
   <FirstVisitGuide page={page} go={go}/>
   {menu&&(shared?<div className="mobile-menu"><button onClick={()=>go('home')}>Home<ChevronRight/></button><button onClick={()=>go('about')}>About<ChevronRight/></button></div>:biology
    ? <nav className="mobile-menu biolab-section-navigation" aria-label="BioLab course navigation">{courseLinks}</nav>
