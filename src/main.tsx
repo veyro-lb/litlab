@@ -2,7 +2,7 @@ import React,{lazy,Suspense,useEffect,useMemo,useRef,useState}from'react';
 import BiologyBoundary from './biology/components/BiologyBoundary';
 import {isBiologyRoute} from './biology/routes';
 import './subject-navigation.css';
-import './labs-welcome.css';
+
 import FirstVisitGuide from './FirstVisitGuide';
 import './biolab-launch.css';
 const BiologyEntry=lazy(()=>import('./biology/entry')); 
@@ -10,6 +10,7 @@ import{createRoot}from'react-dom/client';
 import{ArrowLeft,ArrowRight,Atom,BookOpen,Check,ChevronDown,ChevronRight,CircleHelp,Clock,ExternalLink,FileText,FlaskConical,Home as HomeIcon,Instagram,LibraryBig,Menu,Mic2,Moon,Pause,Play,RefreshCw,Search,SearchCheck,Sparkles,Sun,Target,TriangleAlert,X,Zap}from'lucide-react';
 import{compass,faqs,glossary,homeCards,nav,officialSources,searchItems,tips}from'./content';
 import'./styles.css';
+import './labs-welcome.css';
 
 type Go=(to:string)=>void;
 const INSTAGRAM='https://www.instagram.com/rhhs.ibdp.27/';
@@ -37,13 +38,13 @@ function App(){
  const go:Go=(to)=>{const [p,anchor]=to.split('#');if(parse()!==p) location.hash=p;else setPage(p);setMenu(false);setSearchOpen(false);setTimeout(()=>{if(anchor)document.getElementById(anchor)?.scrollIntoView({behavior:'smooth',block:'start'});else scrollTo({top:0,behavior:'smooth'})},80)};
  const mark=(id:string)=>setDone(v=>{const n=v.includes(id)?v:[...v,id];localStorage.litlabDone=JSON.stringify(n);return n});
  const results=useMemo(()=>{const q=query.trim().toLowerCase();return q?searchItems.filter(x=>(x.title+' '+x.preview+' '+x.category).toLowerCase().includes(q)).slice(0,10):[]},[query]);
- return <div className="app-shell">
+ return <div className="app-shell" data-workspace={page==='home'?'hub':biology?'biology':'english'}>
   <a className="skip" href="#main" onClick={e=>{e.preventDefault();const main=document.getElementById('main');main?.focus();main?.scrollIntoView({block:'start'});}}>Skip to content</a>
   <header className="topbar" data-subject={biology?'biology':'english'}>
    <button className="brand-btn" onClick={()=>go('home')} aria-label="IBDPLabs home"><Logo/></button>
    {biology
     ? <nav key="biology" className="biolab-section-navigation" aria-label="BioLab course navigation">{courseLinks}</nav>
-    : <nav key="english" aria-label="Primary navigation">{nav.map(([slug,label])=><button key={slug} className={page===slug?'active':''} onClick={()=>go(slug)}>{label}</button>)}</nav>}
+    : <nav key="english" aria-label="Primary navigation">{nav.map(([slug,label])=><button key={slug} className={(page===slug||(slug==='home'&&page==='litlab'))?'active':''} onClick={()=>go(slug==='home'?'litlab':slug)}>{label}</button>)}</nav>}
    <div className="top-actions">
     <div className="account-slot" data-account-slot/>
     {!biology&&<button className="search-trigger" onClick={()=>setSearchOpen(true)}><Search size={17}/><span>Search</span><kbd>⌘K</kbd></button>}
@@ -61,7 +62,7 @@ function App(){
   <FirstVisitGuide page={page} go={go}/>
   {menu&&(biology
    ? <nav className="mobile-menu biolab-section-navigation" aria-label="BioLab course navigation">{courseLinks}</nav>
-   : <div className="mobile-menu">{nav.map(([slug,label])=><button key={slug} onClick={()=>go(slug)}>{label}<ChevronRight/></button>)}<button onClick={()=>setSearchOpen(true)}>Search<Search/></button></div>)}
+   : <div className="mobile-menu">{nav.map(([slug,label])=><button key={slug} onClick={()=>go(slug==='home'?'litlab':slug)}>{label}<ChevronRight/></button>)}<button onClick={()=>setSearchOpen(true)}>Search<Search/></button></div>)}
   {searchOpen&&<SearchModal query={query} setQuery={setQuery} results={results} close={()=>setSearchOpen(false)} go={go}/>} 
   <main id="main" tabIndex={-1}>{biology?<BiologyBoundary><Suspense fallback={<p role="status" style={{padding:'3rem'}}>Loading Biology…</p>}><BiologyEntry hash={page}/></Suspense></BiologyBoundary>:page==='home'?<Home/>:page==='litlab'?<EnglishHome go={go} done={done}/>:page==='start'?<StartHere go={go} done={done} mark={mark}/>:page==='papers'?<Papers go={go}/>:page==='paper-1'?<PaperPage kind="Paper 1" go={go} done={done} mark={mark}/>:page==='paper-2'?<PaperPage kind="Paper 2" go={go} done={done} mark={mark}/>:page==='io'?<IOPage go={go} done={done} mark={mark}/>:page.split('?')[0]==='books'?<BooksPage go={go} done={done} mark={mark}/>:page==='ee'?<EEPage go={go} done={done} mark={mark}/>:page==='glossary'?<GlossaryPage/>:<AboutPage/>}</main>
   {!biology&&<Footer go={go}/>}
@@ -74,14 +75,13 @@ function Home(){return <div className="labs-hub"> <section className="labs-welco
 
  <section className="labs-shortcuts" aria-labelledby="labs-shortcuts-title"><h2 id="labs-shortcuts-title">Jump straight in</h2><div className="labs-shortcut-grid">{[{label:'Book guides',route:'books',Icon:LibraryBig,lab:'english'},{label:'English exam prep',route:'papers',Icon:FileText,lab:'english'},{label:'Biology cheat sheets',route:'biology?resource=cheat-sheets',Icon:FileText,lab:'biology'},{label:'Biology practice',route:'biology?resource=practice',Icon:Target,lab:'biology'}].map(({label,route,Icon,lab})=><a key={route} href={'#'+route} data-lab={lab}><Icon size={20}/><span>{label}</span><ChevronRight size={16}/></a>)}</div></section>
  <div className="labs-help"><button type="button" onClick={()=>window.dispatchEvent(new Event('ibdplabs:open-quick-tour'))}><CircleHelp size={17}/> Quick intro</button><a href="#about">About IBDPLabs</a></div></div>}
-function EnglishHome({go,done}:{go:Go;done:string[]}){const[tipIndex,setTipIndex]=useState(0);return <><section className="section labs-english-heading"><span className="eyebrow"><BookOpen/> LitLab · IB English A</span><h1>English study space</h1><p>Choose a guide, practise a skill or review your progress.</p><button className="btn primary" onClick={()=>go('start')}>Start Here <ArrowRight/></button></section>
- <section id="compass" className="section compass-section"><SectionHead eyebrow="LitLab Compass" title="Where are you trying to go?" text="Choose a direction. Nothing is locked, and you can jump straight to what you need."/><Compass go={go}/></section>
- <section className="section"><div className="quick-strip"><span>Quick access</span>{[['What is Paper 1?','paper-1'],['Paper 1 vs Paper 2','papers'],['What is the IO?','io'],['Analysis vs Summary','start#analysis'],['Authorial Choices','start#choices'],['What is an EE?','ee']].map(([l,to])=><button key={l} onClick={()=>go(to)}>{l}<ArrowRight/></button>)}</div></section>
- <section className="section"><SectionHead eyebrow="Explore the guide" title="Five places. One clear map." text="Start with the overview, or go directly to the part of DP English you are working on."/><div className="feature-grid">{homeCards.map(c=>{const I=iconMap[c.icon]||BookOpen;return <button className="feature-card tilt" key={c.slug} onClick={()=>go(c.slug)}><span className="feature-no">{c.n}</span><span className="feature-icon"><I size={27}/></span><h3>{c.title}</h3><p>{c.desc}</p><span className="card-link">Explore <ArrowRight/></span></button>})}</div></section>
- <section className="section faq-section"><SectionHead eyebrow="Most asked questions" title="You're probably not the only one wondering." text="Short answers for the questions students ask first."/><FAQList go={go}/></section>
- <section className="section split-section"><div className="tip-lab"><span className="eyebrow"><Zap/> LitLab tip</span><h2>{tips[tipIndex].title}</h2><p>{tips[tipIndex].text}</p><button className="btn secondary" onClick={()=>setTipIndex(i=>(i+1)%tips.length)}>Another tip <RefreshCw/></button></div><ProgressPanel done={done}/></section>
- </>}
-
+function EnglishHome({go,done}:{go:Go;done:string[]}){const[tipIndex,setTipIndex]=useState(0);return <div className="litlab-workspace">
+ <header className="litlab-workspace-intro"><div><span className="eyebrow"><BookOpen size={18}/> IB ENGLISH A</span><h1>LitLab</h1><p>Your guides, practice and progress, all in one place.</p></div><a className="litlab-switch-home" href="#home"><HomeIcon size={16}/> All subjects</a></header>
+ <section className="litlab-workspace-tools" aria-label="English study tools"><div className="litlab-workspace-grid">{[{label:'Start Here',desc:'Understand the course and learn the basics of analysis.',route:'start',Icon:FlaskConical},{label:'Paper 1 & 2',desc:'Prepare for unseen analysis and comparative essays.',route:'papers',Icon:FileText},{label:'Individual Oral',desc:'Plan your global issue, extracts and delivery.',route:'io',Icon:Mic2},{label:'Book guides',desc:'Revise themes, characters, poems and authorial choices.',route:'books',Icon:LibraryBig},{label:'Essays',desc:'Explore the HL Essay and Extended Essay.',route:'essays',Icon:SearchCheck},{label:'Skills Lab',desc:'Practice analysis, thesis writing and paragraphs.',route:'skills',Icon:Target},{label:'Toolkit',desc:'Find literary terms, techniques and examples.',route:'glossary',Icon:BookOpen}].map(({label,desc,route,Icon})=><a className="litlab-workspace-card" key={route} href={'#'+route}><span className="litlab-workspace-icon"><Icon size={22}/></span><span className="litlab-workspace-copy"><strong>{label}</strong><small>{desc}</small></span><ChevronRight size={18}/></a>)}</div></section>
+ <section className="litlab-workspace-quick"><div className="quick-strip"><span>Quick access</span>{[['Paper 1','paper-1'],['Paper 2','paper-2'],['Analysis vs Summary','start#analysis'],['Authorial Choices','start#choices']].map(([label,to])=><button key={to} onClick={()=>go(to)}>{label}<ArrowRight/></button>)}</div></section>
+ <details className="litlab-workspace-extra"><summary>Study tips and frequently asked questions <ChevronDown size={18}/></summary><div className="tip-lab"><h2>{tips[tipIndex].title}</h2><p>{tips[tipIndex].text}</p><button className="btn secondary" onClick={()=>setTipIndex(i=>(i+1)%tips.length)}>Another tip <RefreshCw/></button></div><FAQList go={go}/><ProgressPanel done={done}/></details>
+ </div>}
+ 
 function BioLabShowcase({go}:{go:Go}){return <section className="biolab-showcase" aria-labelledby="biolab-showcase-title">
  <div className="biolab-showcase-copy">
   <span className="biolab-showcase-kicker"><FlaskConical size={17} aria-hidden="true"/> BIOLOGY AT IBDPLABS</span>
