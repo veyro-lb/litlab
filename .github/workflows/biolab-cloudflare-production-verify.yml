@@ -54,6 +54,7 @@ jobs:
           done
           curl -fsS http://127.0.0.1:4173/ >/dev/null
           node scripts/cas-navigation-smoke.mjs
+          node scripts/cas-chat-smoke.mjs
       - name: Verify current build on the public domain and Worker
         shell: bash
         run: |

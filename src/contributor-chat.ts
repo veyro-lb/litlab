@@ -22,7 +22,8 @@ let chatLoadAbort:AbortController|null=null;
 let chatLoadSequence=0;
 const sendingChatKeys=new Set<string>();
 let chatOpener:HTMLElement|null=null;
-let chatToken='';
+let chatAccount='';
+function accountKey(){const value=token();if(!value)return '';try{const payload=value.split('.')[1];const normalized=payload.replace(/-/g,'+').replace(/_/g,'/');return String(JSON.parse(atob(normalized)).sub||value)}catch{return value}}
 let unreadIds=new Set<string>();
 let lastSignature:string|null=null;
 
@@ -66,7 +67,7 @@ async function rpc<T>(name:string,body:Record<string,unknown>={},externalSignal?
     const response=await fetch(`${SUPABASE_URL}/rest/v1/rpc/${name}`,{
       method:'POST',headers:authHeaders(),body:JSON.stringify(body),signal:controller.signal
     });
-    if(!response.ok)throw new Error(`${name} failed (${response.status})`);
+    if(!response.ok)throw Object.assign(new Error(`Request failed (${response.status})`),{status:response.status});
     const text=await response.text();
     return (text?JSON.parse(text):null) as T;
   }finally{
@@ -82,7 +83,7 @@ function cancelChatLoad(){chatLoadSequence+=1;chatLoadAbort?.abort();chatLoadAbo
 
 function closeChat(){
   activeChat=null;
-  chatToken='';
+  chatAccount='';
   const opener=chatOpener;chatOpener=null;
   if(opener?.isConnected)opener.focus({preventScroll:true});
   lastSignature=null;
@@ -171,7 +172,7 @@ function scheduleChatPoll(delay=CHAT_POLL_MS){
 async function loadMessages(force=false){
   const chat=activeChat;
   if(!chat)return false;
-  if(!token()||token()!==chatToken){closeChat();return false;}
+  if(!token()||accountKey()!==chatAccount){closeChat();return false;}
 
   if(force)cancelChatLoad();
   else if(chatLoadAbort)return true;
@@ -180,21 +181,23 @@ async function loadMessages(force=false){
   const controller=new AbortController();
   chatLoadAbort=controller;
   const error=document.querySelector<HTMLElement>('#ll-contributor-chat-modal [data-chat-error]');
-  if(force&&error)error.textContent='';
+  if(force&&error&&error.dataset.sendFailed!=='true')error.textContent='';
 
   try{
     const name=chat.mode==='admin'?'admin_get_litlab_contributor_messages':'get_my_litlab_contributor_messages';
     const rows=await rpc<Message[]>(name,{p_application_id:chat.applicationId},controller.signal);
-    if(sequence!==chatLoadSequence||!sameChat(activeChat,chat)||token()!==chatToken)return true;
+    if(sequence!==chatLoadSequence||!sameChat(activeChat,chat)||accountKey()!==chatAccount)return true;
     renderMessages(Array.isArray(rows)?rows:[],chat);
-    if(error?.isConnected)error.textContent='';
+    if(error?.isConnected&&error.dataset.sendFailed!=='true')error.textContent='';
     const compose=document.querySelector<HTMLFormElement>('#ll-contributor-chat-modal [data-chat-form]');if(compose){compose.querySelector<HTMLTextAreaElement>('textarea')!.disabled=false;const send=compose.querySelector<HTMLButtonElement>('button[type=submit]');if(send&&!sendingChatKeys.has(chatKey(chat)))send.disabled=false;}
     if(chat.mode==='user'){unreadIds.delete(chat.applicationId);window.dispatchEvent(new CustomEvent('caslab:chat-unread',{detail:{ids:[...unreadIds]}}));}
     return true;
   }catch(err){
     if(isAbort(err)||sequence!==chatLoadSequence||!sameChat(activeChat,chat))return true;
     console.error(err);
-    if(error?.isConnected)error.textContent=navigator.onLine?'Could not refresh this chat. It will retry automatically.':'You are offline. Messages will refresh automatically when your connection returns.';
+    const code=(err as {status?:number})?.status;
+    if(code===401||code===403){const compose=document.querySelector<HTMLFormElement>('#ll-contributor-chat-modal [data-chat-form]');if(compose){compose.querySelectorAll<HTMLTextAreaElement|HTMLButtonElement>('textarea,button').forEach(el=>el.disabled=true)}const messages=document.querySelector('[data-chat-messages]');if(messages)messages.textContent='Conversation unavailable.';lastSignature=null;if(error?.isConnected)error.textContent='You do not have access to this conversation, or your sign-in expired.';return false;}
+    if(error?.isConnected&&error.dataset.sendFailed!=='true')error.textContent=navigator.onLine?'Could not refresh this chat. It will retry automatically.':'You are offline. Messages will refresh automatically when your connection returns.';
     return false;
   }finally{
     if(sequence===chatLoadSequence)chatLoadAbort=null;
@@ -206,23 +209,24 @@ async function sendMessage(){
   if(!chat)return;
   const key=chatKey(chat);
   if(sendingChatKeys.has(key))return;
-  if(!token()||token()!==chatToken){closeChat();return;}
+  if(!token()||accountKey()!==chatAccount){closeChat();return;}
 
   const form=document.querySelector<HTMLFormElement>('#ll-contributor-chat-modal [data-chat-form]');
   const textarea=form?.querySelector<HTMLTextAreaElement>('textarea');
   const button=form?.querySelector<HTMLButtonElement>('button[type="submit"]');
   const error=document.querySelector<HTMLElement>('#ll-contributor-chat-modal [data-chat-error]');
   const body=textarea?.value.trim()||'';
-  if(!body){textarea?.focus();return}
+  if(!textarea||textarea.disabled)return;
+  if(!body){textarea.focus();return}
   if(!navigator.onLine){if(error)error.textContent='You are offline. Reconnect before sending.';return}
 
   sendingChatKeys.add(key);
   if(button){button.disabled=true;button.textContent='Sending…'}
-  if(error)error.textContent='';
+  if(error){error.textContent='';delete error.dataset.sendFailed;}
   try{
     const name=chat.mode==='admin'?'admin_send_litlab_contributor_message':'send_my_litlab_contributor_message';
     await rpc<Message>(name,{p_application_id:chat.applicationId,p_body:body});
-    if(!sameChat(activeChat,chat)||token()!==chatToken)return;
+    if(activeChat!==chat||accountKey()!==chatAccount)return;
     if(textarea&&textarea.value.trim()===body)textarea.value='';
     lastSignature=null;
     await loadMessages(true);
@@ -230,10 +234,10 @@ async function sendMessage(){
     scheduleChatPoll();
   }catch(err){
     console.error(err);
-    if(error?.isConnected&&sameChat(activeChat,chat))error.textContent=navigator.onLine?'Message could not be sent. Please try again.':'You are offline. Reconnect before sending.';
+    if(error?.isConnected&&activeChat===chat){error.dataset.sendFailed='true';error.textContent=navigator.onLine?'Message could not be sent. Your draft is still here. Please try again.':'You are offline. Reconnect before sending.';}
   }finally{
     sendingChatKeys.delete(key);
-    if(button?.isConnected&&sameChat(activeChat,chat)){button.disabled=false;button.textContent='Send message'}
+    if(button?.isConnected&&activeChat===chat){button.disabled=false;button.textContent='Send message'}
   }
 }
 
@@ -248,7 +252,7 @@ function openChat(applicationId:string,mode:ChatMode,title:string){
   if(!applicationId)return;
   if(activeChat&&sameChat(activeChat,{applicationId,mode,title})&&document.getElementById('ll-contributor-chat-modal'))return;
   chatOpener=document.activeElement instanceof HTMLElement?document.activeElement:null;
-  chatToken=token();
+  chatAccount=accountKey();
   clearChatPoll();
   cancelChatLoad();
   activeChat={applicationId,mode,title:title||'Contributor conversation'};
