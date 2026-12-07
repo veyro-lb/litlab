@@ -299,3 +299,19 @@ html:has(.ll-contrib-page[data-cas-subject=biology]) .ll-reviewer-specialization
 #ll-contributor-root .ll-promotion-submission-page .ll-promo-mode label span{min-height:0!important}
 #ll-contributor-root .ll-promotion-submission-page .ll-promo-submit-form{gap:14px}
 @media(max-width:600px){#ll-contributor-root .ll-docx-form .ll-docx-submit{flex-direction:column;align-items:stretch}#ll-contributor-root .ll-docx-form button[type=submit]{width:100%}}
+
+/* Compact shared contribution flow. Existing database checks remain active. */
+#ll-contributor-root .ll-contributor-form label[hidden]{display:none!important}
+#ll-contributor-root .cas-compact-standard details{border:1px solid var(--llc-line);border-radius:12px;padding:12px}
+#ll-contributor-root .cas-compact-standard summary{cursor:pointer;font-weight:750}
+#ll-contributor-root .cas-compact-standard li{margin:6px 0;font-size:.85rem;line-height:1.45}
+#ll-contributor-root .cas-standard-confirm{display:flex;align-items:center;gap:10px;margin:12px 0;font-size:.9rem}
+#ll-contributor-root .cas-standard-confirm input{accent-color:var(--llc-purple);width:18px;height:18px}
+#ll-contributor-root .cas-compact-standard button{min-height:44px;background:var(--llc-purple)}
+.admin-contrib-quick-queues{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin:16px 0}
+.admin-contrib-quick-queues button{display:flex;flex-direction:column;align-items:flex-start;gap:7px;min-height:80px;border:1px solid var(--line,#ddd);border-radius:15px;background:var(--surface,#fff);color:var(--ink,#20202a);padding:16px;text-align:left;font:inherit;cursor:pointer}
+.admin-contrib-quick-queues button strong{font-size:1rem}
+.admin-contrib-quick-queues button span{font-size:.84rem;color:var(--muted,#666)}
+.admin-contrib-quick-queues button:hover,.admin-contrib-quick-queues button:focus-visible{border-color:#9c7644}
+.admin-contributors-page:has(.admin-contrib-quick-queues) .admin-contrib-stats{display:none}
+@media(max-width:600px){.admin-contrib-quick-queues{grid-template-columns:1fr;gap:8px}.admin-contrib-quick-queues button{min-height:58px;padding:12px}}
