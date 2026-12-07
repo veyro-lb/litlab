@@ -6,7 +6,7 @@ let syncScheduled=false;
 function route(){return location.hash.replace(/^#/,'').split('#')[0].split('?')[0].trim().toLowerCase()||'home'}
 function host(){return document.querySelector<HTMLElement>('[data-contributor-workspace]')}
 function experience(){return host()?.querySelector<HTMLElement>('[data-dashboard-experience]')||null}
-function visible<T extends HTMLElement>(el:T|null|undefined):el is T{return Boolean(el&&el.isConnected&&!el.hidden&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden')}
+function visible<T extends HTMLElement>(el:T|null|undefined):el is T{return Boolean(el&&el.isConnected&&!el.hidden&&!el.closest('[hidden]')&&el.getClientRects().length>0&&getComputedStyle(el).visibility!=='hidden')}
 function firstVisible<T extends HTMLElement>(selector:string,scope:ParentNode=document){return Array.from(scope.querySelectorAll<T>(selector)).find(visible)||null}
 function motion(){return matchMedia('(prefers-reduced-motion: reduce)').matches?'auto' as const:'smooth' as const}
 function text(el:Element|null|undefined){return (el?.textContent||'').replace(/\s+/g,' ').trim()}
@@ -46,7 +46,8 @@ function targetFor(key:string){
   if(key==='feedback')return firstVisible<HTMLElement>('[data-student-teacher-feedback],.ll-teacher-feedback-panel,.ll-revision-list,.ll-review-history',workspace)?.closest<HTMLElement>('.ll-workspace-card,.ll-teacher-assignment,[data-student-teacher-feedback]')||cardByLabel('LATEST FEEDBACK');
   if(key==='history')return firstVisible<HTMLElement>('[data-v3-history],.ll-v3-history,[data-contributor-completion-archive]',workspace)||firstVisible<HTMLElement>('[data-my-contributions]')||cardByLabel('RECENT ACTIVITY');
   if(key==='students')return firstVisible<HTMLElement>('[data-teacher-student-roster],[data-teacher-student-browser],.ll-teacher-zone',workspace)||cardByLabel('REVIEW QUEUE');
-  if(key==='review')return firstVisible<HTMLElement>('form[data-teacher-review]:not([hidden]),.ll-teacher-assignment:not([hidden])',workspace)||cardByLabel('REVIEW QUEUE');
+  if(key==='review-history')return firstVisible<HTMLElement>('.ll-review-history,[data-review-history]',workspace);
+  if(key==='review')return firstVisible<HTMLElement>('form[data-role-aware-review]:not([hidden]),form[data-teacher-review]:not([hidden]),.ll-teacher-assignment:not([hidden])',workspace)||cardByLabel('REVIEW QUEUE');
   if(key==='messages')return firstVisible<HTMLElement>('[data-contributor-chat-hub]')||null;
   if(key==='application')return firstVisible<HTMLElement>('#contribute-apply,[data-contributor-application-launcher]')||null;
   return null;
@@ -69,7 +70,7 @@ function openMessages(){
   showNotice(unavailableCopy('messages'),'locked');return false;
 }
 function openTeacherReview(){
-  const form=firstVisible<HTMLFormElement>('form[data-teacher-review]:not([hidden])',host()||document);
+  const form=firstVisible<HTMLFormElement>('form[data-role-aware-review]:not([hidden]),form[data-teacher-review]:not([hidden])',host()||document);
   if(form){scrollToTarget(form,true);return true}
   const queueAction=Array.from(experience()?.querySelectorAll<HTMLButtonElement>('[data-dashboard-assignment]')||[]).find(button=>/review now/i.test(button.textContent||''));
   if(queueAction){queueAction.click();return true}
@@ -80,6 +81,8 @@ function jump(key:string){
   if(key==='application'){openApplication();return}
   if(key==='messages'){openMessages();return}
   if(key==='review'&&openTeacherReview())return;
+  if(key==='students'){const roster=targetFor('students');if(roster){scrollToTarget(roster);return}}
+  if(key==='review-history'){const history=targetFor(key);if(history){scrollToTarget(history);return}}
   const activeUpload=firstVisible<HTMLElement>('[data-docx-upload-session]');if(key==='documents'&&activeUpload){scrollToTarget(activeUpload,true);return}
   const promotion=firstVisible<HTMLElement>('[data-promotion-submission-page]',host()||document);
   if(promotion&&(key==='documents'||key==='evidence')){scrollToTarget(promotion,true);return}
