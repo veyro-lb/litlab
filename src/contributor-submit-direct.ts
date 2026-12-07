@@ -140,6 +140,9 @@ async function directSubmit(form:HTMLFormElement,button:HTMLButtonElement){
 
     const data=new FormData(form);
     if(String(data.get('website')||'').trim())throw new Error('This application could not be submitted. Please reload the page and try again.');
+    const subject=String(data.get('contribution_subject')||'');
+    if(subject!=='english'&&subject!=='biology')throw new Error('Choose English or Biology for your contribution.');
+    const subjectLabel=subject==='biology'?'BioLab — Biology':'LitLab — English';
     const payload={
       applicant_type:role,
       full_name:String(data.get('full_name')||'').trim(),
@@ -152,7 +155,7 @@ async function directSubmit(form:HTMLFormElement,button:HTMLButtonElement){
       mentor_email:role==='student'?clean(data,'mentor_email'):null,
       mentee_email:role==='teacher'?clean(data,'mentee_email'):null,
       contribution_type:role==='teacher'?'teacher-review':String(data.get('contribution_type')||'content'),
-      topics:String(data.get('topics')||'').trim(),
+      topics:'['+subjectLabel+'] '+String(data.get('topics')||'').trim(),
       contribution_idea:String(data.get('contribution_idea')||'').trim(),
       motivation:String(data.get('motivation')||'').trim(),
       experience:clean(data,'experience'),availability:clean(data,'availability'),
@@ -160,7 +163,7 @@ async function directSubmit(form:HTMLFormElement,button:HTMLButtonElement){
       cas_impact:role==='student'?clean(data,'cas_impact'):null,
       cas_success:role==='student'?clean(data,'cas_success'):null,
       credit_preference:String(data.get('credit_preference')||'name'),
-      source_page:`${location.pathname}${location.hash}`.slice(0,220),
+      source_page:`${location.pathname}#contribute?subject=${subject}`.slice(0,220),
       user_id:uid
     };
 
