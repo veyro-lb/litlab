@@ -37,15 +37,15 @@ function pageMarkup(){
       </nav>
     </header>
 
-    <section class="ll-contrib-hero cas-portal-intro">
+    <section class="ll-contrib-hero cas-portal-intro cas-entry-studio">
       <div class="ll-contrib-hero-copy">
         <span class="ll-contrib-kicker">CASLAB · ${bio?'BIOLAB':'LITLAB'}</span>
-        <h1>${bio?'Biology contributions':'English contributions'}</h1>
-        <p>Apply with an idea, create an original resource and improve it with feedback.</p>
-        <div class="ll-contrib-actions"><a href="#contribute-apply" class="ll-contrib-primary">Apply to contribute</a><a href="#caslab" class="ll-contrib-secondary">Change subject</a></div>
-        <p class="ll-contrib-disclaimer">Your school decides whether your contribution counts toward CAS.</p>
+        <h1>Make a difference through ${bio?'Biology':'English'}.</h1>
+        <p>Share an original resource, support other students and build a record of your contribution.</p>
+        <div class="ll-contrib-actions"><a href="#contribute-apply" class="ll-contrib-primary">Start your application <span aria-hidden="true">→</span></a><a href="#caslab" class="ll-contrib-secondary">Change subject</a></div>
+        <p class="ll-contrib-disclaimer">Your school determines CAS recognition.</p>
       </div>
-      <div class="ll-contrib-hero-card"><span>Contribution options</span><div><b>Create</b><small>Original study resources</small></div><div><b>Research</b><small>Reliable sources</small></div><div><b>Review</b><small>Accuracy and clarity</small></div></div>
+      <div class="cas-entry-art" aria-hidden="true"><svg viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="35" y="22" width="115" height="115" rx="24" fill="currentColor" opacity=".10"/><rect x="52" y="13" width="110" height="126" rx="14" fill="var(--llc-card)" stroke="currentColor" stroke-width="2"/><path d="M74 44h65M74 57h43M74 74h65M74 87h49" stroke="currentColor" opacity=".35" stroke-width="5" stroke-linecap="round"/><circle cx="147" cy="116" r="29" fill="currentColor"/><path d="m134 116 9 9 17-18" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 99v20m-10-10h20M174 25v16m-8-8h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div>
     </section>
     <section class="ll-contrib-section">
       <div class="ll-contrib-section-head"><span>Two ways to help</span><h2>Choose the role that fits you.</h2></div>
