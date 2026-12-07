@@ -1,4 +1,5 @@
 import {useState} from 'react';
+import {readPracticeResume} from './content';
 import {ArrowRight, ChartNoAxesColumnIncreasing, ListChecks, PenLine} from 'lucide-react';
 import type {Level, ThemeId} from '../curriculum/schema';
 import {practicePapers, practiceScopeLabel, practiceTopics, readPaper, readTheme, themeIds, topicPracticeHref} from './practice-selection';
@@ -18,10 +19,12 @@ export default function PracticeHub({level, hash, theme}: {level: Level; hash: s
   const start = first && topicPracticeHref(first.topic.id, paper, undefined, selected ? undefined : selectedTheme ?? 'all');
 
   const Heading = theme ? 'h2' : 'h1';
+  const resume=readPracticeResume();
 
   return <section className="bio-practice-hub" aria-labelledby="bio-practice-heading">
     <Heading id="bio-practice-heading">Practice questions</Heading>
     <p>Pick a paper, then practise a topic or work through a theme one topic at a time.</p>
+    {resume&&resume.level===level&&<div className="bio-practice-launch"><p>Continue your last practice set · {level}</p><a className="bio-primary" href={'#'+resume.hash}>Resume practice <ArrowRight size={17}/></a></div>}
     <fieldset className="bio-paper-fieldset">
       <legend>Choose a paper</legend>
       <div className="bio-paper-options">
