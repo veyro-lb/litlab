@@ -1,4 +1,5 @@
 import './contributor-dashboard-experience.css';
+import {activeContributionSubject} from './contributor-subject';
 
 type Role='student'|'teacher'|'';
 type Row=Record<string,any>;
@@ -32,7 +33,7 @@ function latestDoc(value:Workspace|Assignment|null|undefined){return latest(docs
 function latestReview(value:Workspace|Assignment|null|undefined){return latest(reviews(value))}
 function openRevisions(app:Workspace|null){return revisions(app).filter(item=>['open','responded'].includes(String(item.status||'').toLowerCase()))}
 function status(app:Workspace|null){return String(app?.status||'').toLowerCase()}
-function appTitle(app:Workspace|null){return app?.topics||label(app?.contribution_type)||'LitLab contribution'}
+function appTitle(app:Workspace|null){return app?.topics?.replace(/^\[(BioLab|LitLab)\s*[—–-]\s*(Biology|English)\]\s*/i,'')||label(app?.contribution_type)||'Your contribution'}
 
 function assignmentState(item:Assignment){
   if(String(item.status||'').toLowerCase()==='completed')return 'done';
@@ -79,7 +80,7 @@ function healthState(accountRole:Role,app:Workspace|null){
 }
 
 function studentNext(app:Workspace|null):NextAction{
-  if(!app)return {title:'Start your contributor application',copy:'Describe one focused contribution. LitLab will review it and open your workspace if it is accepted.',target:'application',tone:'action'};
+  if(!app)return {title:'Start your contributor application',copy:'Tell us your idea. Once accepted, your project workspace will open.',target:'application',tone:'action'};
   const state=status(app);
   if(state==='completed')return {title:'Contribution complete',copy:'Your documents, feedback and contribution history remain saved. Review the record or start a new contribution when ready.',target:'history',tone:'success'};
   if(state==='declined')return {title:'Review the saved application record',copy:'This application is closed. Read any saved feedback before deciding whether to submit a new focused application.',target:'history',tone:'danger'};
@@ -90,7 +91,7 @@ function studentNext(app:Workspace|null):NextAction{
   const doc=latestDoc(app);const review=latestReview(app);
   if(!doc)return {title:'Upload your first DOCX',copy:'Follow the approved brief, complete the quality check and submit the current Word document for review.',target:'documents',tone:'action'};
   if(review&&String(review.recommendation||'').toLowerCase()==='request_changes')return {title:'Upload the revised DOCX',copy:'Your latest review requested changes. Revise this contribution and submit the next version.',target:'documents',tone:'action'};
-  if(review&&String(review.recommendation||'').toLowerCase()==='approve')return {title:'Your approved review is moving forward',copy:'The current version has been approved academically. LitLab owns the next final decision.',target:'feedback',tone:'waiting'};
+  if(review&&String(review.recommendation||'').toLowerCase()==='approve')return {title:'Your approved review is moving forward',copy:'Your reviewer has approved this version. Wait for the final decision.',target:'feedback',tone:'waiting'};
   const pending=tasks(app).filter(item=>!['approved','submitted'].includes(String(item.status||'').toLowerCase()));
   if(pending.length)return {title:'Continue the current task list',copy:`${pending.length} task${pending.length===1?' remains':'s remain'} before the contribution is ready for final review.`,target:'tasks',tone:'action'};
   return {title:'Keep the current contribution moving',copy:'Your latest document is saved. Use tasks, feedback and messages to decide whether another version is needed.',target:'documents',tone:'action'};
@@ -139,6 +140,7 @@ function activityCard(accountRole:Role,app:Workspace|null){const items=activityI
 
 function simpleStudentDashboard(app:Workspace|null){
  const state=status(app), promotion=String(app?.contribution_type||'').toLowerCase()==='promotion', title=appTitle(app);
+ const lab=activeContributionSubject()==='biology'?'BioLab · Biology':'LitLab · English';
  const v=app?.v3;
  let next:NextAction=studentNext(app);
  if(app&&['accepted','reviewing'].includes(state)){
@@ -151,7 +153,7 @@ function simpleStudentDashboard(app:Workspace|null){
  if(state==='completed')next={title:'Contribution complete',copy:'Your completed work and recognition records are saved.',target:'certificate',tone:'success'};
  const stage=state==='completed'?3:state==='new'||!app||state==='declined'?1:2;
  const cards=[['documents',promotion?'Submit evidence':'My submission',promotion?'Submit activity evidence or view previous submissions.':latestDoc(app)?'Open your saved work or submit a revision.':'Upload your work when your application is accepted.','↑'],['feedback','Feedback','Read reviewer decisions and revision requests.','✎'],['evidence','CAS record',promotion?'Review your saved activity and evidence.':'Keep your activity record and reflections.','▤'],['certificate','Certificate',state==='completed'?'View your completion record.':'Unlocks after verified completion.','☆']];
- return `<section data-dashboard-experience class="ll-dashboard-experience cas-simple-dashboard"><header data-dashboard-overview style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h2 style="margin:0">My CASLab</h2><strong class="ll-dashboard-badge">${esc(app?label(state):'Not started')}</strong></header><article style="padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:14px 0"><small style="color:var(--muted)">CURRENT CONTRIBUTION</small><h3>${esc(title)}</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${['Join & choose','Create & improve','Complete'].map((s,i)=>`<span style="flex:1;min-width:100px;border-top:4px solid ${i<stage?'#a87935':'var(--line)'};padding-top:8px;font-weight:${i===stage-1?'800':'500'}">${esc(s)}</span>`).join('')}</div><h4>${esc(next.title)}</h4><p>${esc(next.copy)}</p>${next.target?`<button class="btn primary" type="button" data-dashboard-jump="${esc(next.target)}">${esc(({documents:promotion?'Submit evidence':'Upload or view work',orientation:'Read guidelines',project:'Open project brief',feedback:'Read feedback',messages:'Open messages',tasks:'View tasks',certificate:'View completion',application:'Start application',history:'View history'} as Record<string,string>)[next.target]||'Continue')} →</button>`:''}</article><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">${cards.map(([key,name,copy,icon])=>`<button type="button" data-dashboard-jump="${key}" style="text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:18px;display:flex;gap:12px;align-items:flex-start;font:inherit;cursor:pointer"><span aria-hidden="true" style="background:#fcf0df;color:#805015;border-radius:10px;padding:8px;font-size:20px">${icon}</span><span><strong style="display:block">${name}</strong><small style="display:block;margin-top:5px;color:var(--muted);line-height:1.5">${copy}</small></span></button>`).join('')}</div><p style="margin:12px 0;color:var(--muted);font-size:.85rem">Your school decides CAS recognition.</p></section>`;
+ return `<section data-dashboard-experience class="ll-dashboard-experience cas-simple-dashboard"><header data-dashboard-overview style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><span class="cas-dashboard-subject">${esc(lab)}</span><h2 style="margin:0">My CASLab</h2></div><strong class="ll-dashboard-badge">${esc(app?({new:'Pending review',reviewing:'Needs review',accepted:'Accepted',declined:'Closed',completed:'Completed'} as Record<string,string>)[state]||label(state):'Not started')}</strong></header><article style="padding:18px;border:1px solid var(--line);border-radius:16px;background:var(--surface);margin:14px 0"><small style="color:var(--muted)">CURRENT CONTRIBUTION</small><h3>${esc(title)}</h3><div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0">${['Join & choose','Create & improve','Complete'].map((s,i)=>`<span style="flex:1;min-width:100px;border-top:4px solid ${i<stage?'var(--llc-purple)':'var(--line)'};padding-top:8px;font-weight:${i===stage-1?'800':'500'}">${esc(s)}</span>`).join('')}</div><h4>${esc(next.title)}</h4><p>${esc(next.copy)}</p>${next.target?`<button class="btn primary" type="button" data-dashboard-jump="${esc(next.target)}">${esc(({documents:promotion?'Submit evidence':'Upload or view work',orientation:'Read guidelines',project:'Open project brief',feedback:'Read feedback',messages:'Open messages',tasks:'View tasks',certificate:'View completion',application:'Start application',history:'View history'} as Record<string,string>)[next.target]||'Continue')} →</button>`:''}</article><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px">${cards.map(([key,name,copy,icon])=>`<button type="button" data-dashboard-jump="${key}" style="text-align:left;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:14px;padding:18px;display:flex;gap:12px;align-items:flex-start;font:inherit;cursor:pointer"><span aria-hidden="true" style="background:var(--llc-soft);color:var(--llc-purple);border-radius:10px;padding:8px;font-size:20px">${icon}</span><span><strong style="display:block">${name}</strong><small style="display:block;margin-top:5px;color:var(--muted);line-height:1.5">${copy}</small></span></button>`).join('')}</div><p style="margin:12px 0;color:var(--muted);font-size:.85rem">Your school decides CAS recognition.</p></section>`;
 }
 function experienceMarkup(accountRole:Role,app:Workspace|null){
   if(accountRole==='student')return simpleStudentDashboard(app);
