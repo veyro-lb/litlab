@@ -66,6 +66,10 @@ try {
   await context.close();
 
   const mobile = await openContext('dark', 'HL', 320);
+  await mobile.context.addInitScript(() => {
+    // Reproduce the missing Map method even when the runner uses newer Chromium.
+    Reflect.deleteProperty(Map.prototype, 'getOrInsertComputed');
+  });
   await mobile.page.goto(origin+'#biology/theme/A?resource=cheat-sheets');
   await expect(mobile.page.getByLabel('Theme', {exact: true})).toHaveValue('A');
   await expect(mobile.page.locator('.bio-sheets-tile')).toHaveCount(registry.filter(topic => topic.theme === 'A' && topic.lessonId).length);
