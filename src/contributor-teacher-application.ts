@@ -52,8 +52,12 @@ function syncTeacherForm(form:HTMLFormElement){
   const experience=form.querySelector('textarea[name="experience"]');
   const availability=form.querySelector('textarea[name="availability"]');
   if(teacher){
-    setLabel(topics,'DP areas, books or skills you can review');setLabel(idea,'How would you like to support this LitLab student?');setLabel(motivation,'Why do you want to review or mentor for LitLab?');setLabel(experience,'Teaching / reviewing experience (optional)');setLabel(availability,'Review availability (optional)');
-    if(topics instanceof HTMLTextAreaElement)topics.placeholder='Paper 1, Paper 2, IO, EE, specific literary works, language analysis, academic writing…';
+    const bio=form.querySelector<HTMLSelectElement>('select[name="contribution_subject"]')?.value==='biology';
+    const lab=bio?'BioLab':'LitLab';
+    const teachingSubject=form.querySelector<HTMLInputElement>('input[name="subject_taught"]');
+    if(teachingSubject)teachingSubject.placeholder=bio?'e.g. DP Biology SL / HL':'e.g. DP English A: Language & Literature';
+    setLabel(topics,bio?'IB Biology topics or skills you can review':'DP areas, books or skills you can review');setLabel(idea,`How would you like to support this ${lab} student?`);setLabel(motivation,`Why do you want to review or mentor for ${lab}?`);setLabel(experience,'Teaching / reviewing experience (optional)');setLabel(availability,'Review availability (optional)');
+    if(topics instanceof HTMLTextAreaElement)topics.placeholder=bio?'e.g. Cell biology (SL/HL), scientific diagrams or data interpretation':'Paper 1, Paper 2, IO, EE, specific literary works, language analysis, academic writing…';
     if(idea instanceof HTMLTextAreaElement)idea.placeholder='For example: review this student’s DOCX drafts for DP accuracy, provide revision feedback, and approve the final academic quality.';
   }else{
     setLabel(topics,'Topics you are interested in');setLabel(idea,'What would you like to contribute?');setLabel(motivation,'Why do you want to contribute?');setLabel(experience,'Relevant strengths / experience (optional)');setLabel(availability,'Availability (optional)');

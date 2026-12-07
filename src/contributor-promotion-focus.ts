@@ -62,19 +62,23 @@ function syncGeneralQuestions(form:HTMLFormElement,active:boolean){
   const idea=form.querySelector<HTMLTextAreaElement>('textarea[name="contribution_idea"]');
   const motivation=form.querySelector<HTMLTextAreaElement>('textarea[name="motivation"]');
   if(applicantRole(form)==='teacher')return;
+  const bio=form.querySelector<HTMLSelectElement>('select[name="contribution_subject"]')?.value==='biology';
   if(active){
-    fieldLabel(topics,'What part of LitLab would you promote?');
+    fieldLabel(topics,bio?'What part of BioLab would you promote?':'What part of LitLab would you promote?');
     fieldLabel(idea,'What is your promotion idea?');
     fieldLabel(motivation,'Why would this reach the right students?');
-    if(topics&&topics.placeholder!=='For example: the overall site, Paper 1 resources, IO help, study tools, contributor program…')topics.placeholder='For example: the overall site, Paper 1 resources, IO help, study tools, contributor program…';
+    if(topics)topics.placeholder=bio?'e.g. BioLab lessons, revision flashcards or exam practice':'For example: the overall site, Paper 1 resources, IO help, study tools, contributor program…';
     if(idea){if(idea.placeholder!=='Describe the campaign or awareness idea in your own words.')idea.placeholder='Describe the campaign or awareness idea in your own words.';if(idea.maxLength!==900)idea.maxLength=900}
     if(motivation&&motivation.placeholder!=='Briefly explain why this approach fits the students you want to reach.')motivation.placeholder='Briefly explain why this approach fits the students you want to reach.';
   }else{
     fieldLabel(topics,'Topics you are interested in');
     fieldLabel(idea,'What would you like to contribute?');
     fieldLabel(motivation,'Why do you want to contribute?');
-    if(topics&&topics.placeholder!=='Paper 1, Paper 2, IO, EE, a literary work, authorial choices, glossary terms…')topics.placeholder='Paper 1, Paper 2, IO, EE, a literary work, authorial choices, glossary terms…';
-    if(idea){if(idea.placeholder!=='Describe the resource, topic, review or improvement you have in mind.')idea.placeholder='Describe the resource, topic, review or improvement you have in mind.';if(idea.maxLength!==3000)idea.maxLength=3000}
+    if(topics)topics.placeholder=bio?'e.g. B2.1 Membranes and membrane transport (SL)':'Paper 1, Paper 2, IO, EE, a literary work, authorial choices, glossary terms…';
+    if(idea){
+      idea.placeholder=bio?'Describe what you’ll make or review, who it will help and the scientific sources you plan to use.':'Describe the resource, topic, review or improvement you have in mind.';
+      if(idea.maxLength!==3000)idea.maxLength=3000;
+    }
     if(motivation&&motivation.placeholder)motivation.placeholder='';
   }
 }
