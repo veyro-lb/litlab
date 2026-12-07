@@ -122,3 +122,33 @@
 [data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=english] .cas-portal-intro{background:#322640;border-color:#4c3c61}
 [data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=english] :is(.cas-simple-dashboard .btn.primary,.ll-contrib-primary,.ll-contrib-submit-row button,.ll-docx-form [type=submit]){background:#6344a5!important;color:#fff!important}
 [data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=biology] :is(.cas-simple-dashboard .btn.primary,.ll-contrib-primary,.ll-contrib-submit-row button,.ll-docx-form [type=submit]){background:#20724d!important;color:#fff!important}
+
+/* Teacher workspace: one roster, one current submission, one review. */
+#ll-contributor-root .cas-teacher-dashboard{max-width:1100px;margin:16px auto 20px!important;padding:20px!important;border:1px solid var(--llc-line);border-radius:16px;background:var(--llc-card);color:var(--llc-ink);box-shadow:none!important}
+#ll-contributor-root .cas-teacher-dashboard header{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+#ll-contributor-root .cas-teacher-dashboard h2{font-size:clamp(1.4rem,3vw,1.9rem);margin:4px 0}
+#ll-contributor-root .cas-teacher-dashboard p{font-size:.9rem;line-height:1.5;margin:6px 0 12px}
+#ll-contributor-root .cas-teacher-dashboard .cas-dashboard-subject{font-size:.8rem;font-weight:750;color:var(--llc-purple)}
+#ll-contributor-root .cas-teacher-actions{display:flex;gap:8px;flex-wrap:wrap}
+#ll-contributor-root .cas-teacher-actions button{min-height:44px;box-shadow:none!important}
+#ll-contributor-root .cas-teacher-actions .primary{background:var(--llc-purple);color:white}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-teacher-dashboard):has([data-teacher-student-browser]) [data-teacher-student-center]{display:none!important}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-teacher-dashboard) .ll-role-scope-grid{display:none!important}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-teacher-dashboard) [data-role-scope-card]{padding:12px 16px!important;box-shadow:none!important;margin:10px 0!important}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-teacher-dashboard) [data-role-scope-card] h3{font-size:1rem!important;margin:4px 0}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-teacher-dashboard) [data-role-scope-card] p{font-size:.85rem!important;line-height:1.5;margin:0}
+#ll-contributor-root .ll-contributor-workspace:has(.cas-teacher-dashboard)>.ll-workspace-head{display:none!important}
+#ll-contributor-root .ll-review-experience{--review-accent:var(--llc-purple);--review-accent-soft:var(--llc-soft);--review-line:var(--llc-line)}
+#ll-contributor-root .ll-review-experience :is(.ll-role-review-intro,.ll-role-review-grid,.ll-role-feedback-sections,.ll-review-summary-card,.ll-review-decision-card){border-radius:12px!important;padding:14px!important;box-shadow:none!important;animation:none!important}
+#ll-contributor-root .ll-review-experience .ll-role-review-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px!important}
+#ll-contributor-root .ll-review-experience .ll-role-review-grid>label{padding:10px!important;border:0!important;box-shadow:none!important;transform:none!important}
+#ll-contributor-root .ll-review-experience .ll-role-feedback-sections{grid-template-columns:1fr!important}
+#ll-contributor-root .ll-review-experience textarea{min-height:88px!important}
+#ll-contributor-root .ll-review-experience .ll-role-review-intro [data-role-review-copy]{font-size:.85rem;line-height:1.5}
+#ll-contributor-root .cas-optional-review{padding:12px 14px;margin:0 0 14px;border:1px solid var(--llc-line);border-radius:12px}
+#ll-contributor-root .cas-optional-review summary{cursor:pointer;font-size:.9rem;font-weight:700}
+#ll-contributor-root .cas-optional-review[open] summary{margin-bottom:14px}
+#ll-contributor-root .cas-mentor-confirm{display:flex;align-items:flex-start;gap:10px;padding:12px;border:1px solid var(--llc-line);border-radius:12px;font-size:.9rem}
+#ll-contributor-root .cas-mentor-confirm input{flex:none;width:18px;height:18px;accent-color:var(--llc-purple)}
+#ll-contributor-root form[data-role-aware-review] button[type=submit],#ll-contributor-root form[data-promotion-supervisor-review] button[type=submit]{background:var(--llc-purple)!important;color:white!important;min-height:44px;box-shadow:none!important}
+@media(max-width:650px){#ll-contributor-root .ll-review-experience .ll-role-review-grid{grid-template-columns:1fr!important}#ll-contributor-root .cas-teacher-dashboard{padding:14px!important}}
