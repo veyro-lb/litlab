@@ -26,6 +26,8 @@ const icons={
 };
 
 function workItems(role:ContributorRole):{eyebrow:string;title:string;copy:string;items:WorkItem[];foot:string}{
+  let bio=false;try{bio=sessionStorage.getItem('ibdplabs:contribution-subject')==='biology'}catch{}
+  if(bio&&role!=='teacher')return {eyebrow:'BIOLAB CONTRIBUTIONS',title:'What you can work on',copy:'Create original, scientifically accurate IB Biology resources.',items:[{icon:icons.create,title:'Create explanations',copy:'Syllabus-aligned SL and HL notes and labelled diagrams.',tag:'Content'},{icon:icons.research,title:'Research evidence',copy:'Check scientific sources, terminology and syllabus alignment.',tag:'Research'},{icon:icons.practice,title:'Build practice',copy:'Original questions, data interpretation and marking guidance.',tag:'Practice'},{icon:icons.review,title:'Improve resources',copy:'Identify inaccuracies and suggest evidence-based corrections.',tag:'Review'}],foot:'Scientific approval requires a qualified Biology reviewer. School CAS approval is separate.'};
   if(role==='teacher')return {
     eyebrow:'TEACHER REVIEW WORK',
     title:'What you can do for students',
@@ -79,7 +81,7 @@ function enhanceRoleCards(host:HTMLElement){
   if(student&&student.dataset.experienceCopy!=='true'){
     student.dataset.experienceCopy='true';
     const p=student.querySelector('p');const ul=student.querySelector('ul');
-    if(p)p.textContent='Create a useful resource or improve an existing one for other DP English students.';
+    if(p)p.textContent='Create a useful resource or improve an existing one for other IB students.';
     if(ul)ul.innerHTML='<li>Content, research, practice or review</li><li>Optional CAS planning for student accounts</li><li>Certificate after approved completed work</li>';
   }
   if(teacher&&teacher.dataset.experienceCopy!=='true'){
@@ -109,11 +111,11 @@ function enhanceForm(host:HTMLElement){
   if(guide.dataset.signature!==guideSignature){
     guide.dataset.signature=guideSignature;
     const roleCopy=role==='teacher'?'Teacher reviewer application':role==='student'?'Student contributor application':'Contributor application';
-    guide.innerHTML=`<div><span>${esc(roleCopy.toUpperCase())}</span><b>Short, focused and reviewed by LitLab.</b><small>Complete the required fields, keep the idea specific, then submit once.</small></div><ol><li><i>1</i>About you</li><li><i>2</i>Your contribution</li><li><i>3</i>Review & submit</li></ol>`;
+    guide.innerHTML=`<div><span>${esc(roleCopy.toUpperCase())}</span><b>Short, focused and reviewed by CASLab.</b><small>Complete the required fields, keep the idea specific, then submit once.</small></div><ol><li><i>1</i>About you</li><li><i>2</i>Your contribution</li><li><i>3</i>Review & submit</li></ol>`;
   }
   if(!form.querySelector('[data-form-group="about"]')){
     const firstGrid=form.querySelector<HTMLElement>('.ll-contrib-grid.two');
-    if(firstGrid){const label=groupLabel('ABOUT YOU','Only include information LitLab needs for this application.');label.dataset.formGroup='about';firstGrid.before(label)}
+    if(firstGrid){const label=groupLabel('ABOUT YOU','Only include information CASLab needs for this application.');label.dataset.formGroup='about';firstGrid.before(label)}
   }
   if(!form.querySelector('[data-form-group="idea"]')){
     const type=form.querySelector<HTMLSelectElement>('select[name="contribution_type"]')?.closest('label');
