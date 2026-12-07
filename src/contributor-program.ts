@@ -83,7 +83,7 @@ function pageMarkup(){
         <fieldset class="ll-contrib-role-choice"><legend>I am applying as</legend><label><input type="radio" name="applicant_type" value="student" checked/><span><b>DP student</b><small>I want to create, research or review content.</small></span></label><label><input type="radio" name="applicant_type" value="teacher"/><span><b>Teacher</b><small>I want to review or mentor academic content.</small></span></label></fieldset>
 
         <div class="ll-contrib-grid two"><label><span>Full name</span><input name="full_name" required maxlength="120" autocomplete="name"/></label><label><span>Email</span><input type="email" name="email" required maxlength="254" autocomplete="email"/></label></div>
-        <div class="ll-contrib-grid two"><label><span>School <small>(optional)</small></span><input name="school" maxlength="160" autocomplete="organization"/></label><label><span>Country <small>(optional)</small></span><input name="country" maxlength="100" autocomplete="country-name"/></label></div>
+        
 
         <div data-student-fields>
           <div class="ll-contrib-grid two"><label><span>DP year</span><select name="dp_year"><option value="dp1">DP1</option><option value="dp2">DP2</option><option value="other">Other / preparing for DP</option></select></label><label><span>Are you considering this for CAS?</span><select name="cas_intent"><option value="yes">Yes</option><option value="maybe">Maybe / I need to ask my coordinator</option><option value="no">No</option></select></label></div>
@@ -93,23 +93,23 @@ function pageMarkup(){
 
         <input type="hidden" name="contribution_subject" value="${subject}"/>
         <p class="ll-contrib-subject-text"><strong>Contribution subject</strong> · ${lab}</p><label><span>How would you like to contribute?</span><select name="contribution_type" required><option value="content">Write or improve content</option><option value="research">Research and source a topic</option><option value="review">Review / proofread content</option></select></label>
-        <label><span>Topics you are interested in</span><textarea name="topics" required maxlength="1200" rows="3" placeholder="Paper 1, Paper 2, IO, EE, a literary work, authorial choices, glossary terms…"></textarea></label>
-        <label><span>What would you like to contribute?</span><textarea name="contribution_idea" required minlength="10" maxlength="3000" rows="4" placeholder="Describe the resource, topic, review or improvement you have in mind."></textarea></label>
-        <label><span>Why do you want to contribute?</span><textarea name="motivation" required minlength="10" maxlength="2500" rows="4"></textarea></label>
-        <div class="ll-contrib-grid two"><label><span>Relevant strengths / experience <small>(optional)</small></span><textarea name="experience" maxlength="2000" rows="3"></textarea></label><label><span>Availability <small>(optional)</small></span><textarea name="availability" maxlength="500" rows="3" placeholder="For example: around 1–2 hours per week for a month"></textarea></label></div>
+        <label><span>Topic or syllabus code</span><textarea name="topics" required maxlength="1200" rows="2" placeholder="${bio?'e.g. A1.1 Water, B2.1 Membranes, SL or HL':'e.g. Paper 1, IO, a literary work'}"></textarea></label>
+        <label><span>What will you make?</span><textarea name="contribution_idea" required minlength="10" maxlength="3000" rows="3" placeholder="Describe the resource, topic, review or improvement you have in mind."></textarea></label>
+        <label><span>Why will it help students?</span><textarea name="motivation" required minlength="10" maxlength="2500" rows="2" placeholder="Who will benefit and why?"></textarea></label>
+        <details class="cas-optional-fields"><summary>Additional details (optional)</summary><div class="ll-contrib-grid two"><label><span>School <small>(optional)</small></span><input name="school" maxlength="160" autocomplete="organization"/></label><label><span>Country <small>(optional)</small></span><input name="country" maxlength="100" autocomplete="country-name"/></label></div><div class="ll-contrib-grid two"><label><span>Relevant strengths / experience <small>(optional)</small></span><textarea name="experience" maxlength="2000" rows="3"></textarea></label><label><span>Availability <small>(optional)</small></span><textarea name="availability" maxlength="500" rows="3" placeholder="For example: around 1–2 hours per week for a month"></textarea></label></div></details>
 
         <div class="ll-contrib-cas-fields" data-cas-fields>
-          <span class="ll-contrib-form-kicker">CAS planning prompts</span>
-          <p>These prompts help you start with a purposeful experience. You can refine them later with your CAS coordinator.</p>
+          <span class="ll-contrib-form-kicker">Your CAS plan</span>
+          <p>Complete these if you plan to count the contribution toward CAS.</p>
           <label><span>What is your goal?</span><textarea name="cas_goal" maxlength="1800" rows="3" placeholder="What do you want to create or improve, and what do you want to learn?"></textarea></label>
           <label><span>Who could benefit from your contribution?</span><textarea name="cas_impact" maxlength="1800" rows="3" placeholder="Describe the students or community your work is intended to support."></textarea></label>
-          <label><span>How will you know the contribution was successful?</span><textarea name="cas_success" maxlength="1800" rows="3" placeholder="For example: accurate final resource, revision after feedback, publication on LitLab, useful student response…"></textarea></label>
+          <label><span>How will you measure success?</span><textarea name="cas_success" maxlength="1800" rows="3" placeholder="For example: accurate final resource, revision after feedback, publication on IBDPLabs, useful student response…"></textarea></label>
         </div>
 
         <fieldset class="ll-contrib-credit"><legend>If your work is published, how would you like to be credited?</legend><label><input type="radio" name="credit_preference" value="name" checked/>Use my name</label><label><input type="radio" name="credit_preference" value="anonymous"/>Keep my contribution anonymous</label></fieldset>
 
-        <label class="ll-contrib-check"><input type="checkbox" required/><span>I understand that LitLab may review, edit, request revisions, reject or decline to publish submitted work.</span></label>
-        <label class="ll-contrib-check"><input type="checkbox" required/><span>I understand that CAS approval is decided by my school/CAS coordinator, not by LitLab.</span></label>
+        <label class="ll-contrib-check"><input type="checkbox" required/><span>I understand that CASLab reviews work and may request changes or decline publication.</span></label>
+        <label class="ll-contrib-check"><input type="checkbox" required/><span>I understand that CAS approval is decided by my school/CAS coordinator, not by CASLab.</span></label>
         <label class="ll-contrib-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"/></label>
         <p class="ll-contrib-privacy">Only submit information needed for the application. Do not include passwords, student IDs, home addresses, phone numbers or other sensitive personal information.</p>
         <div class="ll-contrib-submit-row"><p id="ll-contributor-status" role="status" aria-live="polite"></p><button type="submit">Submit application</button></div>
