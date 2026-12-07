@@ -80,3 +80,27 @@
 #ll-contributor-root .ll-docx-upload-session-bar span{color:var(--llc-purple,#98631f)!important;font-size:.75rem!important}
 #ll-contributor-root .ll-docx-upload-session-bar b{font-size:.85rem!important}
 #ll-contributor-root .ll-docx-form [type=submit]{background:var(--llc-purple,#98631f)!important;color:#fff!important}
+
+/* A quiet, task-first student workspace, with full review controls preserved. */
+#ll-contributor-root[data-contributor-account-role=student] .ll-contributor-workspace{max-width:1040px!important;margin-inline:auto!important;box-sizing:border-box}
+#ll-contributor-root[data-contributor-account-role=student] .ll-contributor-workspace:has(.cas-simple-dashboard) .ll-workspace-timeline{display:none!important}
+#ll-contributor-root[data-contributor-account-role=student] .ll-contributor-workspace:has(.cas-simple-dashboard)>.ll-workspace-head{display:none!important}
+#ll-contributor-root[data-contributor-account-role=student] .ll-contributor-workspace:has(.cas-simple-dashboard) .ll-workspace-status{padding:12px 16px!important;margin:12px 0!important;box-shadow:none!important}
+#ll-contributor-root[data-contributor-account-role=student] .ll-contributor-workspace:has(.cas-simple-dashboard) .ll-workspace-status h3{font-size:1rem!important;margin:4px 0!important}
+#ll-contributor-root[data-contributor-account-role=student] .ll-contributor-workspace:has(.cas-simple-dashboard) .ll-workspace-status p{font-size:.85rem!important;margin:4px 0!important}
+#ll-contributor-root[data-contributor-account-role=student] .ll-workspace-grid{grid-template-columns:minmax(0,1fr)!important;gap:12px!important}
+#ll-contributor-root[data-contributor-account-role=student] .ll-workspace-grid>.ll-workspace-card{grid-column:1/-1;min-width:0;box-shadow:none!important}
+#ll-contributor-root[data-contributor-account-role=student] .ll-workspace-grid>.ll-workspace-docs{border-color:var(--llc-line)!important}
+#ll-contributor-root[data-contributor-account-role=student] .ll-account-application-launcher.is-locked{display:none!important}
+#ll-contributor-root .ll-contrib-apply{max-width:820px!important;padding-block:24px!important}
+#ll-contributor-root .ll-contrib-apply .ll-contrib-section-head{margin-bottom:16px!important}
+#ll-contributor-root .ll-contrib-apply .ll-contrib-section-head h2{font-size:clamp(1.6rem,3vw,2.2rem)!important}
+#ll-contributor-root .ll-contributor-form{padding:clamp(16px,3vw,26px)!important;border-radius:16px!important;box-shadow:none!important}
+#ll-contributor-root .ll-application-guide{padding:12px 16px!important;margin:0 0 12px!important;border-radius:12px!important;box-shadow:none!important;font-size:.87rem!important}
+#ll-contributor-root .ll-contrib-form-guide{display:none!important}
+#ll-contributor-root .ll-contrib-form-group-label p{display:none!important}
+#ll-contributor-root .ll-contrib-form-group-label{padding:8px 0!important;margin:10px 0!important}
+#ll-contributor-root .ll-contrib-cas-fields{padding:16px!important;margin-block:12px!important;box-shadow:none!important}
+#ll-contributor-root .ll-contrib-cas-fields[hidden]{display:none!important}
+#ll-contributor-root .ll-contrib-form-group-label span{color:var(--llc-purple)!important}
+@media(max-width:600px){#ll-contributor-root .ll-contrib-apply{padding-inline:12px!important}#ll-contributor-root .ll-contributor-form .ll-contrib-grid.two{grid-template-columns:1fr!important}}
