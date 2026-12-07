@@ -6,17 +6,17 @@ type StepKey='rubric'|'feedback'|'decision'|'confirm';
 
 const STEP_COPY:Record<ReviewContext,{rubric:[string,string];feedback:[string,string];decision:[string,string]}>={
   cas:{
-    rubric:['Score the CAS evidence','Review one criterion at a time. Use the evidence you actually saw, not the DP English academic quality.'],
+    rubric:['Score the CAS evidence','Rate the student’s process and evidence.'],
     feedback:['Give useful CAS feedback','Explain what is working, what evidence or reflection is missing, and the exact next steps for the student.'],
-    decision:['Make the CAS decision','Choose whether the CAS evidence needs changes or is ready to move to LitLab admin.']
+    decision:['Make the CAS decision','Request changes or approve the evidence.']
   },
   academic:{
-    rubric:['Score the academic review','Review one academic criterion at a time against the current DOCX version.'],
+    rubric:['Score the academic review','Rate the current resource against these criteria.'],
     feedback:['Give useful academic feedback','Name the strongest features, the most important revisions, and a concise overall academic judgment.'],
-    decision:['Make the academic decision','Choose whether this version needs academic changes or is ready to move to LitLab admin.']
+    decision:['Make the academic decision','Request changes or approve this version.']
   },
   combined:{
-    rubric:['Score both review perspectives','Use each criterion only where you genuinely reviewed both the academic and CAS dimensions.'],
+    rubric:['Score both review perspectives','Rate both academic quality and CAS evidence.'],
     feedback:['Separate the two perspectives clearly','Make it obvious which comments concern academic quality and which concern the CAS process or evidence.'],
     decision:['Make the combined decision','Approve only when you completed both perspectives for this exact version.']
   }
@@ -42,14 +42,16 @@ function ensureSectionHeads(form:HTMLFormElement,ctx:ReviewContext){
     rubric.dataset.reviewStep='rubric';
     let head=rubric.querySelector<HTMLElement>(':scope > .ll-review-section-head');
     if(!head){rubric.insertAdjacentHTML('afterbegin',sectionHead('STEP 1',...copy.rubric));head=rubric.querySelector(':scope > .ll-review-section-head')}
-    else head.outerHTML=sectionHead('STEP 1',...copy.rubric);
+    else if(head.dataset.copyContext!==ctx)head.outerHTML=sectionHead('STEP 1',...copy.rubric);
+    const rubricHead=rubric.querySelector<HTMLElement>(':scope > .ll-review-section-head');if(rubricHead)rubricHead.dataset.copyContext=ctx;
   }
   const feedback=form.querySelector<HTMLElement>('.ll-role-feedback-sections');
   if(feedback){
     feedback.dataset.reviewStep='feedback';
     let head=feedback.querySelector<HTMLElement>(':scope > .ll-review-section-head');
     if(!head){feedback.insertAdjacentHTML('afterbegin',sectionHead('STEP 2',...copy.feedback));head=feedback.querySelector(':scope > .ll-review-section-head')}
-    else head.outerHTML=sectionHead('STEP 2',...copy.feedback);
+    else if(head.dataset.copyContext!==ctx)head.outerHTML=sectionHead('STEP 2',...copy.feedback);
+    const feedbackHead=feedback.querySelector<HTMLElement>(':scope > .ll-review-section-head');if(feedbackHead)feedbackHead.dataset.copyContext=ctx;
   }
   const summary=form.querySelector<HTMLTextAreaElement>('textarea[name="summary"]')?.closest<HTMLLabelElement>('label');
   if(summary){summary.classList.add('ll-review-summary-card');summary.dataset.reviewFeedbackSummary='true'}
@@ -59,7 +61,7 @@ function ensureSectionHeads(form:HTMLFormElement,ctx:ReviewContext){
     let head=decision.previousElementSibling as HTMLElement|null;
     if(!head?.matches('[data-review-decision-head]')){
       decision.insertAdjacentHTML('beforebegin',`<div class="ll-review-decision-head" data-review-decision-head>${sectionHead('STEP 3',...copy.decision)}</div>`);
-    }else head.innerHTML=sectionHead('STEP 3',...copy.decision);
+    }else if(head.dataset.copyContext!==ctx){head.innerHTML=sectionHead('STEP 3',...copy.decision);head.dataset.copyContext=ctx;}
   }
   const declaration=form.querySelector<HTMLElement>('[data-role-specific-declaration]');
   if(declaration)declaration.dataset.reviewStep='confirm';
@@ -99,7 +101,7 @@ function enhance(form:HTMLFormElement){
   const ctx=getContext(form);
   form.classList.add('ll-review-experience');
   form.dataset.reviewExperienceContext=ctx;
-  ensureNav(form);
+  form.querySelector('[data-review-step-nav]')?.remove();
   ensureSectionHeads(form,ctx);
   updateProgress(form);
 }
