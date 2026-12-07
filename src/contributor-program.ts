@@ -55,26 +55,19 @@ function pageMarkup(){
       </div>
     </section>
 
-    <section class="ll-contrib-section ll-contrib-cas" id="contribute-cas">
-      <div class="ll-contrib-section-head"><span>For DP students</span><h2>A clearer CAS pathway.</h2><p>LitLab gives students a structured way to plan, document and reflect on a real contribution instead of simply asking for “CAS hours.”</p></div>
-      <div class="ll-contrib-steps">
-        <article><b>01</b><h3>Discuss it first</h3><p>Share the idea with your CAS coordinator and confirm how your school wants the experience documented.</p></article>
-        <article><b>02</b><h3>Set a real goal</h3><p>Define what you want to create, who it will help and what success should look like.</p></article>
-        <article><b>03</b><h3>Contribute</h3><p>Research, write, revise and respond to LitLab feedback until the contribution is ready to publish.</p></article>
-        <article><b>04</b><h3>Keep evidence</h3><p>Save drafts, source notes, feedback, dates and approved final work. Log only time you genuinely worked.</p></article>
-        <article><b>05</b><h3>Reflect</h3><p>Record what you learned, challenges you faced, decisions you made and how your work supported others.</p></article>
-        <article><b>06</b><h3>Get recognised</h3><p>After approved work is completed, LitLab can issue a contributor certificate describing the verified contribution.</p></article>
+    <section class="ll-contrib-section ll-contrib-cas cas-shared-pathway" id="contribute-cas">
+      <div class="ll-contrib-section-head"><span>CASLab · ${lab}</span><h2>How contributions work</h2><p>The same three steps for English and Biology.</p></div>
+      <div class="ll-contrib-steps cas-shared-steps">
+        <article><b>01</b><h3>Start a contribution</h3><p>Tell us what you want to create. If this is for CAS, agree your plan with your school coordinator.</p></article>
+        <article><b>02</b><h3>Create and submit</h3><p>Follow your approved project brief and submit your original work. Your uploads and feedback are saved automatically.</p></article>
+        <article><b>03</b><h3>Review and complete</h3><p>Respond to reviewer feedback. The IBDPLabs team confirms completion after the required reviews.</p></article>
       </div>
-      <div class="ll-contrib-cas-kit">
-        <div><span>CAS evidence checklist</span><h3>What we recommend you keep</h3></div>
-        <ul><li>Your original goal and contribution plan</li><li>Research notes and reliable sources used</li><li>Drafts showing development over time</li><li>Feedback and revisions</li><li>Your published or approved final contribution</li><li>Personal reflection entries</li><li>A truthful record of dates/time spent</li><li>LitLab contributor certificate after completion</li></ul>
-      </div>
-      <p class="ll-contrib-cas-note">CAS requirements vary by school. A LitLab certificate confirms a contribution to LitLab; it is not an IB certificate and does not guarantee CAS approval.</p>
+      <details class="cas-pathway-record"><summary>What about CAS evidence and recognition?</summary><p>Your workspace keeps submissions, revisions and reviews. Add personal reflections and actual time worked only when useful for your school record. IBDPLabs can issue a contribution certificate after verified completion.</p><p>Your school decides CAS recognition. An IBDPLabs certificate is not an IB certificate or a guarantee of CAS approval.</p></details>
     </section>
 
     <section class="ll-contrib-section ll-contrib-certificate">
-      <div><span class="ll-contrib-kicker">Contributor recognition</span><h2>Complete approved work and receive a certificate.</h2><p>The certificate can include the contributor’s name, role, contribution title/topic, completion date and a description of the work verified by LitLab. Verified time may only be included when LitLab can reasonably confirm it.</p></div>
-      <div class="ll-contrib-cert-preview"><span>LITLAB</span><small>Certificate of Contribution</small><h3>Student Name</h3><p>Recognised for contributing educational content to LitLab and supporting IB learners.</p><b>Verified contribution • Date</b></div>
+      <div><span class="ll-contrib-kicker">Contributor recognition</span><h2>Recognition for verified work</h2><p>After final approval, the IBDPLabs team can issue a certificate describing your contribution. Time is included only when it can be verified.</p></div>
+      <div class="ll-contrib-cert-preview"><span>IBDPLABS</span><small>Certificate of Contribution</small><h3>Student Name</h3><p>Recognised for supporting IB learners through an IBDPLabs contribution.</p><b>Verified contribution • Date</b></div>
     </section>
 
     <section class="ll-contrib-section ll-contrib-apply" id="contribute-apply">
@@ -176,7 +169,7 @@ async function submitApplication(form:HTMLFormElement){
     const response=await fetch(`${SUPABASE_URL}/rest/v1/litlab_contributor_applications`,{method:'POST',headers:headers(),body:JSON.stringify(payload)});
     if(!response.ok)throw new Error(`Contributor application failed (${response.status})`);
     localStorage.setItem(cooldownKey,String(Date.now()));
-    form.innerHTML=`<div class="ll-contrib-thanks"><span>✓</span><h3>Application received.</h3><p>Thanks, ${esc(payload.full_name)}. The LitLab team will review your application and the contribution you proposed. If it looks like a good fit, we can contact you using the email you provided.</p><p class="ll-contrib-thanks-note">If you plan to use this as CAS, speak with your CAS coordinator before beginning and keep your own evidence and reflections as you work.</p><button type="button" data-contrib-home>Back to IBDPLabs</button></div>`;
+    form.innerHTML=`<div class="ll-contrib-thanks"><span>✓</span><h3>Application received.</h3><p>Thanks, ${esc(payload.full_name)}. The IBDPLabs team will review your application and the contribution you proposed. If it looks like a good fit, we can contact you using the email you provided.</p><p class="ll-contrib-thanks-note">If you plan to use this as CAS, speak with your CAS coordinator before beginning and keep your own evidence and reflections as you work.</p><button type="button" data-contrib-home>Back to IBDPLabs</button></div>`;
     form.querySelector('[data-contrib-home]')?.addEventListener('click',goHome);
   }catch(error){
     console.error(error);
