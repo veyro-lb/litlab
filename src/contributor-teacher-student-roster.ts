@@ -26,11 +26,11 @@ function assignmentState(a:Assignment):StudentState{
     return {key:'waiting-doc',label:'Waiting for evidence',detail:'The student has not submitted review-ready Promotion evidence yet. No supervisor action is needed.',action:false};
   }
   if(a.status==='completed')return {key:'complete',label:'Complete',detail:'This student contribution is complete. Your saved review remains attached to their record.',action:false};
-  const docs=a.documents||[];const reviews=a.reviews||[];const latestDoc=docs[0];const latestReview=reviews[0];
+  const docs=a.documents||[];const reviews=a.reviews||[];const latestDoc=docs.slice().sort((a,b)=>timestamp(b.created_at)-timestamp(a.created_at))[0];const latestReview=reviews.slice().sort((a,b)=>timestamp(b.created_at)-timestamp(a.created_at))[0];
   if(!latestDoc)return {key:'waiting-doc',label:'Waiting for DOCX',detail:'The student has not submitted a DOCX yet. No teacher action is needed.',action:false};
-  if(!latestReview||timestamp(latestDoc.created_at)>timestamp(latestReview.created_at))return {key:'needs-review',label:'Needs review',detail:'A current student DOCX is ready. Open it, complete the rubric and send a clear decision.',action:true};
+  if(!latestReview||timestamp(latestDoc.created_at)>timestamp(latestReview.created_at))return {key:'needs-review',label:'Needs review',detail:'Open the latest work and submit your review.',action:true};
   if(latestReview.recommendation==='request_changes')return {key:'waiting-revision',label:'Waiting for revision',detail:'You requested changes. Wait for the student to upload a revised DOCX.',action:false};
-  if(latestReview.recommendation==='approve')return {key:'sent-admin',label:'Sent to LitLab',detail:'You approved the current DOCX. LitLab admin now owns the next decision.',action:false};
+  if(latestReview.recommendation==='approve')return {key:'sent-admin',label:'Sent to LitLab',detail:'Approved. The final decision is with CASLab.',action:false};
   return {key:'reviewed',label:'Reviewed',detail:'Your latest review has been saved.',action:false};
 }
 function initialSelected(){
@@ -46,7 +46,7 @@ function stateCounts(){
 function rosterMarkup(){
   const counts=stateCounts();
   const search=assignments.length>4?'<label class="ll-teacher-roster-search"><span>Find student</span><input type="search" data-teacher-student-search placeholder="Search name or topic…" autocomplete="off"/></label>':'';
-  return `<div class="ll-teacher-roster-head"><span>MY STUDENTS</span><h2>Choose a student to review</h2><p>You can mentor more than one student. Select a student here and LitLab will show only that student’s current work and review controls.</p></div><div class="ll-teacher-roster-counts"><span><b>${assignments.length}</b> assigned</span><span class="${counts.action?'is-action':''}"><b>${counts.action}</b> need review</span><span><b>${counts.waiting}</b> waiting</span></div>${search}<div class="ll-teacher-roster-list" role="list">${assignments.map(a=>{const state=assignmentState(a);const active=a.application_id===selectedStudentId;const topic=a.topics||a.contribution_type||'LitLab contribution';const initial=(a.student_name||'?').trim().charAt(0).toUpperCase();return `<button type="button" role="listitem" data-teacher-student-select="${esc(a.application_id)}" data-student-search="${esc(`${a.student_name} ${topic}`.toLowerCase())}" class="${active?'is-selected':''}" aria-current="${active?'true':'false'}"><i>${esc(initial)}</i><span><b>${esc(a.student_name||'Student')}</b><small>${esc(topic)}</small></span><em class="is-${state.key}">${esc(state.label)}</em></button>`}).join('')}</div><p class="ll-teacher-roster-empty" data-teacher-roster-empty hidden>No students match that search.</p>`;
+  return `<div class="ll-teacher-roster-head"><span>MY STUDENTS</span><h2>Choose a student to review</h2><p>Select a student to view their work and feedback.</p></div><div class="ll-teacher-roster-counts"><span><b>${assignments.length}</b> assigned</span><span class="${counts.action?'is-action':''}"><b>${counts.action}</b> need review</span><span><b>${counts.waiting}</b> waiting</span></div>${search}<div class="ll-teacher-roster-list" role="list">${assignments.map(a=>{const state=assignmentState(a);const active=a.application_id===selectedStudentId;const topic=a.topics||a.contribution_type||'LitLab contribution';const initial=(a.student_name||'?').trim().charAt(0).toUpperCase();return `<button type="button" role="listitem" data-teacher-student-select="${esc(a.application_id)}" data-student-search="${esc(`${a.student_name} ${topic}`.toLowerCase())}" class="${active?'is-selected':''}" aria-current="${active?'true':'false'}"><i>${esc(initial)}</i><span><b>${esc(a.student_name||'Student')}</b><small>${esc(topic)}</small></span><em class="is-${state.key}">${esc(state.label)}</em></button>`}).join('')}</div><p class="ll-teacher-roster-empty" data-teacher-roster-empty hidden>No students match that search.</p>`;
 }
 function selectedHeaderMarkup(a:Assignment){
   const state=assignmentState(a);const topic=a.topics||a.contribution_type||'LitLab contribution';
@@ -69,7 +69,7 @@ function decorateCard(card:HTMLElement,a:Assignment,active:boolean){
     if(index===0&&!badge){badge=document.createElement('strong');badge.dataset.currentDocxBadge='true';badge.className='ll-current-docx-badge';badge.textContent='CURRENT DOCX';button.appendChild(badge)}
     if(index>0)badge?.remove();
   });
-  const form=card.querySelector<HTMLFormElement>('form[data-teacher-review],form.ll-review-form');
+  const form=card.querySelector<HTMLFormElement>('form[data-teacher-review],form[data-role-aware-review],form.ll-review-form');
   if(form)form.hidden=!state.action;
   let notice=card.querySelector<HTMLElement>('[data-teacher-student-state-note]');
   if(!state.action){
