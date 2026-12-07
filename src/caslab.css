@@ -106,3 +106,42 @@
   .cas-grid { grid-template-columns: minmax(0, 1fr); }
   .cas-actions a { flex: 1 1 100%; }
 }
+
+/* CASLab public landing: compact editorial hero, distinct pathways, useful process. */
+#main>.caslab-hub{max-width:1100px;padding-top:24px}
+.caslab-hub .cas-landing-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(180px,290px);align-items:center;gap:24px;padding:clamp(22px,4vw,36px);margin:0 0 26px;border-radius:24px;border:1px solid color-mix(in srgb,var(--cas-accent) 20%,var(--line));background:linear-gradient(125deg,var(--cas-tint),var(--surface));overflow:hidden}
+.cas-landing-copy{min-width:0}
+.cas-landing-copy .cas-kicker{display:inline-flex;align-items:center;gap:7px;font-size:.78rem;letter-spacing:.045em;font-weight:800}
+.cas-landing-copy h1{font-size:clamp(2rem,4.5vw,3.1rem);letter-spacing:-.045em;line-height:1.08;margin:12px 0 10px;color:var(--ink)}
+.cas-landing-copy h1 em{font-style:normal;color:var(--cas-accent)}
+.cas-landing-copy>p{font-size:1rem;line-height:1.55;margin:0;max-width:56ch;color:var(--muted)}
+.cas-hero-illustration{color:var(--cas-accent);width:100%;max-width:290px;justify-self:center}
+.cas-hero-illustration svg{display:block;width:100%;height:auto}
+.cas-landing-hero .cas-actions .cas-primary{gap:10px}
+.cas-pathway-section>h2,.caslab-hub .cas-section>h2{font-size:1.25rem;letter-spacing:-.02em;margin:0 0 12px}
+.caslab-hub .cas-pathways{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;text-align:left}
+.caslab-hub .cas-path-card{--path:#6543a7;--path-tint:#f1eafb;--path-ink:#4c2e83;display:flex;flex-direction:column;min-width:0;padding:22px;border:1px solid color-mix(in srgb,var(--path) 26%,var(--line));border-top:4px solid var(--path);border-radius:20px;background:var(--surface);color:var(--ink);box-sizing:border-box;gap:9px}
+.caslab-hub .cas-path-card[data-lab=biology]{--path:#20724d;--path-tint:#e5f3eb;--path-ink:#164f37}
+.cas-path-card-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.cas-path-icon{display:grid;place-items:center;width:54px;height:54px;border-radius:16px;background:var(--path-tint);color:var(--path-ink)}
+.cas-path-lab{color:var(--path-ink);font-size:.8rem;font-weight:800}
+.cas-path-card h3{font-size:1.65rem;letter-spacing:-.025em;margin:4px 0 0}
+.cas-path-card>p{font-size:.92rem;line-height:1.5;margin:0;color:var(--muted)}
+.cas-path-examples{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 12px;flex:1;align-content:flex-start}
+.cas-path-examples>span{border-radius:7px;background:var(--path-tint);color:var(--path-ink);padding:5px 8px;font-size:.73rem;font-weight:700}
+.caslab-hub .cas-path-card .labs-primary{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:46px;padding:11px 14px;background:var(--path);color:white;border-radius:11px;font-size:.95rem;font-weight:800;text-decoration:none}
+.caslab-hub .cas-steps{grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.caslab-hub .cas-steps li{padding:16px;min-width:0;align-items:flex-start;box-shadow:none}
+.caslab-hub .cas-steps .cas-step-number{width:32px;height:32px}
+.caslab-hub .cas-steps h3{font-size:.94rem}
+.caslab-hub .cas-steps p{font-size:.82rem}
+.cas-mentor-note{display:flex;align-items:center;gap:14px;border:1px solid var(--line);border-radius:14px;padding:15px;background:var(--surface)}
+.cas-mentor-note>svg{flex:none;color:var(--cas-accent)}
+.cas-mentor-note strong{font-size:.95rem}
+.cas-mentor-note p{margin:3px 0 0;font-size:.85rem;color:var(--muted);line-height:1.5}
+.cas-recognition-note{font-size:.82rem;color:var(--muted);margin:16px 0}
+.caslab-hub .cas-footer a{font-size:.85rem}
+[data-theme=dark] .caslab-hub .cas-path-card{--path:#7651b7;--path-tint:#382952;--path-ink:#e6d6ff}
+[data-theme=dark] .caslab-hub .cas-path-card[data-lab=biology]{--path:#216e50;--path-tint:#204433;--path-ink:#c8f4d9}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.caslab-hub .cas-path-card{transition:transform 180ms ease,box-shadow 180ms ease}.caslab-hub .cas-path-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px color-mix(in srgb,var(--path) 12%,transparent)}.cas-path-card a:hover{filter:brightness(.94)}}
+@media(max-width:720px){.caslab-hub .cas-landing-hero{grid-template-columns:1fr;gap:10px;padding:22px}.cas-hero-illustration{max-width:170px;grid-row:1;justify-self:start}.caslab-hub .cas-steps{grid-template-columns:1fr}.caslab-hub .cas-pathways{grid-template-columns:1fr}.caslab-hub .cas-path-card{padding:18px}.caslab-hub .cas-landing-copy h1{font-size:2rem}}
