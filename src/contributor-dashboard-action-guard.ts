@@ -36,6 +36,8 @@ function mappedGuideKey(key:string){return ({documents:'submission',certificate:
 function targetFor(key:string){
   const workspace=host();if(!workspace)return null;
   if(key==='overview')return firstVisible<HTMLElement>('[data-dashboard-overview]',workspace);
+  if(key==='orientation')return firstVisible<HTMLElement>('[data-v3-standard]',workspace);
+  if(key==='project')return firstVisible<HTMLElement>('.ll-workspace-brief,.ll-workspace-wait',workspace);
   if(key==='journey')return firstVisible<HTMLElement>('[data-v3-journey],.ll-v3-journey',workspace);
   if(key==='tasks')return firstVisible<HTMLElement>('.ll-task-list',workspace)?.closest<HTMLElement>('.ll-workspace-card')||null;
   if(key==='documents')return firstVisible<HTMLElement>('[data-promotion-submission-page],.ll-workspace-docs',workspace)||cardByLabel('CURRENT DOCUMENT');
