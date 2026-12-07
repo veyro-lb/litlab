@@ -73,7 +73,7 @@ function renderApplicationGuide(){
   const guide=document.createElement('div');
   guide.dataset.contributorApplicationGuide='true';
   guide.className='ll-application-guide';
-  guide.innerHTML=`<div><span>BEFORE YOU APPLY</span><h3>One application. A clear workspace after approval.</h3><p>Students apply to create or improve academic resources. Teachers apply to review or mentor. If accepted, LitLab gives you a project brief, tasks, private chat and a Word-document submission area.</p></div><div class="ll-application-guide-grid"><article><b>For students</b><p>Tell us what you want to create, the DP area you know, your goal and whether you may use the experience for CAS.</p></article><article><b>For teachers</b><p>Tell us what you teach and how you can review or mentor. Accepted teachers can be assigned student work inside a separate review workspace.</p></article><article><b>Document format</b><p>Contribution drafts are submitted as Microsoft Word <strong>.docx</strong> files only. LitLab does not accept copied official IB papers or mark schemes.</p></article></div>`;
+  guide.innerHTML='<p style="margin:0"><strong>Before you apply:</strong> Choose one focused idea. Wait for approval before creating your resource.</p>';
   form.before(guide);
 }
 
@@ -147,7 +147,7 @@ function teacherAssignmentsMarkup(){
 }
 
 function appMarkup(app:Workspace){
-  const callout=app.status==='new'?'LitLab is reviewing your application. Do not start a full contribution until you receive a brief or revision request.':app.status==='reviewing'?'LitLab needs more information or changes. Check revision requests and live chat before uploading a new DOCX.':app.status==='accepted'?'Your application is accepted. Follow the brief and current tasks, then submit your work as a DOCX.':app.status==='declined'?'This application was not accepted. Your application and any LitLab feedback remain in your account.':'This contribution is completed and preserved as part of your LitLab record.';
+  const callout=app.status==='new'?'Your application is being reviewed. Wait for your project brief.':app.status==='reviewing'?'Check Feedback for the requested changes.':app.status==='accepted'?'Accepted. Follow your project brief, then submit your work.':app.status==='declined'?'This application was not accepted. Your application and any LitLab feedback remain in your account.':'Completed. Your work and feedback remain saved.';
   return `${appTabs()}<div class="ll-workspace-status ${esc(app.status)}"><div><span>${esc(statusLabel(app.status))}</span><h3>${esc(app.topics||label(app.contribution_type))}</h3><p>${esc(callout)}</p></div><button type="button" data-chat-open data-chat-mode="user" data-application-id="${esc(app.id)}" data-chat-title="${esc(app.topics||'Contributor conversation')}">Messages</button></div>${timeline(app)}<div class="ll-workspace-grid">${briefMarkup(app)}${tasksMarkup(app)}${revisionsMarkup(app)}${documentsMarkup(app)}${templatesMarkup(app)}${casMarkup(app)}${recognitionMarkup(app)}</div>`;
 }
 
