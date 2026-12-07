@@ -66,3 +66,17 @@
 #ll-contributor-root .ll-contributor-workspace .ll-quality-check{padding:12px!important;margin:12px 0!important;gap:6px!important}
 #ll-contributor-root .ll-contributor-workspace .ll-docx-submit p{font-size:.8rem;line-height:1.5}
 #ll-contributor-root .cas-simple-dashboard button[data-dashboard-jump]:hover{border-color:var(--llc-purple,#98631f)!important}
+
+/* Compact optional form details and usable upload controls. */
+#ll-contributor-root .cas-optional-fields{border:1px solid var(--llc-line,var(--line,#ddd));border-radius:12px;margin:12px 0 18px;padding:12px 14px}
+#ll-contributor-root .cas-optional-fields summary{font-size:.9rem;font-weight:750;cursor:pointer;color:var(--llc-purple)}
+#ll-contributor-root .cas-optional-fields[open] summary{margin-bottom:16px}
+#ll-contributor-root .cas-optional-fields .ll-contrib-grid:last-child{margin-bottom:0}
+#ll-contributor-root .cas-upload-instruction{font-size:.85rem;line-height:1.45;margin:6px 0 0;color:var(--muted,#657066)}
+#ll-contributor-root .ll-docx-upload-session{scroll-margin-top:150px}
+#ll-contributor-root .ll-docx-form input[type=file]{box-sizing:border-box;max-width:100%;width:100%;padding:12px;border:1px dashed var(--llc-line,#bac8bf);border-radius:12px;background:var(--surface,#fff);cursor:pointer}
+#ll-contributor-root .ll-docx-form input[type=file]::file-selector-button{border:0;border-radius:8px;background:var(--llc-purple,#98631f);color:white;font:inherit;font-weight:700;padding:9px 12px;margin-right:12px;cursor:pointer}
+#ll-contributor-root .ll-docx-form [data-upload-state]{font-size:.85rem!important;line-height:1.5!important;overflow-wrap:anywhere}
+#ll-contributor-root .ll-docx-upload-session-bar span{color:var(--llc-purple,#98631f)!important;font-size:.75rem!important}
+#ll-contributor-root .ll-docx-upload-session-bar b{font-size:.85rem!important}
+#ll-contributor-root .ll-docx-form [type=submit]{background:var(--llc-purple,#98631f)!important;color:#fff!important}
