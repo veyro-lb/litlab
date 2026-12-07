@@ -38,13 +38,13 @@ function decorate(modal:HTMLElement){
   const dialog=modal.querySelector<HTMLElement>('.ll-reviewer-specialization-dialog');if(!dialog)return;
   const lock=dialog.querySelector<HTMLElement>('.ll-reviewer-specialization-lock');
   if(lock){
-    lock.innerHTML='<b>Important — this choice cannot be changed after confirmation.</b><span>Select the reviewer role you actually hold. Nothing is saved when you select a card. Review your selection, then press Confirm & continue. If a confirmed role is ever wrong, you will need to contact LitLab.</span>';
+    lock.innerHTML='<b>Choose your actual role.</b><span>Your choice is saved when you confirm. Contact CASLab if it needs correcting.</span>';
   }
   const status=statusNode(modal);
   const actions=document.createElement('div');
   actions.className='ll-reviewer-specialization-confirm-actions';
   actions.dataset.reviewerSpecializationConfirmActions='true';
-  actions.innerHTML='<div><b data-reviewer-selection-summary>No role selected yet</b><small>Select one option above. You can change the selection freely until you confirm.</small></div><button type="button" data-confirm-reviewer-specialization disabled>Confirm & continue</button>';
+  actions.innerHTML='<div><b data-reviewer-selection-summary>No role selected yet</b><small>Confirm when ready.</small></div><button type="button" data-confirm-reviewer-specialization disabled>Confirm & continue</button>';
   if(status)status.before(actions);else dialog.appendChild(actions);
   modal.querySelectorAll<HTMLButtonElement>('[data-set-reviewer-specialization]').forEach(button=>{button.setAttribute('aria-pressed','false');button.removeAttribute('aria-current')});
 }
@@ -60,7 +60,7 @@ function select(modal:HTMLElement,value:ReviewerSpecialization){
   });
   const summary=modal.querySelector<HTMLElement>('[data-reviewer-selection-summary]');if(summary)summary.textContent=`Selected: ${NAMES[value]}`;
   const confirm=confirmButton(modal);if(confirm){confirm.disabled=false;confirm.textContent='Confirm & continue'}
-  const status=statusNode(modal);if(status){status.textContent='Selection only — nothing has been saved yet.';status.dataset.state='ready'}
+  const status=statusNode(modal);if(status){status.textContent='';status.dataset.state='ready'}
 }
 
 async function confirm(modal:HTMLElement){
