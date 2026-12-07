@@ -28,3 +28,28 @@
 [data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=biology]{--llc-ink:#e0f3e7;--llc-card:#172b22;--llc-bg:#10241a;--llc-line:#365746;--llc-purple:#83d4a5;--llc-soft:#203e2e;background:#10241a;color:#e0f3e7}
 [data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=biology] .cas-portal-intro{background:#203e2e;border-color:#365746}
 [data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=biology] :is(.ll-contrib-kicker,.ll-contrib-section-head>span,.ll-contrib-form-kicker,.ll-dashboard-card-label){color:#83d4a5!important}
+
+/* Simplified contributor navigation and outreach hand-in. */
+#ll-contributor-root .ll-contributor-toc-links:has(.cas-more-nav){display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;overflow:visible!important}
+#ll-contributor-root .cas-more-nav{flex:0 1 auto;min-width:0}
+#ll-contributor-root .cas-more-nav summary{cursor:pointer;padding:9px 12px;border-radius:10px;font-weight:750;font-size:.85rem;white-space:nowrap}
+#ll-contributor-root .cas-more-nav>div{display:flex;flex-wrap:wrap;gap:5px;padding:6px 0}
+#ll-contributor-root .cas-more-nav[open]{flex:1 1 100%}
+#ll-contributor-root .ll-promotion-submission-page{--cas-accent:#98631f;--cas-soft:#fcf0df;--cas-border:#e2d1b6;background:var(--llc-card,#fff)!important;border-color:var(--cas-border)!important;box-shadow:none!important;scroll-margin-top:160px}
+#ll-contributor-root [data-cas-subject=biology] .ll-promotion-submission-page{--cas-accent:#20724d;--cas-soft:#e5f3eb;--cas-border:#c4dfcf}
+#ll-contributor-root .ll-promotion-submission-page .ll-promo-submit-hero{display:block!important;padding:20px 24px!important;background:var(--cas-soft)!important}
+#ll-contributor-root .ll-promotion-submission-page .ll-promo-submit-hero h2{font-size:1.6rem!important;margin:6px 0!important}
+#ll-contributor-root .ll-promotion-submission-page .ll-promo-submit-hero p{font-size:.9rem!important;line-height:1.5}
+#ll-contributor-root .ll-promotion-submission-page .ll-promo-submit-form{margin:16px 24px!important;padding:0!important;border:0!important;box-shadow:none!important;background:transparent!important}
+#ll-contributor-root .ll-promotion-submission-page .ll-promo-form-head{margin:0 0 14px}
+#ll-contributor-root .ll-promotion-submission-page .ll-promo-form-head h3{font-size:1.15rem!important}
+#ll-contributor-root .ll-promotion-submission-page .ll-promo-mode span{padding:10px 12px!important;min-height:0!important}
+#ll-contributor-root .ll-promotion-submission-page .ll-promo-mode input:checked+span{background:var(--cas-soft)!important;border-color:var(--cas-accent)!important;box-shadow:none!important}
+#ll-contributor-root .ll-promotion-submission-page :is(.ll-promo-mode b,.ll-promo-mode small,.ll-promo-submit-hero>div>span,.ll-promo-saved>div>span,.ll-promo-link span b,.ll-promo-drop em){color:var(--cas-accent)!important}
+#ll-contributor-root .ll-promotion-submission-page .ll-promo-drop{background:var(--cas-soft)!important;border-color:var(--cas-border)!important;min-height:100px!important}
+#ll-contributor-root .ll-promotion-submission-page .ll-promo-submit-action{background:var(--cas-soft)!important;color:var(--llc-ink,#14221a)!important;padding:12px 14px!important}
+#ll-contributor-root .ll-promotion-submission-page .ll-promo-submit-action span{color:var(--llc-ink,#14221a)!important}
+#ll-contributor-root .ll-promotion-submission-page .ll-promo-submit-action button{background:var(--cas-accent)!important;box-shadow:none!important}
+#ll-contributor-root .ll-promotion-submission-page .ll-promo-saved{padding:20px 24px!important;background:transparent!important}
+#ll-contributor-root .ll-promotion-submission-page :is(input,select,textarea):focus{border-color:var(--cas-accent)!important;box-shadow:none!important}
+@media(max-width:620px){#ll-contributor-root .ll-promotion-submission-page .ll-promo-submit-form{margin:14px!important}#ll-contributor-root .ll-promotion-submission-page :is(.ll-promo-submit-hero,.ll-promo-saved){padding:16px!important}}
