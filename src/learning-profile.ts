@@ -179,7 +179,7 @@ function dashboardAction(kind:string){
 
 function createDashboard(){
   if(route()!=='litlab'||document.querySelector('.my-litlab-dashboard'))return;
-  const quick=document.querySelector<HTMLElement>('.quick-strip')?.closest<HTMLElement>('.section');
+  const quick=document.querySelector<HTMLElement>('[data-learning-dashboard-slot]');
   if(!quick)return;
 
   const guides=guideProgress();
@@ -226,7 +226,7 @@ function createDashboard(){
       </article>
     </div>`;
   section.querySelectorAll<HTMLButtonElement>('[data-dashboard-action]').forEach(button=>button.addEventListener('click',()=>dashboardAction(button.dataset.dashboardAction||'skills')));
-  quick.insertAdjacentElement('afterend',section);
+  quick.append(section);
 }
 
 function clinicTarget(){
