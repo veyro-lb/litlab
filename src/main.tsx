@@ -62,10 +62,10 @@ function App(){
    </div>
   </header>
   <div className="subject-bar" data-subject={biology?'biology':'english'}>
-   <a className="workspace-home-link" href="#home"><HomeIcon size={16}/> All subjects</a><div className="workspace-identity" data-lab={shared?'hub':biology?'biology':'english'}>{shared?<HomeIcon size={20}/>:biology?<FlaskConical size={20}/>:<BookOpen size={20}/>}<span><strong>{shared?'IBDPLabs':biology?'BioLab':'LitLab'}</strong><small>{shared?'Choose your study space':biology?'IB Biology SL & HL':'IB English A'}</small></span></div>
-   <nav className="subject-navigation" aria-label="Switch between LitLab and BioLab">
-    <a href="#litlab" aria-current={!biology&&!shared?'page':undefined} aria-label="LitLab — English"><BookOpen size={17} aria-hidden="true"/><span>LitLab</span></a>
-    <a href="#biology" aria-current={biology?'page':undefined} aria-label="BioLab — Biology"><FlaskConical size={17} aria-hidden="true"/><span>BioLab</span></a>
+   <a className="workspace-home-link" href="#home" aria-current={page==='home'?'page':undefined}><HomeIcon size={16}/> All subjects</a>
+   <nav className="subject-navigation" aria-label="Study spaces">
+    <a href="#litlab" aria-current={!biology&&!shared?'page':undefined} aria-label="LitLab — IB English A"><BookOpen size={17} aria-hidden="true"/><span>LitLab{!biology&&!shared&&<small>IB English A</small>}</span></a>
+    <a href="#biology" aria-current={biology?'page':undefined} aria-label="BioLab — IB Biology SL & HL"><FlaskConical size={17} aria-hidden="true"/><span>BioLab{biology&&<small>IB Biology SL &amp; HL</small>}</span></a>
    </nav>
   </div>
   <FirstVisitGuide page={page} go={go}/>
