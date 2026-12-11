@@ -99,7 +99,7 @@ function pageMarkup(){
         <label class="ll-contrib-check"><input type="checkbox" required/><span>I understand that CASLab reviews work and may request changes or decline publication.</span></label>
         <label class="ll-contrib-check"><input type="checkbox" required/><span>I understand that CAS approval is decided by my school/CAS coordinator, not by CASLab.</span></label>
         <label class="ll-contrib-honeypot" aria-hidden="true">Website<input name="website" tabindex="-1" autocomplete="off"/></label>
-        <p class="ll-contrib-privacy">Do not include private student information.</p>
+        <p class="ll-contrib-privacy">Do not include private student information. Before applying, read the <a href="/#contributor-agreement" target="_blank" rel="noopener noreferrer">Contributor Agreement</a> and <a href="/#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p>
         <div class="ll-contrib-submit-row"><p id="ll-contributor-status" role="status" aria-live="polite"></p><button type="submit">Submit application</button></div>
       </form>
     </section>
