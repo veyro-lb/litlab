@@ -89,7 +89,7 @@ function Home({go}:{go:Go}){
  const labs=[
   {name:'LitLab',subject:'IB English A',description:'Literary analysis, book guides and exam preparation.',route:'litlab',cta:'Study English',shortcut:'Browse book guides',shortcutRoute:'books',Icon:BookOpen,kind:'english'},
   {name:'BioLab',subject:'IB Biology SL & HL',description:'Lessons, diagrams, flashcards and exam practice.',route:'biology',cta:'Study Biology',shortcut:'Browse cheat sheets',shortcutRoute:'biology?resource=cheat-sheets',Icon:FlaskConical,kind:'biology'},
-  {name:'CASLab',subject:'Creativity, Activity, Service',description:'Create, collaborate and contribute to the IB student community.',route:'caslab',cta:'Explore CASLab',shortcut:'How to contribute',shortcutRoute:'caslab#cas-steps',Icon:HeartHandshake,kind:'cas'}
+  {name:'CASLab',subject:'Creativity, Activity, Service',description:'Create, collaborate and contribute to the IB student community.',route:'caslab',cta:'Become a contributor',shortcut:'How to contribute',shortcutRoute:'caslab#cas-steps',Icon:HeartHandshake,kind:'cas'}
  ];
  return <div className="labs-hub">
   <section className="labs-welcome" aria-labelledby="labs-welcome-title">
