@@ -1,3 +1,4 @@
+import {teacherAccess} from './contributor-teacher-access';
 import {showStudentWorkspaceTab} from './contributor-student-workspace';
 import {contributionsForSubject} from './contributor-subject';
 import './contributor-chat.css';
@@ -299,6 +300,8 @@ function mountShortcut(){
   button.dataset.contributorShortcut='true';
   button.addEventListener('click',()=>{
     if(showStudentWorkspaceTab('work',true))return;
+    const workspace=document.querySelector<HTMLElement>('#ll-contributor-root[data-contributor-account-role="teacher"] [data-contributor-workspace]');
+    if(workspace){workspace.scrollIntoView({behavior:'instant',block:'start'});return}
     const target=hubApps.length?(userHubRoot()||document.querySelector<HTMLElement>('[data-my-contributions]')):document.querySelector<HTMLElement>('#contribute-apply');
     target?.scrollIntoView({behavior:'smooth',block:'start'});
   });
@@ -317,10 +320,12 @@ function renderShortcut(){
   const latest=latestApplication();
   const hasApplication=Boolean(latest);
   const hasUnread=hubUnreadCount>0;
-  const subtitle=!latest?'Apply first to unlock live chat':`${statusLabel(latest.status)}${hasUnread?` • ${hubUnreadCount} unread`:''}`;
+  const teacher=document.getElementById('ll-contributor-root')?.dataset.contributorAccountRole==='teacher';
+  const access=teacherAccess();
+  const subtitle=teacher?({loading:'Loading',required:'Setup required',approved:'Approved',pending:'Pending approval',closed:'Request closed',unavailable:'Access unavailable'}[access]):!latest?'Apply first to unlock live chat':`${statusLabel(latest.status)}${hasUnread?` • ${hubUnreadCount} unread`:''}`;
   button.classList.toggle('has-unread',hasUnread);
   button.classList.toggle('is-locked',!hasApplication);
-  const label=hasApplication&&document.getElementById('ll-contributor-root')?.dataset.contributorAccountRole==='student'?'My workspace':'My contributions';
+  const label=teacher?'Teacher workspace':hasApplication&&document.getElementById('ll-contributor-root')?.dataset.contributorAccountRole==='student'?'My workspace':'My contributions';
   button.setAttribute('aria-label',hasUnread?`${label}, ${hubUnreadCount} unread message${hubUnreadCount===1?'':'s'}`:label);
   button.innerHTML=`<span class="ll-contrib-shortcut-icon">${hasUnread?'●':hasApplication?'✦':'🔒'}</span><span class="ll-contrib-shortcut-copy"><b>${label}</b><small>${esc(subtitle)}</small></span>${hasUnread?`<span class="ll-contrib-shortcut-badge">${hubUnreadCount}</span>`:''}`;
 }

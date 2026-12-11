@@ -117,14 +117,16 @@ function accountCard(copy:SpecCopy){
   const host=root();if(!host)return;
   const existing=host.querySelector<HTMLElement>('[data-account-role-summary]');
   if(existing){
-    existing.classList.remove('is-teacher');existing.classList.add('is-teacher');
+    if(!existing.classList.contains('is-teacher'))existing.classList.add('is-teacher');
     existing.dataset.reviewerSpecialized='true';
-    existing.innerHTML=`<div class="ll-account-role-icon">✓</div><div><span>${esc(copy.kicker)}</span><h2>${esc(copy.title)}</h2><p>${esc(copy.description)}</p><small>Account role: <b>Teacher / Reviewer</b> • Reviewer specialization: <b>${esc(copy.name)}</b></small></div>`;
+    const markup=`<div class="ll-account-role-icon">✓</div><div><span>${esc(copy.kicker)}</span><h2>${esc(copy.title)}</h2><p>${esc(copy.description)}</p><small>Account role: <b>Teacher / Reviewer</b> • Reviewer specialization: <b>${esc(copy.name)}</b></small></div>`;
+    if(existing.innerHTML!==markup)existing.innerHTML=markup;
   }
   let card=host.querySelector<HTMLElement>('[data-reviewer-specialization-card]');
   const apply=document.getElementById('contribute-apply');
   if(!card&&apply){card=document.createElement('section');card.className='ll-reviewer-specialization-card';card.dataset.reviewerSpecializationCard='true';apply.before(card)}
-  if(card)card.innerHTML=`<h3>${esc(copy.name)}</h3><p>${esc(copy.scope)}</p>`;
+  const summary=`<h3>${esc(copy.name)}</h3><p>${esc(copy.scope)}</p>`;
+  if(card&&card.innerHTML!==summary)card.innerHTML=summary;
 }
 
 function application(copy:SpecCopy,spec:ReviewerSpecialization){
@@ -132,7 +134,7 @@ function application(copy:SpecCopy,spec:ReviewerSpecialization){
   host.dataset.contributorReviewerSpecialization=spec;
   const apply=document.getElementById('contribute-apply');
   const head=apply?.querySelector<HTMLElement>('.ll-contrib-section-head');
-  if(head){const span=head.querySelector('span');const h2=head.querySelector('h2');const p=head.querySelector('p');if(span)span.textContent=copy.applicationTitle;if(h2)h2.textContent=copy.applicationHeading;if(p)p.textContent=copy.applicationCopy}
+  if(head){const span=head.querySelector('span');const h2=head.querySelector('h2');const p=head.querySelector('p');if(span&&span.textContent)span.textContent='';if(h2&&h2.textContent!=='Request reviewer access')h2.textContent='Request reviewer access';if(p&&p.textContent!=='Confirm your details and the student’s account email.')p.textContent='Confirm your details and the student’s account email.'}
   const form=document.querySelector<HTMLFormElement>('#ll-contributor-form');if(!form)return;
   const teacher=form.querySelector<HTMLElement>('[data-teacher-fields]');if(!teacher)return;
   const roleSection=teacher.querySelector<HTMLElement>('[data-reviewer-role-section]');if(roleSection)roleSection.hidden=true;
@@ -172,7 +174,8 @@ function workspace(copy:SpecCopy,spec:ReviewerSpecialization){
   let scope=host.querySelector<HTMLElement>('[data-account-specialization-scope]');
   const zone=host.querySelector<HTMLElement>('.ll-teacher-zone,[data-teacher-student-roster],[data-teacher-mentor-dashboard]');
   if(!scope&&zone){scope=document.createElement('article');scope.className='ll-role-scope-card';scope.dataset.accountSpecializationScope='true';zone.before(scope)}
-  if(scope)scope.innerHTML=`<span>YOUR REVIEWER WORKSPACE</span><h3>${esc(copy.name)}</h3><p>${esc(copy.scope)}</p><div class="ll-role-scope-grid">${copy.steps.map(([title,text])=>`<article><b>${esc(title)}</b><small>${esc(text)}</small></article>`).join('')}</div>`;
+  const markup=`<span>YOUR REVIEWER WORKSPACE</span><h3>${esc(copy.name)}</h3><p>${esc(copy.scope)}</p><div class="ll-role-scope-grid">${copy.steps.map(([title,text])=>`<article><b>${esc(title)}</b><small>${esc(text)}</small></article>`).join('')}</div>`;
+  if(scope&&scope.innerHTML!==markup)scope.innerHTML=markup;
   document.querySelectorAll<HTMLFormElement>('form[data-role-aware-review]').forEach(form=>workspaceContext(form,spec));
 }
 

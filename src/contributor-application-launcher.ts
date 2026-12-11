@@ -1,3 +1,4 @@
+import {teacherAccess} from './contributor-teacher-access';
 import './contributor-application-launcher.css';
 
 type ContributorRole='student'|'teacher';
@@ -92,7 +93,7 @@ function updateLauncher(){
   box.dataset.launcherState=copyState.state;
   const copy=box.querySelector<HTMLElement>('[data-role-launcher-copy]');
   const button=box.querySelector<HTMLButtonElement>('[data-role-application-toggle]');
-  const teacherLocked=accountRole==='teacher'&&hasApplication(accountRole);
+  const teacherLocked=accountRole==='teacher'&&(teacherAccess()!=='required'||hasApplication(accountRole));
   const studentLocked=accountRole==='student'&&studentApplicationLocked();
   box.classList.toggle('is-submitted',teacherLocked);
   box.classList.toggle('is-returning',accountRole==='student'&&hasApplication(accountRole)&&!studentLocked);
@@ -113,7 +114,7 @@ function requestFreshForm(accountRole:ContributorRole){
 
 function setOpen(next:boolean,scroll=false){
   const apply=applySection();const accountRole=contributorRole();if(!apply||!accountRole)return;
-  const teacherLocked=accountRole==='teacher'&&hasApplication(accountRole);
+  const teacherLocked=accountRole==='teacher'&&(teacherAccess()!=='required'||hasApplication(accountRole));
   const studentLocked=accountRole==='student'&&studentApplicationLocked();
   if(teacherLocked||studentLocked){
     open=false;
@@ -136,7 +137,7 @@ function setOpen(next:boolean,scroll=false){
 
 function hideApplication(){
   const section=applySection();
-  if(section){section.hidden=true;section.setAttribute('aria-hidden','true');delete section.dataset.roleApplicationOpen}
+  if(section){if(!section.hidden)section.hidden=true;section.setAttribute('aria-hidden','true');delete section.dataset.roleApplicationOpen}
   document.documentElement.removeAttribute('data-litlab-role-application-open');
   document.documentElement.removeAttribute('data-litlab-teacher-application-open');
   document.documentElement.removeAttribute('data-litlab-student-application-open');
@@ -154,14 +155,14 @@ function apply(){
   }
   removeGenericControl();
   ensureAtEnd();
-  const teacherLocked=accountRole==='teacher'&&hasApplication(accountRole);
+  const teacherLocked=accountRole==='teacher'&&(teacherAccess()!=='required'||hasApplication(accountRole));
   const studentLocked=accountRole==='student'&&studentApplicationLocked();
   if(teacherLocked||studentLocked){
     open=false;
     hideApplication();
   }else{
     const section=applySection();
-    if(section){section.hidden=!open;section.setAttribute('aria-hidden',open?'false':'true')}
+    if(section){if(section.hidden===open)section.hidden=!open;section.setAttribute('aria-hidden',open?'false':'true')}
   }
   updateLauncher();
 }

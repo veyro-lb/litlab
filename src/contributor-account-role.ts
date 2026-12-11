@@ -42,7 +42,7 @@ function forceFormRole(role:ContributorRole){
 }
 
 function roleSummary(role:ContributorRole){
-  if(role==='teacher')return {kicker:'TEACHER / MENTOR ACCOUNT',title:'Your contributor account is for academic review.',body:'You can apply as a IBDPLabs teacher reviewer, mentor assigned students, review their DOCX files, give rubric scores and testimony, and track mentoring history. Student contribution forms, CAS evidence and student certificates are kept out of this account.',badge:'Teacher reviewer',action:'Apply as a teacher reviewer'};
+  if(role==='teacher')return {kicker:'TEACHER / MENTOR ACCOUNT',title:'Your contributor account is for academic review.',body:'You can apply as a IBDPLabs teacher reviewer, mentor assigned students, review their DOCX files, give rubric scores and testimony, and track mentoring history. Student contribution forms, CAS evidence and student certificates are kept out of this account.',badge:'Teacher reviewer',action:'Request reviewer access'};
   return {kicker:'STUDENT CONTRIBUTOR ACCOUNT',title:'Your contributor account is for your own student work.',body:'You can apply as a student contributor, submit DOCX work, receive teacher or IBDPLabs feedback, keep contribution evidence while active and receive recognition after approved work is completed. Teacher-reviewer applications are kept out of this account.',badge:'Student contributor',action:'Apply as a student contributor'};
 }
 
@@ -77,7 +77,7 @@ function personalizePage(role:ContributorRole|null,blocked=false){
   const primary=host.querySelector<HTMLAnchorElement>('.ll-contrib-hero-copy .ll-contrib-primary');const secondary=host.querySelector<HTMLAnchorElement>('.ll-contrib-hero-copy .ll-contrib-secondary');
   if(primary){primary.hidden=false;if(role)primary.textContent=roleSummary(role).action}if(secondary)secondary.hidden=role==='teacher';
   const applyHead=apply?.querySelector<HTMLElement>('.ll-contrib-section-head');
-  if(applyHead&&role){const span=applyHead.querySelector('span');const h2=applyHead.querySelector('h2');const p=applyHead.querySelector('p');if(span)span.textContent=role==='teacher'?'Teacher reviewer application':'Student contributor application';if(h2)h2.textContent=role==='teacher'?'Apply to review and mentor student work.':'Tell us what you want to contribute.';if(p)p.textContent=role==='teacher'?'This account can only submit teacher / mentor applications. IBDPLabs reviews teacher applications before any student work is assigned.':'This account can only submit student contributor applications. IBDPLabs reviews each proposal before the contribution workflow begins.'}
+  if(applyHead&&role){const span=applyHead.querySelector('span');const h2=applyHead.querySelector('h2');const p=applyHead.querySelector('p');if(span)span.textContent=role==='teacher'?'':'Student contributor application';if(h2)h2.textContent=role==='teacher'?'Request reviewer access':'Tell us what you want to contribute.';if(p)p.textContent=role==='teacher'?'Confirm your details and the student’s account email.':'This account can only submit student contributor applications. IBDPLabs reviews each proposal before the contribution workflow begins.'}
   if(f){f.hidden=blocked||!role;if(role)forceFormRole(role)}
 }
 

@@ -27,10 +27,10 @@ function assignmentState(a:Assignment):StudentState{
   }
   if(a.status==='completed')return {key:'complete',label:'Complete',detail:'This student contribution is complete. Your saved review remains attached to their record.',action:false};
   const docs=a.documents||[];const reviews=a.reviews||[];const latestDoc=docs.slice().sort((a,b)=>timestamp(b.created_at)-timestamp(a.created_at))[0];const latestReview=reviews.slice().sort((a,b)=>timestamp(b.created_at)-timestamp(a.created_at))[0];
-  if(!latestDoc)return {key:'waiting-doc',label:'Waiting for DOCX',detail:'The student has not submitted a DOCX yet. No teacher action is needed.',action:false};
+  if(!latestDoc)return {key:'waiting-doc',label:'Waiting for submission',detail:'The student has not submitted a DOCX yet. No teacher action is needed.',action:false};
   if(!latestReview||timestamp(latestDoc.created_at)>timestamp(latestReview.created_at))return {key:'needs-review',label:'Needs review',detail:'Open the latest work and submit your review.',action:true};
   if(latestReview.recommendation==='request_changes')return {key:'waiting-revision',label:'Waiting for revision',detail:'You requested changes. Wait for the student to upload a revised DOCX.',action:false};
-  if(latestReview.recommendation==='approve')return {key:'sent-admin',label:'Sent to LitLab',detail:'Approved. The final decision is with CASLab.',action:false};
+  if(latestReview.recommendation==='approve')return {key:'sent-admin',label:'With IBDPLabs',detail:'Approved. IBDPLabs will make the final decision.',action:false};
   return {key:'reviewed',label:'Reviewed',detail:'Your latest review has been saved.',action:false};
 }
 function initialSelected(){
@@ -46,15 +46,15 @@ function stateCounts(){
 function rosterMarkup(){
   const counts=stateCounts();
   const search=assignments.length>4?'<label class="ll-teacher-roster-search"><span>Find student</span><input type="search" data-teacher-student-search placeholder="Search name or topic…" autocomplete="off"/></label>':'';
-  return `<div class="ll-teacher-roster-head"><span>MY STUDENTS</span><h2>Your students</h2><p>Open a student’s work to get started.</p></div><div class="ll-teacher-roster-counts"><span><b>${assignments.length}</b> assigned</span><span class="${counts.action?'is-action':''}"><b>${counts.action}</b> need review</span><span><b>${counts.waiting}</b> waiting</span></div>${search}<div class="ll-teacher-roster-list">${assignments.slice().sort((a,b)=>Number(assignmentState(b).action)-Number(assignmentState(a).action)).map(a=>{const state=assignmentState(a);const active=a.application_id===selectedStudentId;const topic=a.topics?.replace(/^\[(BioLab|LitLab)\s*[—–-]\s*(Biology|English)\]\s*/i,'')||a.contribution_type||'Contribution';const initial=(a.student_name||'?').trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join('');return `<button type="button" data-teacher-student-select="${esc(a.application_id)}" data-student-search="${esc(`${a.student_name} ${topic}`.toLowerCase())}" class="${active?'is-selected':''}" aria-current="${active?'true':'false'}"><i>${esc(initial)}</i><span><b>${esc(a.student_name||'Student')}</b><small>${esc(topic)}</small></span><em class="is-${state.key}">${esc(state.label)}</em></button>`}).join('')}</div><p class="ll-teacher-roster-empty" data-teacher-roster-empty hidden>No students match that search.</p>`;
+  return `<div class="ll-teacher-roster-head"><h2>Assigned students</h2></div><div class="ll-teacher-roster-counts"><span><b>${assignments.length}</b> assigned</span><span class="${counts.action?'is-action':''}"><b>${counts.action}</b> need review</span><span><b>${counts.waiting}</b> waiting</span></div>${search}<div class="ll-teacher-roster-list">${assignments.slice().sort((a,b)=>Number(assignmentState(b).action)-Number(assignmentState(a).action)).map(a=>{const state=assignmentState(a);const active=a.application_id===selectedStudentId;const topic=a.topics?.replace(/^\[(BioLab|LitLab)\s*[—–-]\s*(Biology|English)\]\s*/i,'')||a.contribution_type||'Contribution';const initial=(a.student_name||'?').trim().split(/\s+/).slice(0,2).map(part=>part.charAt(0).toUpperCase()).join('');return `<button type="button" data-teacher-student-select="${esc(a.application_id)}" data-student-search="${esc(`${a.student_name} ${topic}`.toLowerCase())}" class="${active?'is-selected':''}" aria-current="${active?'true':'false'}"><i>${esc(initial)}</i><span><b>${esc(a.student_name||'Student')}</b><small>${esc(topic)}</small></span><em class="is-${state.key}">${esc(state.label)}</em></button>`}).join('')}</div><p class="ll-teacher-roster-empty" data-teacher-roster-empty hidden>No students match that search.</p>`;
 }
 function selectedHeaderMarkup(a:Assignment){
   const state=assignmentState(a);const topic=a.topics||a.contribution_type||'LitLab contribution';
-  return `<div><span>CURRENT STUDENT</span><h2>${esc(a.student_name||'Student')}</h2><p><b>${esc(topic)}</b> · ${esc(state.detail)}</p></div><div class="ll-teacher-selected-actions"><em class="is-${state.key}">${esc(state.label)}</em><button type="button" data-teacher-show-student-list>Student list</button></div>`;
+  return `<div><h2>${esc(a.student_name||'Student')}</h2><p><b>${esc(topic)}</b> · ${esc(state.detail)}</p></div><div class="ll-teacher-selected-actions"><em class="is-${state.key}">${esc(state.label)}</em><button type="button" data-teacher-show-student-list>Student list</button></div>`;
 }
 function decorateCard(card:HTMLElement,a:Assignment,active:boolean){
   card.dataset.teacherStudentId=a.application_id;
-  card.hidden=!active;
+  if(card.hidden===active)card.hidden=!active;
   card.classList.toggle('is-selected-student',active);
   const state=assignmentState(a);
   if(isPromotion(a)){
@@ -70,7 +70,7 @@ function decorateCard(card:HTMLElement,a:Assignment,active:boolean){
     if(index>0)badge?.remove();
   });
   const form=card.querySelector<HTMLFormElement>('form[data-teacher-review],form[data-role-aware-review],form.ll-review-form');
-  if(form)form.hidden=!state.action;
+  if(form&&form.hidden===state.action)form.hidden=!state.action;
   let notice=card.querySelector<HTMLElement>('[data-teacher-student-state-note]');
   if(!state.action){
     if(!notice){notice=document.createElement('div');notice.dataset.teacherStudentStateNote='true';notice.className='ll-teacher-student-state-note';const anchor=form||card.querySelector('.ll-review-history');if(anchor)anchor.before(notice);else card.appendChild(notice)}
@@ -98,7 +98,17 @@ function ensureBrowser(host:HTMLElement){
     if(zone.parentElement!==detail)detail.append(zone);
   }
   const signature=assignments.map(a=>`${a.application_id}:${a.student_name}:${a.topics||''}:${a.contribution_type||''}:${assignmentState(a).key}:${assignmentState(a).label}`).join('|')+`|selected:${selectedStudentId}`;
-  if(nav.dataset.signature!==signature){nav.dataset.signature=signature;nav.innerHTML=rosterMarkup()}
+  if(nav.dataset.signature!==signature){
+    const query=nav.querySelector<HTMLInputElement>('[data-teacher-student-search]')?.value||'';
+    const focused=document.activeElement;
+    const activeStudent=focused instanceof HTMLButtonElement&&nav.contains(focused)?focused.dataset.teacherStudentSelect:'';
+    nav.dataset.signature=signature;
+    nav.innerHTML=rosterMarkup();
+    const search=nav.querySelector<HTMLInputElement>('[data-teacher-student-search]');
+    if(search&&query){search.value=query;filterRoster(search)}
+    if(activeStudent)nav.querySelector<HTMLButtonElement>(`[data-teacher-student-select="${CSS.escape(activeStudent)}"]`)?.focus({preventScroll:true});
+    else if(focused instanceof HTMLInputElement&&focused.matches('[data-teacher-student-search]'))search?.focus({preventScroll:true});
+  }
   const selected=selectedAssignment();if(selected){const state=assignmentState(selected);const headSignature=`${selected.application_id}|${state.key}|${state.label}|${selected.topics||selected.contribution_type||''}`;if(selectedHead.dataset.signature!==headSignature){selectedHead.dataset.signature=headSignature;selectedHead.innerHTML=selectedHeaderMarkup(selected)}}
   list.forEach(card=>{const id=card.dataset.teacherStudentId||card.querySelector<HTMLFormElement>('form[data-teacher-review]')?.dataset.teacherReview||card.querySelector<HTMLFormElement>('form[data-role-aware-review]')?.dataset.roleAwareReview;const a=assignments.find(row=>row.application_id===id);if(a)decorateCard(card,a,a.application_id===selectedStudentId);else card.hidden=true});
   zone.classList.add('ll-teacher-zone-roster-mode');

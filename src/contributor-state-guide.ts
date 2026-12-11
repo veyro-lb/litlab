@@ -1,3 +1,4 @@
+import {teacherAccess} from './contributor-teacher-access';
 import './contributor-state-guide.css';
 import {revealStudentWorkspaceSection,showStudentWorkspaceTab,syncStudentWorkspaceTabs} from './contributor-student-workspace';
 import {contributionsForSubject} from './contributor-subject';
@@ -267,43 +268,12 @@ function studentSections(host:HTMLElement,app:WorkspaceRow|null){
   return links;
 }
 function teacherSections(host:HTMLElement,app:WorkspaceRow|null){
-  const links:SectionLink[]=[];const flow=teacherFlow(host,app);
-  if(flow==='not-applied'){
-    addOpen(links,'Overview',heroSection(),'overview');
-    addAction(links,'Application','application','application');
-    return links;
-  }
-
-  addOpenOrLocked(links,'Overview',statusSection(host),'status','Your reviewer status is still loading.');
-  addOpenOrLocked(links,'Progress',journeySection(host),'journey','Your teacher review journey is still loading.');
-  addOpenOrLocked(links,'Guidelines',orientationSection(host),'orientation','The teacher reviewer orientation is still loading.');
-
-  if(flow==='pending'){
-    addLocked(links,'Application','application','Your Teacher application is already submitted and under review. You do not need to apply again.');
-    addLocked(links,'Assigned students','assigned-students','Student assignments are locked while your Teacher application is awaiting approval.');
-    addLocked(links,'Review student','review-student','Review controls unlock after approval and assignment.');
-    addLocked(links,'Review history','review-history','No review history exists yet.');
-    if(app?.id)addAction(links,'Messages','messages','messages');
-    return links;
-  }
-  if(flow==='closed'){
-    addLocked(links,'Application','application','This Teacher reviewer application is closed. Contact the IBDPLabs team if you need clarification.');
-    addLocked(links,'Assigned students','assigned-students','This reviewer application is closed.');
-    addLocked(links,'Review student','review-student','This reviewer application is closed.');
-    if(app?.id)addAction(links,'Messages','messages','messages');
-    return links;
-  }
-  if(flow==='application-update')addOpenOrLocked(links,'Application update',revisionsSection(host),'application-update','The IBDPLabs team requested an application update.');
-
-  addOpenOrLocked(links,'My students',teacherZone(host),'assigned-students',flow==='ready'?'No student has been assigned yet.':'The assigned-student area is not available yet.');
-  const reviewForm=activeTeacherReviewForm(host);
-  if(visible(reviewForm))addOpen(links,'Review student',reviewForm,'review-student');
-  else addLocked(links,'Review student','review-student',flow==='waiting-student'?'Waiting for the assigned student to upload a current DOCX.':flow==='caught-up'?'No student review is waiting right now.':'A review will unlock when the IBDPLabs team assigns student work.');
-
-  if(visible(teacherHistory(host)))addOpen(links,'Review history',teacherHistory(host),'review-history');
-  else addLocked(links,'Review history','review-history','Review history appears after you submit a teacher review.');
-
-  if(visible(completionSection(host)))addOpen(links,'Saved record',completionSection(host),'saved-record');
+  const links:SectionLink[]=[];
+  addOpen(links,'Overview',statusSection(host),'status');
+  if(teacherAccess()==='required')addAction(links,'Request reviewer access','application','application');
+  addOpen(links,'My students',teacherZone(host),'assigned-students');
+  addOpenOrLocked(links,'Review student',activeTeacherReviewForm(host),'review-student','Review opens when the student has work ready.');
+  addOpenOrLocked(links,'Review history',teacherHistory(host),'review-history','Past reviews appear here after submission.');
   if(app?.id)addAction(links,'Messages','messages','messages');
   return links;
 }
@@ -362,12 +332,12 @@ function renderGuide(){
   const host=workspace();const activeRole=role();const app=current();
   const links=activeRole&&host?(activeRole==='teacher'?teacherSections(host,app):studentSections(host,app)):genericSections();
   const hasWorkspace=Boolean(host&&(app||contributionsForSubject(assignments).length));
-  if(host&&hasWorkspace){
+  if(host&&hasWorkspace&&activeRole!=='teacher'){
     addOpen(links,'Project updates',updatesSection(host),'updates');
     addOpen(links,'My contributions',first<HTMLElement>('[data-my-contributions]'),'contributions');
   }
-  addOpen(links,'Certificates and resources',resourcesSection(),'resources');
-  if(!links.length)return;
+  if(activeRole!=='teacher')addOpen(links,'Certificates and resources',resourcesSection(),'resources');
+  if(!links.length&&activeRole!=='teacher')return;
   let guide=p.querySelector<HTMLElement>('[data-contributor-state-guide]');
   if(!guide){
     guide=document.createElement('nav');

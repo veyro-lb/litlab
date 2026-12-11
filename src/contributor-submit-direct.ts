@@ -108,7 +108,12 @@ function invalidFieldName(field:Field|null){
   return field.closest('label')?.querySelector<HTMLElement>(':scope > span')?.textContent?.replace(/\s+/g,' ').trim()||field.name.replace(/_/g,' ');
 }
 
-function renderPending(form:HTMLFormElement){
+function renderPending(form:HTMLFormElement,role:ApplicantType){
+  if(role==='teacher'){
+    form.innerHTML='<div class="ll-contrib-thanks" role="status"><h3>Reviewer access requested</h3><p>Check your teacher workspace for the approval status.</p></div>';
+    window.dispatchEvent(new CustomEvent('litlab:contributor-submitted'));
+    return;
+  }
   form.innerHTML='<div class="ll-contrib-thanks ll-contrib-pending"><span>✓</span><div class="ll-contrib-pending-badge">PENDING ADMIN REVIEW</div><h3>Your application has been submitted.</h3><p>Your idea is saved. We’ll review it before you start.</p><p class="ll-contrib-thanks-note"><b>What happens next:</b> review decisions, revision requests and next-step instructions stay attached to your ibdplabs account.</p><button type="button" data-contrib-home>Back to IBDPLabs</button></div>';
   form.querySelector<HTMLButtonElement>('[data-contrib-home]')?.addEventListener('click',()=>{location.hash='home'});
   window.dispatchEvent(new CustomEvent('litlab:contributor-submitted'));
@@ -119,6 +124,7 @@ async function directSubmit(form:HTMLFormElement,button:HTMLButtonElement){
   const auth=token();const uid=userId();
   if(!auth||!uid){setStatus(form,'Sign in to ibdplabs before submitting your contributor application.','error');return}
 
+  const submitLabel=button.textContent||'Submit application';
   submitting=true;
   button.disabled=true;button.dataset.submitting='true';button.textContent='Checking…';
   setStatus(form,'Checking your contributor account…','ready');
@@ -145,6 +151,7 @@ async function directSubmit(form:HTMLFormElement,button:HTMLButtonElement){
     if(Date.now()-last<COOLDOWN_MS)throw new Error('An application was recently submitted. Check your workspace before submitting again.');
     if(String(data.get('website')||'').trim())throw new Error('This application could not be submitted. Please reload the page and try again.');
     const subjectLabel=subject==='biology'?'BioLab — Biology':'LitLab — English';
+    const requestPurpose='Request reviewer access to review assigned student work and provide feedback.';
     const payload={
       applicant_type:role,
       full_name:String(data.get('full_name')||'').trim(),
@@ -157,9 +164,9 @@ async function directSubmit(form:HTMLFormElement,button:HTMLButtonElement){
       mentor_email:role==='student'?clean(data,'mentor_email'):null,
       mentee_email:role==='teacher'?clean(data,'mentee_email'):null,
       contribution_type:role==='teacher'?'teacher-review':String(data.get('contribution_type')||'content'),
-      topics:'['+subjectLabel+'] '+String(data.get('topics')||'').trim(),
-      contribution_idea:String(data.get('contribution_idea')||'').trim(),
-      motivation:(String(data.get('motivation')||'').trim()||String(data.get('contribution_idea')||'').trim()).slice(0,2500),
+      topics:'['+subjectLabel+'] '+(role==='teacher'?'Reviewer access':String(data.get('topics')||'').trim()),
+      contribution_idea:role==='teacher'?requestPurpose:String(data.get('contribution_idea')||'').trim(),
+      motivation:role==='teacher'?requestPurpose:(String(data.get('motivation')||'').trim()||String(data.get('contribution_idea')||'').trim()).slice(0,2500),
       experience:clean(data,'experience'),availability:clean(data,'availability'),
       cas_goal:role==='student'?clean(data,'cas_goal'):null,
       cas_impact:role==='student'?clean(data,'cas_impact'):null,
@@ -182,14 +189,14 @@ async function directSubmit(form:HTMLFormElement,button:HTMLButtonElement){
     }
 
     localStorage.setItem(cooldownKey,String(Date.now()));
-    renderPending(form);
+    renderPending(form,role);
   }catch(error){
     const message=error instanceof Error?error.message:'We could not submit your application.';
     console.error('Direct contributor submission failed',error);
     setStatus(form,message.length<240?`Could not submit: ${message}`:'We could not submit your application. Make sure you are signed in and try again.','error');
   }finally{
     submitting=false;
-    if(button.isConnected){button.disabled=false;button.dataset.submitting='false';button.textContent='Submit application'}
+    if(button.isConnected){button.disabled=false;button.dataset.submitting='false';button.textContent=submitLabel}
   }
 }
 

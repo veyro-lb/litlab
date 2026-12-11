@@ -1,3 +1,4 @@
+import {setTeacherAccess,teacherAccess,teacherAccessFromWorkspace} from './contributor-teacher-access';
 import {contributionsForSubject,contributionSubject} from './contributor-subject';
 import './contributor-workspace.css';
 import {encodeStoragePath,normalizeDocxFileName,signedDocumentUrl} from './contributor-file-names';
@@ -175,8 +176,14 @@ function render(){
   const root=mount();if(!root)return;
   delete root.dataset.casHasWork;
   if(!token()){root.innerHTML='<div class="ll-workspace-head"><span>CONTRIBUTOR WORKSPACE</span><h2>Sign in to view your work.</h2><p>Your application, Word documents, tasks, feedback and teacher reviews are private to your ibdplabs account.</p></div>';return}
-  if(!workspaces.length&&!assignments.length){root.innerHTML=emptyMarkup();return}
   const app=current();
+  const teacher=app?.applicant_type==='teacher'||assignments.length>0||document.getElementById('ll-contributor-root')?.dataset.contributorAccountRole==='teacher';
+  if(teacher){
+    if(teacherAccess()!=='required')root.dataset.casHasWork='true';
+    root.innerHTML=`<div class="ll-workspace-head"><h2>Teacher workspace</h2></div>${teacherAssignmentsMarkup()}`;
+    return;
+  }
+  if(!workspaces.length){root.innerHTML=emptyMarkup();return}
   root.dataset.casHasWork='true';
   const portal=root.closest<HTMLElement>('.ll-contrib-page');
   const tag=/^\[(BioLab — Biology|LitLab — English)\]/i.exec(app?.topics||'')?.[1];
@@ -191,20 +198,23 @@ async function load(_force=false){
   renderApplicationGuide();
   if(!mount()){if(mountAttempts<20){clearTimeout(mountTimer);mountAttempts++;mountTimer=window.setTimeout(()=>void load(_force),120)}return}
   mountAttempts=0;
-  if(!token()){workspaces=[];assignments=[];selectedId='';renderFingerprint='';render();return}
+  if(!token()){setTeacherAccess('loading');workspaces=[];assignments=[];selectedId='';renderFingerprint='';render();return}
   if(await resolveDeveloper()){workspaceRoot()?.remove();return}
   if(loading)return;loading=true;
   const requestToken=token();
   try{
     const [workspaceResult,assignmentResult]=await Promise.all([rpc<Workspace[]>('get_my_litlab_contributor_workspace'),rpc<TeacherAssignment[]>('get_my_litlab_teacher_assignments')]);
     if(route()!=='contribute'||token()!==requestToken)return;
-    workspaces=contributionsForSubject(Array.isArray(workspaceResult)?workspaceResult:[]);
-    assignments=contributionsForSubject(Array.isArray(assignmentResult)?assignmentResult:[]);
+    const ownApplications=Array.isArray(workspaceResult)?workspaceResult:[];
+    const assignedStudents=Array.isArray(assignmentResult)?assignmentResult:[];
+    setTeacherAccess(teacherAccessFromWorkspace(ownApplications,assignedStudents.length>0));
+    workspaces=contributionsForSubject(ownApplications);
+    assignments=contributionsForSubject(assignedStudents);
     if(!selectedId||!workspaces.some(w=>w.id===selectedId))selectedId=workspaces[0]?.id||'';
     const nextFingerprint=dataFingerprint();
     if(nextFingerprint!==renderFingerprint||!workspaceRoot()?.querySelector('.ll-workspace-head')){renderFingerprint=nextFingerprint;render()}
     publishWorkspaceData();
-  }catch(error){console.error(error);const root=mount();if(root&&!workspaces.length)root.innerHTML='<div class="ll-workspace-empty"><b>Workspace could not load right now.</b><p>It will retry automatically. Your saved contribution data is unchanged.</p></div>'}finally{loading=false}
+  }catch(error){console.error(error);if(teacherAccess()==='loading'){setTeacherAccess('unavailable');publishWorkspaceData()}const root=mount();if(root&&!workspaces.length&&document.getElementById('ll-contributor-root')?.dataset.contributorAccountRole!=='teacher')root.innerHTML='<div class="ll-workspace-empty"><b>Workspace could not load right now.</b><p>It will retry automatically. Your saved contribution data is unchanged.</p></div>'}finally{loading=false}
 }
 
 function documentForPath(path:string){
@@ -276,9 +286,10 @@ window.addEventListener('hashchange',routeWork);
 window.addEventListener('focus',()=>{if(route()==='contribute'){void load(true);schedulePoll()}});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearPoll();return}if(route()==='contribute'){void load(true);schedulePoll()}});
 window.addEventListener('online',()=>{if(route()==='contribute')void load(true)});
-window.addEventListener('storage',event=>{if(event.key===SESSION_KEY){developerAccess=null;workspaces=[];assignments=[];selectedId='';renderFingerprint='';void load(true)}});
+window.addEventListener('storage',event=>{if(event.key===SESSION_KEY){setTeacherAccess('loading');developerAccess=null;workspaces=[];assignments=[];selectedId='';renderFingerprint='';void load(true)}});
 window.addEventListener('litlab:contributor-submitted',()=>{
   selectedId='';
+  if(document.getElementById('ll-contributor-root')?.dataset.contributorAccountRole==='teacher')setTeacherAccess('pending');
   setTimeout(()=>void load(true),400);
 });
 window.addEventListener('litlab:contributor-workspace-updated',()=>setTimeout(()=>void load(true),180));

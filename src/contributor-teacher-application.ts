@@ -1,4 +1,3 @@
-import {activeContributionSubject} from './contributor-subject';
 import './contributor-mentor-pipeline.css';
 
 const SUPABASE_URL='https://qdqseajcukfdbfikjptu.supabase.co';
@@ -23,7 +22,6 @@ function esc(value:unknown){return String(value??'').replace(/[&<>"']/g,ch=>({'&
 function label(value:unknown){return String(value??'').replace(/[-_]/g,' ').replace(/\b\w/g,ch=>ch.toUpperCase())}
 function fmt(value?:string|null){if(!value)return '';const d=new Date(value);return Number.isNaN(d.getTime())?'':d.toLocaleString([],{month:'short',day:'numeric',year:'numeric',hour:'2-digit',minute:'2-digit'})}
 function role(form:HTMLFormElement){return form.querySelector<HTMLInputElement>('input[name="applicant_type"]:checked')?.value||'student'}
-function setLabel(control:Element|null,text:string){const labelEl=control?.closest('label');const span=labelEl?.querySelector<HTMLElement>(':scope > span');if(span)span.textContent=text}
 
 async function rpc<T>(name:string,body:Record<string,unknown>={}):Promise<T>{
   const auth=token();if(!auth)throw new Error('Sign in required');
@@ -37,6 +35,26 @@ async function rpc<T>(name:string,body:Record<string,unknown>={}):Promise<T>{
 
 function syncTeacherForm(form:HTMLFormElement){
   const teacher=role(form)==='teacher';
+  const proposalFields=[
+    form.querySelector('[name="contribution_type"]')?.closest('label'),
+    form.querySelector('[name="topics"]')?.closest('label'),
+    form.querySelector('[name="contribution_idea"]')?.closest('label'),
+    ...form.querySelectorAll('.cas-contribution-examples,.cas-optional-fields,.ll-contrib-credit,.ll-contrib-check')
+  ];
+  for(const field of proposalFields){
+    if(!(field instanceof HTMLElement))continue;
+    if(teacher){
+      if(!field.hidden)field.hidden=true;
+      if(!field.hasAttribute('data-teacher-access-hidden'))field.dataset.teacherAccessHidden='true';
+    }else if(field.hasAttribute('data-teacher-access-hidden')){
+      field.hidden=false;
+      delete field.dataset.teacherAccessHidden;
+    }
+  }
+  const submit=form.querySelector<HTMLButtonElement>('button[type="submit"]');
+  const action=teacher?'Send access request':'Submit application';
+  if(submit&&submit.dataset.submitting!=='true'&&submit.textContent!==action)submit.textContent=action;
+
   const mentee=form.querySelector<HTMLInputElement>('input[name="mentee_email"]');
   if(mentee){
     mentee.required=teacher;
@@ -44,25 +62,10 @@ function syncTeacherForm(form:HTMLFormElement){
     const labelEl=mentee.closest('label');
     const span=labelEl?.querySelector<HTMLElement>(':scope > span');
     const small=labelEl?.querySelector<HTMLElement>('small');
-    if(span)span.textContent='Student email (required)';
-    if(small)small.textContent='Use the student’s IBDPLabs account email.';
+    if(span&&span.textContent!=='Student email')span.textContent='Student email';
+    if(small&&small.textContent!=='Enter the email your student uses for their IBDPLabs account.')small.textContent='Enter the email your student uses for their IBDPLabs account.';
   }
-  const topics=form.querySelector('textarea[name="topics"]');
-  const idea=form.querySelector('textarea[name="contribution_idea"]');
-  const motivation=form.querySelector('textarea[name="motivation"]');
-  const experience=form.querySelector('textarea[name="experience"]');
-  const availability=form.querySelector('textarea[name="availability"]');
-  if(teacher){
-    const bio=activeContributionSubject()==='biology';
-    const lab=bio?'BioLab':'LitLab';
-    const teachingSubject=form.querySelector<HTMLInputElement>('input[name="subject_taught"]');
-    if(teachingSubject)teachingSubject.placeholder=bio?'e.g. DP Biology SL / HL':'e.g. DP English A: Language & Literature';
-    setLabel(topics,bio?'IB Biology topics or skills you can review':'DP areas, books or skills you can review');setLabel(idea,`How will you support this ${lab} student, and why?`);setLabel(motivation,`Why do you want to review or mentor for ${lab}?`);setLabel(experience,'Teaching / reviewing experience (optional)');setLabel(availability,'Review availability (optional)');
-    if(topics instanceof HTMLTextAreaElement)topics.placeholder=bio?'e.g. Cell biology (SL/HL), scientific diagrams or data interpretation':'Paper 1, Paper 2, IO, EE, specific literary works, language analysis, academic writing…';
-    if(idea instanceof HTMLTextAreaElement)idea.placeholder='For example: review this student’s DOCX drafts for DP accuracy, provide revision feedback, and approve the final academic quality.';
-  }else{
-    setLabel(topics,activeContributionSubject()==='biology'?'Topic or syllabus code':'Literary work, topic or assessment');setLabel(idea,'What will you create, and how will it help students?');setLabel(motivation,'Why do you want to contribute?');setLabel(experience,'Relevant strengths / experience (optional)');setLabel(availability,'Availability (optional)');
-  }
+
 }
 
 function addPromotionOption(form:HTMLFormElement){

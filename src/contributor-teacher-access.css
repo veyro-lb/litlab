@@ -1,0 +1,65 @@
+#ll-contributor-root[data-contributor-account-role="teacher"] .ll-contrib-page >
+:is(.ll-contrib-hero, [data-account-role-summary], [data-my-contributions], [data-v3-public-tools], [data-teacher-application-launcher], [data-reviewer-specialization-card]),
+#ll-contributor-root[data-contributor-account-role="teacher"] .ll-contrib-page:not(:has([data-teacher-student-roster])) > [data-contributor-state-guide],
+#ll-contributor-root[data-contributor-account-role="teacher"] [data-contributor-workspace] >
+:is(.ll-workspace-head, [data-v3-journey], .ll-workspace-status, .ll-workspace-timeline, .ll-workspace-empty) {
+  display: none !important;
+}
+
+#ll-contributor-root[data-contributor-account-role="teacher"] [data-contributor-workspace] {
+  padding-block: 1rem 2rem !important;
+}
+#ll-contributor-root .cas-teacher-workspace-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: .75rem 1rem;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  border: 1px solid var(--llc-line);
+  border-radius: 1rem;
+  background: var(--llc-card);
+}
+.cas-teacher-workspace-heading :is(h2,p) {
+  margin: 0;
+}
+.cas-teacher-workspace-heading h2 {
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+}
+.cas-teacher-workspace-heading p {
+  color: var(--muted, var(--llc-ink));
+  margin-top: .3rem;
+}
+.cas-teacher-workspace-heading .cas-student-status {
+  background: var(--llc-soft);
+  color: var(--llc-ink);
+  border-color: var(--llc-line);
+}
+.cas-teacher-workspace-heading .cas-teacher-access-action {
+  margin-top: .85rem;
+}
+#ll-contributor-root[data-contributor-account-role="teacher"] #contribute-apply[data-role-application-open="true"] {
+  max-width: 760px;
+  margin-inline: auto;
+  padding-block: 1rem 2rem !important;
+  scroll-margin-top: var(--cas-guide-offset, 96px);
+}
+#ll-contributor-root[data-contributor-account-role="teacher"] #ll-contributor-form [data-teacher-access-hidden] {
+  display: none !important;
+}
+ 
+#ll-contributor-root[data-contributor-account-role="teacher"] [data-contributor-workspace] :is([data-account-specialization-scope] .ll-role-scope-grid, [data-role-scope-card]:not([data-account-specialization-scope])) {
+  display: none !important;
+}
+
+#ll-contributor-root[data-contributor-account-role="teacher"] [data-contributor-workspace]:has([data-teacher-student-roster]) >
+:is([data-teacher-mentor-dashboard], [data-teacher-reviewer-role-card], [data-teacher-student-center], [data-teacher-queue-summary], [data-teacher-flow-guide]) {
+  display: none !important;
+}
+@media (min-width: 901px) {
+  #ll-contributor-root[data-contributor-account-role="teacher"] [data-contributor-workspace] [data-teacher-student-roster] {
+    top: var(--cas-guide-offset, 144px) !important;
+    max-height: calc(100dvh - var(--cas-guide-offset, 144px) - 1rem);
+    overflow-y: auto;
+  }
+}

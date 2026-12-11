@@ -1,3 +1,4 @@
+import {teacherAccess} from './contributor-teacher-access';
 import './contributor-dashboard-experience.css';
 import {revealStudentWorkspaceSection} from './contributor-student-workspace';
 import {activeContributionSubject} from './contributor-subject';
@@ -177,17 +178,26 @@ function simpleStudentDashboard(app:Workspace|null){
 }
 function experienceMarkup(accountRole:Role,app:Workspace|null){
   if(accountRole==='student')return simpleStudentDashboard(app);
-  const lab=activeContributionSubject()==='biology'?'BioLab · Biology':'LitLab · English';
-  const state=status(app);
-  const hasStudents=assignments.length>0;
-  const intro=!app&&!hasStudents?'Apply once to become a reviewer.':state==='new'&&!hasStudents?'Your application is being reviewed.':state==='declined'&&!hasStudents?'Your reviewer application is closed.':!hasStudents?'Your assigned students will appear here.':'Choose a student to open their latest work and feedback.';
-  const next=!app&&!hasStudents?'application':app&&state==='accepted'&&Number(app.v3?.onboarding?.handbook_version||0)<1?'orientation':hasStudents?'students':null;
-  const icon=(name:'students'|'messages'|'history'|'arrow')=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${({students:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/>',messages:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.7-4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/>',history:'<path d="M3 12a9 9 0 1 1 2.6 6.4M3 5v7h7M12 7v5l3 2"/>',arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>'})[name]}</svg>`;
-  const action=next==='application'?'Start reviewer application':next==='orientation'?'Read guidelines':'Open assigned students';
-  return `<section class="ll-dashboard-experience cas-teacher-dashboard cas-teacher-studio" data-dashboard-experience><header data-dashboard-overview><div class="cas-teacher-heading"><div class="cas-teacher-emblem">${icon('students')}</div><div><span class="cas-dashboard-subject">${esc(lab)} · Teacher workspace</span><h2>Mentoring studio</h2><p>${esc(intro)}</p></div></div><span class="cas-studio-account">${hasStudents?'Reviewer':state==='new'?'Pending review':state==='accepted'?'Accepted':state==='declined'?'Closed':'Reviewer setup'}</span></header><div class="cas-studio-bottom"><div class="cas-studio-count"><strong>${assignments.length}</strong><span>Assigned<br/>students</span></div><div class="cas-teacher-actions">${next?`<button class="btn primary" type="button" data-dashboard-jump="${next}">${action} ${icon('arrow')}</button>`:''}<button type="button" class="btn secondary" data-dashboard-jump="messages">${icon('messages')} Messages</button>${hasStudents?`<button type="button" class="btn secondary" data-dashboard-jump="review-history">${icon('history')} Past reviews</button>`:''}</div></div></section>`;
+  const lab=activeContributionSubject()==='biology'?'BioLab':'LitLab';
+  const access=assignments.length?'approved':teacherAccess();
+  const copy={
+    loading:['Loading access','Checking your reviewer account…'],
+    required:['Setup required','Request reviewer access once. We’ll verify your role and use the student’s email to match their contribution.'],
+    pending:['Pending approval','Your reviewer access request is being checked. Assigned students will appear here after approval.'],
+    approved:['Approved',assignments.length?'Choose a student to open their latest submission and leave feedback.':`Students assigned to you in ${lab} will appear here.`],
+    closed:['Request closed','Contact IBDPLabs if you need help with your reviewer access.'],
+    unavailable:['Access unavailable','We couldn’t load your reviewer access. It will retry automatically.']
+  }[access];
+  return `<section class="ll-dashboard-experience cas-teacher-dashboard" data-dashboard-experience>
+    <header class="cas-teacher-workspace-heading" data-dashboard-overview>
+      <div><h2>Teacher workspace</h2><p>${esc(copy[1])}</p></div>
+      <span class="cas-student-status">${copy[0]}</span>
+      ${access==='required'?'<button class="btn primary cas-teacher-access-action" type="button" data-dashboard-jump="application">Request reviewer access</button>':''}
+    </header>
+  </section>`;
 }
 
-function dataSignature(accountRole:Role,app:Workspace|null){try{return JSON.stringify({role:accountRole,selectedId,app:app?{id:app.id,title:appTitle(app),status:app.status,status_updated_at:app.status_updated_at,outreach:outreachProgress?.id===app.id?outreachProgress:null,brief:Boolean(app.brief),orientation:app.v3?.onboarding?.handbook_version,briefAgreed:app.v3?.brief_agreement?.is_current,tasks:tasks(app).map(item=>[item.id,item.status]),docs:docs(app).map(item=>[item.id,item.storage_path,item.created_at,item.version_label]),revisions:revisions(app).map(item=>[item.id,item.status,item.created_at]),reviews:reviews(app).map(item=>[item.created_at,item.recommendation,item.summary])}:null,assignments:assignments.map(item=>[item.application_id,item.status,docs(item).map(doc=>[doc.storage_path,doc.created_at]),reviews(item).map(review=>[review.created_at,review.recommendation])])})}catch{return String(Date.now())}}
+function dataSignature(accountRole:Role,app:Workspace|null){try{return JSON.stringify({role:accountRole,teacherAccess:accountRole==='teacher'?teacherAccess():null,selectedId,app:app?{id:app.id,title:appTitle(app),status:app.status,status_updated_at:app.status_updated_at,outreach:outreachProgress?.id===app.id?outreachProgress:null,brief:Boolean(app.brief),orientation:app.v3?.onboarding?.handbook_version,briefAgreed:app.v3?.brief_agreement?.is_current,tasks:tasks(app).map(item=>[item.id,item.status]),docs:docs(app).map(item=>[item.id,item.storage_path,item.created_at,item.version_label]),revisions:revisions(app).map(item=>[item.id,item.status,item.created_at]),reviews:reviews(app).map(item=>[item.created_at,item.recommendation,item.summary])}:null,assignments:assignments.map(item=>[item.application_id,item.status,docs(item).map(doc=>[doc.storage_path,doc.created_at]),reviews(item).map(review=>[review.created_at,review.recommendation])])})}catch{return String(Date.now())}}
 
 function enhanceDocumentHistory(app:Workspace|null){
   const list=workspaceHost()?.querySelector<HTMLElement>('.ll-doc-list');if(!list||list.dataset.dashboardVersioned==='true')return;list.dataset.dashboardVersioned='true';
