@@ -49,7 +49,7 @@ function patchGuide(app:Workspace,page:HTMLElement){
   const submission=guide.querySelector<HTMLButtonElement>('[data-section-key="submission"]');
   if(submission){
     const open=['accepted','reviewing','completed'].includes(app.status);
-    const label=app.status==='completed'?'Promotion evidence':'Submit evidence';
+    const label=app.status==='completed'?'Submitted evidence':'Submit evidence';
     if(submission.textContent!==label)submission.textContent=label;
     if(submission.classList.contains('locked')===open)submission.classList.toggle('locked',!open);
     if(open){
@@ -73,7 +73,45 @@ function patchGuide(app:Workspace,page:HTMLElement){
   if(feedback&&feedback.textContent!=='Supervisor feedback')feedback.textContent='Supervisor feedback';
 }
 
-async function mountStudent(){if(route()!=='contribute')return;const a=current();if(!isPromotion(a))return;const root=document.querySelector<HTMLElement>('[data-contributor-workspace]');const grid=root?.querySelector<HTMLElement>('.ll-workspace-grid');if(!root||!grid)return;if(!root.classList.contains('ll-promotion-workspace-mode'))root.classList.add('ll-promotion-workspace-mode');const generic=root.querySelector<HTMLElement>('[data-v3-evidence]');if(generic){generic.dataset.promotionGenericHidden='true';if(!generic.hidden)generic.hidden=true}let page=root.querySelector<HTMLElement>('[data-promotion-submission-page]');if(!page){page=document.createElement('article');page.className='ll-workspace-card ll-promotion-submission-page';page.dataset.promotionSubmissionPage='true';page.id='ll-promotion-submission';if(generic)generic.before(page);else grid.appendChild(page)}patchGuide(a!,page);if(!contexts.has(a!.id)){page.innerHTML='<div class="ll-promo-loading"><i></i><b>Loading your Promotion submission area…</b></div>';try{await loadContext(a!.id)}catch(err){page.innerHTML=`<div class="ll-promo-error"><b>Promotion submission could not load.</b><span>${esc(err instanceof Error?err.message:'Please refresh and try again.')}</span></div>`;return}}const ctx=contexts.get(a!.id);if(ctx&&page.dataset.signature!==JSON.stringify([a!.status,ctx.evidence_count,ctx.evidence_file_count,ctx.latest_evidence_at,ctx.latest_supervisor_review?.id,ctx.activity?.length])){page.dataset.signature=JSON.stringify([a!.status,ctx.evidence_count,ctx.evidence_file_count,ctx.latest_evidence_at,ctx.latest_supervisor_review?.id,ctx.activity?.length]);page.innerHTML=pageMarkup(a!,ctx);syncMode(page)}}
+async function mountStudent(){
+  if(route()!=='contribute')return;
+  const app=current();
+  if(!app||!isPromotion(app))return;
+  const root=document.querySelector<HTMLElement>('[data-contributor-workspace]');
+  const grid=root?.querySelector<HTMLElement>('.ll-workspace-grid');
+  if(!root||!grid)return;
+  if(!root.classList.contains('ll-promotion-workspace-mode'))root.classList.add('ll-promotion-workspace-mode');
+  const generic=root.querySelector<HTMLElement>('[data-v3-evidence]');
+  if(generic&&!generic.hidden)generic.hidden=true;
+
+  let page=root.querySelector<HTMLElement>('[data-promotion-submission-page]');
+  if(!page){
+    page=document.createElement('article');
+    page.className='ll-workspace-card ll-promotion-submission-page';
+    page.dataset.promotionSubmissionPage='true';
+    page.id='ll-promotion-submission';
+    if(generic)generic.before(page);else grid.append(page);
+  }
+  patchGuide(app,page);
+  if(loading.has(app.id))return;
+  if(!contexts.has(app.id)){
+    if(!page.firstElementChild)page.innerHTML='<div class="ll-promo-loading"><i></i><b>Loading your evidence…</b></div>';
+    try{
+      await loadContext(app.id);
+    }catch(err){
+      if(!page.dataset.signature)page.innerHTML=`<div class="ll-promo-error"><b>Evidence could not load.</b><span>${esc(err instanceof Error?err.message:'Please refresh and try again.')}</span></div>`;
+      return;
+    }
+  }
+  if(!page.isConnected||current()?.id!==app.id)return;
+  const context=contexts.get(app.id);
+  if(!context)return;
+  const signature=JSON.stringify([app.status,context.evidence_count,context.evidence_file_count,context.latest_evidence_at,context.latest_supervisor_review?.id,context.activity?.length]);
+  if(page.dataset.signature===signature)return;
+  page.dataset.signature=signature;
+  page.innerHTML=pageMarkup(app,context);
+  syncMode(page);
+}
 
 function syncMode(scope:ParentNode=document){scope.querySelectorAll<HTMLFormElement>('[data-promotion-submission-form]').forEach(form=>{const mode=form.querySelector<HTMLInputElement>('input[name="mode"]:checked')?.value||'digital';const url=form.querySelector<HTMLInputElement>('input[name="url"]');const labelEl=form.querySelector<HTMLElement>('[data-promotion-link-label]');const help=form.querySelector<HTMLElement>('[data-promotion-link-help]');const fileRule=form.querySelector<HTMLElement>('[data-promotion-file-rule]');if(url)url.required=mode!=='physical';if(labelEl)labelEl.innerHTML=mode==='physical'?'Promotion link <b>optional for physical promotion</b>':'Promotion link <b>required for online or mixed promotion</b>';if(help)help.textContent=mode==='physical'?'Add a link only if there is also an online page, post or QR destination.':'Use a public or shareable post/message/page link where permitted.';if(fileRule)fileRule.textContent=mode==='physical'?'Required: attach at least one photo, image or PDF.':'Optional, but strongly recommended so reviewers can see what the promotion looked like.'})}
 

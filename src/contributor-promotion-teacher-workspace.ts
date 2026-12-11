@@ -72,12 +72,15 @@ function setStateClass(el:HTMLElement|null,state:PromotionState){
 }
 function ensureTargetId(el:HTMLElement,id:string){if(!el.id)el.id=id;return el.id}
 function lockGuideButton(button:HTMLButtonElement,state:PromotionState){
-  button.classList.add('locked');button.setAttribute('aria-disabled','true');button.dataset.contributorLocked=state.lockedReason||'This Promotion review is not available yet.';
+  if(!button.classList.contains('locked'))button.classList.add('locked');
+  if(button.getAttribute('aria-disabled')!=='true')button.setAttribute('aria-disabled','true');
+ button.dataset.contributorLocked=state.lockedReason||'This Promotion review is not available yet.';
   delete button.dataset.contributorSectionJump;
-  button.removeAttribute('aria-current');button.classList.remove('current');
+  button.removeAttribute('aria-current');if(button.classList.contains('current'))button.classList.remove('current');
 }
 function openGuideButton(button:HTMLButtonElement,target:HTMLElement){
-  button.classList.remove('locked');button.removeAttribute('aria-disabled');delete button.dataset.contributorLocked;
+  if(button.classList.contains('locked'))button.classList.remove('locked');
+  button.removeAttribute('aria-disabled');delete button.dataset.contributorLocked;
   button.dataset.contributorSectionJump=ensureTargetId(target,`ll-promotion-supervisor-review-${target.closest<HTMLElement>('.ll-teacher-assignment')?.dataset.promotionApplicationId||'current'}`);
 }
 function ensurePromotionPlaceholder(card:HTMLElement,a:Assignment){
@@ -130,7 +133,7 @@ function patchSelectedHeader(root:HTMLElement,a:Assignment,state:PromotionState)
 }
 function patchGuide(root:HTMLElement,a:Assignment,state:PromotionState,card:HTMLElement|null){
   const guide=document.querySelector<HTMLElement>('[data-contributor-state-guide]');if(!guide)return;
-  guide.dataset.tone=state.tone;
+  if(guide.dataset.tone!==state.tone)guide.dataset.tone=state.tone;
   text(guide.querySelector('.ll-contributor-toc-state'),state.top);
   const review=guide.querySelector<HTMLButtonElement>('[data-section-key="review-student"]');
   if(review){
@@ -143,7 +146,9 @@ function patchGuide(root:HTMLElement,a:Assignment,state:PromotionState,card:HTML
     text(history,'Supervisor history');
     const target=card?.querySelector<HTMLElement>('.ll-promotion-review-summary')||null;
     if(target)openGuideButton(history,target);else{
-      history.classList.add('locked');history.setAttribute('aria-disabled','true');history.dataset.contributorLocked='Supervisor review history appears after you submit a Promotion review.';delete history.dataset.contributorSectionJump;
+      if(!history.classList.contains('locked'))history.classList.add('locked');
+      if(history.getAttribute('aria-disabled')!=='true')history.setAttribute('aria-disabled','true');
+     history.dataset.contributorLocked='Supervisor review history appears after you submit a Promotion review.';delete history.dataset.contributorSectionJump;
     }
   }
 }

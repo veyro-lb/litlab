@@ -1,11 +1,12 @@
 /* Final contributor guide treatment. Keep this after QA/mobile layers so the section bar behaves like Start Here's TOC. */
 .ll-contributor-state-guide{
   position:sticky!important;
-  top:calc(72px + env(safe-area-inset-top,0px))!important;
+  top:var(--cas-guide-top,72px)!important;
   z-index:1600!important;
   display:flex!important;
   align-items:center!important;
-  gap:8px!important;
+  gap:6px!important;
+  flex-wrap:wrap;
   width:min(1180px,calc(100% - 48px))!important;
   max-width:1180px!important;
   min-height:0!important;
@@ -137,7 +138,9 @@
   box-shadow:0 10px 30px rgba(15,23,42,.18)!important;
   pointer-events:none!important;
 }
-[data-contributor-toc-target]{scroll-margin-top:calc(144px + env(safe-area-inset-top,0px))!important}
+#ll-contributor-root .ll-contrib-page :is([data-contributor-toc-target], [data-promotion-submission-page], .ll-docx-form) {
+  scroll-margin-top:var(--cas-guide-offset,144px)!important;
+}
 
 html[data-theme="dark"] .ll-contributor-state-guide{
   background:var(--card,var(--surface,#111720))!important;
@@ -202,7 +205,7 @@ html[data-theme="dark"] .ll-contributor-toc-state{
   font-weight: 750;
 }
 .ll-contributor-state-guide .cas-more-nav summary:focus-visible {
-  outline: 2px solid var(--violet, #7357f6);
+  outline: 2px solid var(--llc-purple, #7357f6);
   outline-offset: 2px;
 }
 .ll-contributor-state-guide .cas-more-nav > .ll-contributor-toc-links {
@@ -228,4 +231,32 @@ html[data-theme="dark"] .ll-contributor-toc-state{
   justify-content: start !important;
   white-space: normal !important;
   text-align: start;
+}
+
+
+.ll-contributor-state-guide > .ll-contributor-toc-links {
+  flex: 1 1 0 !important;
+  flex-wrap: wrap;
+  overflow: visible !important;
+  scrollbar-width: none !important;
+}
+.ll-contributor-state-guide .ll-contributor-toc-links button {
+  min-height: 38px !important;
+}
+.ll-contributor-state-guide .ll-contributor-toc-links button[aria-current="location"],
+.ll-contributor-state-guide .cas-more-nav[data-current-section] summary {
+  background: var(--llc-soft, #eef0ff) !important;
+  color: var(--llc-ink, #141a23) !important;
+}
+.ll-contributor-state-guide .cas-more-nav summary {
+  white-space: nowrap;
+}
+@media (max-width: 560px) {
+  .ll-contributor-state-guide .ll-contributor-toc-links button,
+  .ll-contributor-state-guide .cas-more-nav summary {
+    min-height: 44px !important;
+  }
+  .ll-contributor-state-guide .cas-more-nav summary {
+    box-sizing: border-box;
+  }
 }

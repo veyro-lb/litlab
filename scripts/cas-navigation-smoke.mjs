@@ -31,6 +31,11 @@ try {
   await click('.caslab-hub a.cas-primary','#contribute?subject=biology','#ll-contributor-root .ll-contrib-page[data-cas-subject=biology]');
   await visible('#ll-contributor-root [data-contributor-account-gate] button');
   const publicTools=page.getByRole('region',{name:'Certificates and resources'});
+  const sections=page.getByRole('navigation',{name:'Contributor page sections'});
+  await sections.getByRole('button',{name:'Certificates and resources',exact:true}).click();
+  await publicTools.waitFor();
+  assert.equal(await sections.getByRole('button',{name:'Certificates and resources',exact:true}).getAttribute('aria-current'),'location');
+  assert.ok(await sections.evaluate(nav=>nav.getBoundingClientRect().right<=window.innerWidth));
   const verifyCertificate=publicTools.getByText('Verify a certificate',{exact:true});
   await verifyCertificate.waitFor();
   assert.equal(await publicTools.getByLabel('Certificate code').isVisible(),false);

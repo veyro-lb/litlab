@@ -29,12 +29,6 @@
 [data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=biology] .cas-portal-intro{background:#203e2e;border-color:#365746}
 [data-theme=dark] #ll-contributor-root .ll-contrib-page[data-cas-subject=biology] :is(.ll-contrib-kicker,.ll-contrib-section-head>span,.ll-contrib-form-kicker,.ll-dashboard-card-label){color:#83d4a5!important}
 
-/* Simplified contributor navigation and outreach hand-in. */
-#ll-contributor-root .ll-contributor-toc-links:has(.cas-more-nav){display:flex!important;flex-wrap:wrap;align-items:center;gap:6px;overflow:visible!important}
-#ll-contributor-root .cas-more-nav{flex:0 1 auto;min-width:0}
-#ll-contributor-root .cas-more-nav summary{cursor:pointer;padding:9px 12px;border-radius:10px;font-weight:750;font-size:.85rem;white-space:nowrap}
-#ll-contributor-root .cas-more-nav>div{display:flex;flex-wrap:wrap;gap:5px;padding:6px 0}
-#ll-contributor-root .cas-more-nav[open]{flex:1 1 100%}
 #ll-contributor-root .ll-promotion-submission-page{--cas-accent:#98631f;--cas-soft:#fcf0df;--cas-border:#e2d1b6;background:var(--llc-card,#fff)!important;border-color:var(--cas-border)!important;box-shadow:none!important;scroll-margin-top:160px}
 #ll-contributor-root [data-cas-subject=biology] .ll-promotion-submission-page{--cas-accent:#20724d;--cas-soft:#e5f3eb;--cas-border:#c4dfcf}
 #ll-contributor-root .ll-promotion-submission-page .ll-promo-submit-hero{display:block!important;padding:20px 24px!important;background:var(--cas-soft)!important}
@@ -354,3 +348,11 @@ html:has(.ll-contrib-page[data-cas-subject=biology]) .ll-reviewer-specialization
 #ll-contributor-root .cas-chat-unread{font-style:normal;background:var(--llc-purple);color:white;padding:3px 6px;border-radius:7px;font-size:.67rem}
 #ll-contributor-chat-modal [data-chat-error]:empty{display:none}
 @media(max-width:470px){#ll-contributor-root .ll-contributor-compact-chat{width:auto;padding:8px 10px}#ll-contributor-root .ll-contributor-compact-chat b{display:inline}#ll-contributor-root .ll-contributor-compact-chat>span{display:none}}
+
+
+#ll-contributor-root .ll-contrib-page:has([data-cas-has-work=true]) > .ll-my-contributions {
+  padding-block: 16px 20px !important;
+}
+#ll-contributor-root .ll-contrib-page:has([data-cas-has-work=true]) > .ll-contributor-workspace {
+  margin-block-start: 0;
+}

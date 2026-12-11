@@ -31,7 +31,38 @@ function evidenceCard(a:W){if(a.applicant_type!=='student')return '';const rows=
 function historyCard(a:W){if(a.applicant_type!=='student')return '';const x:Row[]=[];(a.documents||[]).forEach(d=>x.push({t:d.created_at,k:'DOCX',h:`${d.version_label} — ${d.original_name}`,p:d.note||'Word submission saved.'}));(a.revisions||[]).forEach(r=>x.push({t:r.created_at,k:'Revision',h:r.title,p:r.contributor_response?`${r.details||''}${r.details?' • ':''}Response: ${r.contributor_response}`:r.details||'Revision requested.'}));(a.reviews||[]).forEach(r=>x.push({t:r.created_at,k:'Teacher review',h:r.recommendation==='approve'?'Academic approval':'Changes requested',p:r.summary}));(a.v3?.events||[]).filter((z:Row)=>['brief_accepted','published'].includes(z.event_type)).forEach((z:Row)=>x.push({t:z.created_at,k:'Milestone',h:z.event_type==='published'?'Contribution published':'Project brief accepted',p:z.event_type==='published'?'IBDPLabs linked the final-approved resource to the showcase.':'The current project brief was accepted.'}));x.sort((a,b)=>Date.parse(b.t)-Date.parse(a.t));return `<article class="ll-workspace-card ll-v3-history" data-v3-history id="ll-v3-history"><div class="ll-card-title"><div><span>VERSION & REVIEW HISTORY</span><h3>See how the contribution changed over time.</h3></div><em>${x.length} recorded event${x.length===1?'':'s'}</em></div><p class="ll-muted">Generated from existing submissions, revisions, reviews and milestones—no duplicate records.</p><div class="ll-v3-history-list">${x.length?x.slice(0,30).map(z=>`<section><i></i><div><header><span>${e(z.k)}</span><small>${e(stamp(z.t))}</small></header><b>${e(z.h)}</b><p>${e(z.p)}</p></div></section>`).join(''):'<div class="ll-v3-empty">History builds automatically as work is submitted and reviewed.</div>'}</div></article>`}
 function impactCard(a:W){const p=a.v3?.publication;if(!p?.active)return '';const i=a.v3?.impact||{},total=Number(i.helpful_yes||0)+Number(i.helpful_no||0),pct=total?Math.round(Number(i.helpful_yes||0)/total*100):null;return `<article class="ll-workspace-card ll-v3-impact" data-v3-impact id="ll-v3-impact"><div class="ll-card-title"><div><span>YOUR IMPACT</span><h3>${e(p.title)}</h3></div><em>Published ${e(date(p.published_at))}</em></div><div class="ll-v3-impact-stats"><div><strong>${Number(i.showcase_opens||0)}</strong><span>Showcase opens</span></div><div><strong>${Number(i.unique_viewers||0)}</strong><span>Unique showcase visitors</span></div><div><strong>${pct==null?'—':pct+'%'}</strong><span>Found useful</span></div><div><strong>${total}</strong><span>Usefulness responses</span></div></div><p class="ll-muted">These are IBDPLabs showcase interactions, not total readership claims on another site.</p><a class="ll-v3-primary ll-v3-link" href="${e(p.public_url)}" target="_blank" rel="noopener noreferrer">Open published contribution ↗</a>${i.comments?.length?`<div class="ll-v3-impact-comments"><b>Recent anonymous feedback</b>${i.comments.map((c:Row)=>`<p><span>${c.helpful?'Useful':'Needs improvement'}</span>${e(c.comment)}</p>`).join('')}</div>`:''}</article>`}
 function teacherChecks(){document.querySelectorAll<HTMLFormElement>('[data-contributor-workspace] form[data-teacher-review]').forEach(f=>{if(f.querySelector('[data-v3-teacher-checklist]'))return;const d=document.createElement('div');d.dataset.v3TeacherChecklist='true';d.className='ll-v3-teacher-checklist';d.innerHTML='<span>BEFORE YOU SUBMIT</span><label><input type="checkbox" required/>I reviewed the latest assigned DOCX, not an older version.</label><label><input type="checkbox" required/>My scores match the written feedback.</label><label><input type="checkbox" required/>I named specific strengths/issues and a concrete next step.</label><label><input type="checkbox" required/>I did not rewrite assessed work for the student.</label>';f.querySelector('button[type="submit"]')?.before(d)})}
-function enhance(){if(route()!=='contribute')return;const root=document.querySelector<HTMLElement>('[data-contributor-workspace]'),a=app();if(!root||!a)return;root.querySelector('[data-v3-journey]')?.remove();root.querySelectorAll('[data-v3-standard],[data-v3-reflections],[data-v3-evidence],[data-v3-history],[data-v3-impact]').forEach(z=>z.remove());const h=root.querySelector<HTMLElement>(':scope > .ll-workspace-head');h?h.insertAdjacentHTML('afterend',journey(a)):root.insertAdjacentHTML('afterbegin',journey(a));const b=root.querySelector<HTMLElement>('.ll-workspace-brief');if(b){b.querySelector('[data-v3-brief-box]')?.remove();b.id='ll-v3-brief';b.insertAdjacentHTML('beforeend',briefBox(a))}const g=root.querySelector<HTMLElement>('.ll-workspace-grid');if(g){g.insertAdjacentHTML('afterbegin',standardCard(a));if(a.applicant_type==='student')g.insertAdjacentHTML('beforeend',reflectionCard(a)+evidenceCard(a)+historyCard(a)+impactCard(a))}teacherChecks()}
+const enhancedWorkspaces = new WeakMap<HTMLElement, {heading:HTMLElement|null; signature:string}>();
+function enhance(){
+  if(route()!=='contribute')return;
+  const root=document.querySelector<HTMLElement>('[data-contributor-workspace]');
+  const current=app();
+  if(!root||!current)return;
+  const heading=root.querySelector<HTMLElement>(':scope > .ll-workspace-head');
+  const signature=JSON.stringify(current);
+  const previous=enhancedWorkspaces.get(root);
+  if(previous?.heading===heading&&previous.signature===signature)return;
+
+  root.querySelectorAll('[data-v3-journey],[data-v3-standard],[data-v3-reflections],[data-v3-evidence],[data-v3-history],[data-v3-impact]').forEach(section=>section.remove());
+  if(heading)heading.insertAdjacentHTML('afterend',journey(current));
+  else root.insertAdjacentHTML('afterbegin',journey(current));
+
+  const brief=root.querySelector<HTMLElement>('.ll-workspace-brief');
+  if(brief){
+    brief.querySelector('[data-v3-brief-box]')?.remove();
+    brief.id='ll-v3-brief';
+    brief.insertAdjacentHTML('beforeend',briefBox(current));
+  }
+  const grid=root.querySelector<HTMLElement>('.ll-workspace-grid');
+  if(grid){
+    grid.insertAdjacentHTML('afterbegin',standardCard(current));
+    if(current.applicant_type==='student'){
+      const evidence=current.contribution_type==='promotion'?'':evidenceCard(current);
+      grid.insertAdjacentHTML('beforeend',reflectionCard(current)+evidence+historyCard(current)+impactCard(current));
+    }
+  }
+  teacherChecks();
+  enhancedWorkspaces.set(root,{heading,signature});
+}
 function schedule(){clearTimeout(enhanceTimer);enhanceTimer=window.setTimeout(enhance,80)}
 function jump(k:string){const m:Row={standard:'#ll-v3-standard',brief:'#ll-v3-brief',revisions:'.ll-revision-list',documents:'.ll-workspace-docs',impact:'#ll-v3-impact',journey:'#ll-v3-journey',history:'[data-my-contributions]'},z=document.querySelector<HTMLElement>(m[k]||'');z?.scrollIntoView({behavior:'smooth',block:'start'});setTimeout(()=>z?.querySelector<HTMLElement>('button,input,textarea,select,a')?.focus({preventScroll:true}),450)}
 

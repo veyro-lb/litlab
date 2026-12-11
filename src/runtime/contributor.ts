@@ -50,8 +50,6 @@ import '../contributor-state-guide';
 import '../contributor-guide-action-bridge';
 import '../contributor-journey-coherence';
 import '../contributor-journey-live-sync';
-import '../contributor-guide-navigation-stability';
-import '../contributor-guide-scroll-hotfix';
 import '../admin-feedback';
 import '../admin-feedback-refresh-fix';
 
@@ -64,7 +62,7 @@ import '../contributor-secure-document-download';
 
 // Final contributor QA layer: responsive containment, duplicate-render protection,
 // visual normalization, task-first dashboard experience, action reliability,
-// revision submission shortcut, then teacher-guide action sanity.
+// and the revision submission shortcut.
 import '../contributor-qa-polish.css';
 import '../contributor-qa-runtime';
 import '../contributor-visual-pass.css';
@@ -72,7 +70,6 @@ import '../contributor-guide-visibility.css';
 import '../contributor-dashboard-experience';
 import '../contributor-dashboard-action-guard';
 import '../contributor-revision-submit-guide';
-import '../contributor-teacher-guide-sanity';
 
 // Role-aware reviewer layer: separates academic English review from CAS supervision,
 // adds structured feedback and optional private annotated DOCX handoff.

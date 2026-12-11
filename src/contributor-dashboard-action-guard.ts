@@ -92,7 +92,6 @@ function jump(key:string){
       showNotice(guide.dataset.contributorLocked||unavailableCopy(key),'locked');guide.click();return;
     }
     guide.click();
-    window.setTimeout(()=>{const target=targetFor(key);if(target)scrollToTarget(target,key==='review')},140);
     return;
   }
   const target=targetFor(key);if(target){scrollToTarget(target,key==='review');return}

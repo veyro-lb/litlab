@@ -1,3 +1,5 @@
+import {jumpToContributorSection} from './contributor-state-guide';
+
 type Row=Record<string,any>;
 
 let selectedId='';
@@ -50,7 +52,7 @@ function stabilizeGuide(){
       submission.removeAttribute('data-contributor-locked');
       submission.dataset.contributorSectionJump=page.id;
     }
-    const label=current()?.status==='completed'?'Promotion evidence':'Submit evidence';
+    const label=current()?.status==='completed'?'Submitted evidence':'Submit evidence';
     if(submission.textContent!==label)submission.textContent=label;
   }
 
@@ -83,7 +85,8 @@ window.addEventListener('click',event=>{
   const page=promotionPage();if(!page||!promotionOpen())return;
   stabilizeGuide();
   event.preventDefault();event.stopImmediatePropagation();
-  page.scrollIntoView({behavior:smooth(),block:'start'});
+  if(button.closest('[data-contributor-state-guide]'))jumpToContributorSection(button,page);
+  else page.scrollIntoView({behavior:smooth(),block:'start'});
   window.setTimeout(()=>page.querySelector<HTMLElement>('form[data-promotion-submission-form] input:not([type="radio"]),form[data-promotion-submission-form] select,form[data-promotion-submission-form] textarea,button')?.focus({preventScroll:true}),220);
 },true);
 
