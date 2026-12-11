@@ -45,7 +45,7 @@ function ContributionSteps() {
   ];
 
   return <section className="cas-section" aria-labelledby="cas-steps">
-    <h2 id="cas-steps">How it works</h2>
+    <h2 id="cas-steps" tabIndex={-1}>How it works</h2>
     <ol className="cas-grid cas-steps" role="list">
       {steps.map(({title, detail}, index) => <li key={title}>
         <span className="cas-step-number" aria-hidden="true">{index + 1}</span>
@@ -55,13 +55,22 @@ function ContributionSteps() {
   </section>;
 }
 
-export default function CASLab({page}: {page: string}) {
+export default function CASLab({page, anchor}: {page: string; anchor?: string}) {
   const subject = page === 'caslab/biology' ? 'biology' : page === 'caslab/english' ? 'english' : null;
   const pathway = subject ? pathways[subject] : null;
 
   useEffect(() => {
-    window.scrollTo({top: 0, left: 0, behavior: 'instant'});
-  }, [page]);
+    const frame = requestAnimationFrame(() => {
+      const section = anchor && document.getElementById(anchor);
+      if (section instanceof HTMLElement && section.closest('.caslab-hub')) {
+        section.scrollIntoView({block: 'start', behavior: 'instant'});
+        section.focus({preventScroll: true});
+      } else {
+        window.scrollTo({top: 0, left: 0, behavior: 'instant'});
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [page, anchor]);
 
   return <div className="labs-hub caslab-hub" data-cas-path={subject ?? 'all'}>
     {pathway && <a className="cas-back" href="#caslab"><ArrowLeft size={16} aria-hidden="true"/> All contribution pathways</a>}
@@ -78,7 +87,7 @@ export default function CASLab({page}: {page: string}) {
     </header>
 
     {pathway ? <section className="cas-section" aria-labelledby="cas-ideas">
-      <h2 id="cas-ideas">What you can make</h2>
+      <h2 id="cas-ideas" tabIndex={-1}>What you can make</h2>
       <div className="cas-grid cas-ideas">
         {pathway.ideas.map(({title, example}, index) => {
           const Icon = ideaIcons[index];
@@ -93,7 +102,7 @@ export default function CASLab({page}: {page: string}) {
         <p>{pathway.brief}</p>
       </aside>
     </section> : <section className="cas-pathway-section" aria-labelledby="cas-choose">
-      <h2 id="cas-choose">Choose your contribution</h2>
+      <h2 id="cas-choose" tabIndex={-1}>Choose your contribution</h2>
       <div className="cas-pathways">
         {(Object.keys(pathways) as Subject[]).map(key => {
           const {subject: label, lab, icon: Icon} = pathways[key];
@@ -110,7 +119,7 @@ export default function CASLab({page}: {page: string}) {
     </section>}
 
     <ContributionSteps/>
-    {!pathway && <div className="cas-mentor-note"><HeartHandshake size={24} aria-hidden="true"/><div><strong>Teachers are welcome, too.</strong><p>Choose a subject, sign in and apply to review or mentor student contributions.</p></div></div>}
+    {!pathway && <div className="cas-mentor-note"><HeartHandshake size={24} aria-hidden="true"/><div><strong>Teachers are welcome, too.</strong><p>Choose a subject, sign in and request reviewer access once.</p></div></div>}
     <p className="cas-recognition-note">Sign in to apply or manage your contributions. Your school determines CAS recognition.</p>
 
     <div className="cas-footer">

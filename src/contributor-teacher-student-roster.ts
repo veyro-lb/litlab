@@ -136,7 +136,9 @@ document.addEventListener('click',event=>{
   const target=event.target instanceof Element?event.target:null;if(!target)return;
   const select=target.closest<HTMLButtonElement>('[data-teacher-student-select]');
   if(select){event.preventDefault();selectedStudentId=select.dataset.teacherStudentSelect||'';if(selectedStudentId)sessionStorage.setItem(SELECTED_KEY,selectedStudentId);schedule();return}
-  if(target.closest('[data-teacher-show-student-list]')){document.querySelector('[data-teacher-student-roster]')?.scrollIntoView({behavior:'smooth',block:'start'});return}
+  if(target.closest('[data-teacher-show-student-list]')){
+    document.querySelector<HTMLButtonElement>('[data-contributor-state-guide] [data-section-key="assigned-students"]')?.click();
+  }
 },true);
 document.addEventListener('input',event=>{const input=event.target instanceof HTMLInputElement?event.target:null;if(input?.matches('[data-teacher-student-search]'))filterRoster(input)},true);
 window.addEventListener('litlab:contributor-workspace-data',event=>{const detail=(event as CustomEvent<WorkspaceEvent>).detail||{};assignments=Array.isArray(detail.assignments)?detail.assignments:assignments;if(selectedStudentId&&!assignments.some(a=>a.application_id===selectedStudentId))selectedStudentId='';schedule()});

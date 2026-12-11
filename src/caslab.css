@@ -145,3 +145,7 @@
 [data-theme=dark] .caslab-hub .cas-path-card[data-lab=biology]{--path:#216e50;--path-tint:#204433;--path-ink:#c8f4d9}
 @media(hover:hover) and (prefers-reduced-motion:no-preference){.caslab-hub .cas-path-card{transition:transform 180ms ease,box-shadow 180ms ease}.caslab-hub .cas-path-card:hover{transform:translateY(-3px);box-shadow:0 8px 22px color-mix(in srgb,var(--path) 12%,transparent)}.cas-path-card a:hover{filter:brightness(.94)}}
 @media(max-width:720px){.caslab-hub .cas-landing-hero{grid-template-columns:1fr;gap:10px;padding:22px}.cas-hero-illustration{max-width:170px;grid-row:1;justify-self:start}.caslab-hub .cas-steps{grid-template-columns:1fr}.caslab-hub .cas-pathways{grid-template-columns:1fr}.caslab-hub .cas-path-card{padding:18px}.caslab-hub .cas-landing-copy h1{font-size:2rem}}
+
+.caslab-hub :is(#cas-choose, #cas-ideas, #cas-steps) {
+  scroll-margin-top: calc(var(--litlab-header-height, 72px) + 12px);
+}

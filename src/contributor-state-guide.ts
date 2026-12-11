@@ -61,7 +61,10 @@ function ensureId(el:HTMLElement,key:string){
 }
 function closestSection(el:HTMLElement|null){return el?.closest<HTMLElement>('.ll-workspace-card,.ll-contrib-section,.ll-teacher-assignment,section,article')||el}
 function cardByHeading(host:HTMLElement,needle:string){return Array.from(host.querySelectorAll<HTMLElement>('.ll-workspace-card')).find(card=>text(card.querySelector('h2,h3,h4')).includes(needle))||null}
-function statusSection(host:HTMLElement){return first<HTMLElement>('[data-dashboard-overview],[data-review-lifecycle-path],.ll-workspace-status,.ll-workspace-timeline,.ll-workspace-head',host)}
+function statusSection(host:HTMLElement){
+  return first<HTMLElement>('[data-dashboard-overview]',host)
+    || first<HTMLElement>('[data-review-lifecycle-path],.ll-workspace-status,.ll-workspace-timeline,.ll-workspace-head',host);
+}
 function applicationSection(){return document.querySelector<HTMLElement>('#contribute-apply')}
 function heroSection(){return document.querySelector<HTMLElement>('.ll-contrib-hero')}
 function rolesSection(){return document.querySelector<HTMLElement>('.ll-contrib-role-grid')?.closest<HTMLElement>('.ll-contrib-section')||null}
@@ -93,19 +96,22 @@ function impactSection(host:HTMLElement){return host.querySelector<HTMLElement>(
 function completionSection(host:HTMLElement){return host.querySelector<HTMLElement>('[data-lifecycle-complete-card],[data-contributor-completion-archive],.ll-recognition')}
 function reviewPath(host:HTMLElement){return host.querySelector<HTMLElement>('[data-review-lifecycle-path]')}
 function lifecycleLock(host:HTMLElement){return host.querySelector<HTMLElement>('[data-lifecycle-lock]')}
-function teacherZone(host:HTMLElement){return first<HTMLElement>('[data-teacher-student-roster],[data-teacher-student-browser],.ll-teacher-zone,[data-teacher-mentor-dashboard]',host)}
+function teacherZone(host:HTMLElement){
+  return first<HTMLElement>('[data-teacher-student-browser],.ll-teacher-zone',host);
+}
 function teacherCards(host:HTMLElement){return Array.from(host.querySelectorAll<HTMLElement>('.ll-teacher-assignment')).filter(visible)}
-function activeTeacherReview(host:HTMLElement){
-  return teacherCards(host).find(card=>{
-    const form=card.querySelector<HTMLFormElement>('form[data-teacher-review],form.ll-review-form');
-    const submit=form?.querySelector<HTMLButtonElement>('button[type="submit"]');
-    return visible(form)&&Boolean(submit&&!submit.disabled);
+function activeTeacherReviewForm(host:HTMLElement){
+  const card=teacherCards(host)[0];
+  if(!card)return null;
+  const selector='form[data-promotion-supervisor-review],form[data-role-aware-review],form[data-teacher-review],form.ll-review-form';
+  return Array.from(card.querySelectorAll<HTMLFormElement>(selector)).find(form=>{
+    const submit=form.querySelector<HTMLButtonElement>('button[type="submit"]');
+    return visible(form)&&submit&&!submit.disabled;
   })||null;
 }
-function activeTeacherReviewForm(host:HTMLElement){return activeTeacherReview(host)?.querySelector<HTMLFormElement>('form[data-teacher-review],form.ll-review-form')||null}
 function teacherHistory(host:HTMLElement){
-  const history=first<HTMLElement>('.ll-review-history',host);
-  return history?.closest<HTMLElement>('[data-clarity-group="teacher-review-history"],.ll-workspace-card,.ll-teacher-assignment')||history;
+  const card=teacherCards(host)[0];
+  return card?first<HTMLElement>('.ll-promotion-review-summary,.ll-review-history',card):null;
 }
 function hasTeacherDocument(host:HTMLElement){return teacherCards(host).some(card=>Boolean(card.querySelector('[data-download-doc]')))}
 function documentCount(app:WorkspaceRow|null){return Array.isArray(app?.documents)?app!.documents!.length:0}
@@ -155,7 +161,7 @@ function teacherFlow(host:HTMLElement,app:WorkspaceRow|null):TeacherFlow{
   if(status==='new')return 'pending';
   if(status==='declined')return 'closed';
   if(status==='reviewing'&&openRevision(host))return 'application-update';
-  if(activeTeacherReview(host))return 'review-needed';
+  if(activeTeacherReviewForm(host))return 'review-needed';
   const cards=teacherCards(host);
   if(cards.length||contributionsForSubject(assignments).length){
     if(!hasTeacherDocument(host))return 'waiting-student';
@@ -272,8 +278,10 @@ function teacherSections(host:HTMLElement,app:WorkspaceRow|null){
   addOpen(links,'Overview',statusSection(host),'status');
   if(teacherAccess()==='required')addAction(links,'Request reviewer access','application','application');
   addOpen(links,'My students',teacherZone(host),'assigned-students');
-  addOpenOrLocked(links,'Review student',activeTeacherReviewForm(host),'review-student','Review opens when the student has work ready.');
-  addOpenOrLocked(links,'Review history',teacherHistory(host),'review-history','Past reviews appear here after submission.');
+  const review=activeTeacherReviewForm(host);
+  addOpen(links,review?.matches('[data-promotion-supervisor-review]')?'Review evidence':'Review student',review,'review-student');
+  const history=teacherHistory(host);
+  addOpen(links,history?.matches('.ll-promotion-review-summary')?'Supervisor history':'Review history',history,'review-history');
   if(app?.id)addAction(links,'Messages','messages','messages');
   return links;
 }
@@ -390,7 +398,7 @@ function startObserver(){
     });
     if(external)schedule();
   });
-  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open','data-contributor-account-role']});
+  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','open','disabled','data-contributor-account-role','data-teacher-reviewer-access']});
 }
 function updateScrollOffset(){
   const p=page();
@@ -422,11 +430,20 @@ function syncCurrentFromScroll(){
   scrollScheduled=false;
   const guide=page()?.querySelector<HTMLElement>('[data-contributor-state-guide]');
   if(!guide||route()!=='contribute')return;
+  if(guide.querySelector('[data-student-workspace-tabs]')){
+    setCurrent(null);
+    return;
+  }
   const marker=guide.getBoundingClientRect().bottom+16;
   let above:{button:HTMLButtonElement;top:number}|undefined;
   let below:{button:HTMLButtonElement;top:number}|undefined;
-  for(const button of guide.querySelectorAll<HTMLButtonElement>('[data-contributor-section-jump]:not(.locked):not([hidden])')){
-    const target=document.getElementById(button.dataset.contributorSectionJump||'');
+  let lastInView:{button:HTMLButtonElement;top:number}|undefined;
+  const destinations='[data-contributor-section-jump],[data-contributor-action="application"]';
+  for(const button of guide.querySelectorAll<HTMLButtonElement>(destinations)){
+    if(button.matches('.locked,[hidden]'))continue;
+    const target=button.dataset.contributorAction==='application'
+      ?applicationSection()
+      :document.getElementById(button.dataset.contributorSectionJump||'');
     if(!visible(target))continue;
     const top=target.getBoundingClientRect().top;
     if(button.dataset.sectionKey===selectedSection){
@@ -436,10 +453,12 @@ function syncCurrentFromScroll(){
       }
       selectedSection='';
     }
-    if(top<=marker&&(!above||top>above.top))above={button,top};
+    if(top<=marker&&(!above||top>=above.top))above={button,top};
     if(top>marker&&(!below||top<below.top))below={button,top};
+    if(top<window.innerHeight&&(!lastInView||top>lastInView.top))lastInView={button,top};
   }
-  setCurrent(above?.button||below?.button||null);
+  const atBottom=window.scrollY>0&&window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-2;
+  setCurrent((atBottom?lastInView:undefined)?.button||above?.button||below?.button||null);
 }
 function onScroll(){
   if(scrollScheduled)return;
@@ -470,7 +489,8 @@ function openApplicationFromGuide(){
   window.setTimeout(()=>{
     const apply=applicationSection();
     if(visible(apply)){
-      apply.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});
+      apply.scrollIntoView({behavior:'instant',block:'start'});
+      onScroll();
       const focus=apply.querySelector<HTMLElement>('input:not([disabled]),select:not([disabled]),textarea:not([disabled]),button:not([disabled])');
       window.setTimeout(()=>focus?.focus({preventScroll:true}),280);
     }
@@ -496,7 +516,7 @@ document.addEventListener('keydown', event => {
 document.addEventListener('click',event=>{
   const target=event.target instanceof Element?event.target:null;if(!target)return;
   const locked=target.closest<HTMLButtonElement>('[data-contributor-locked]');if(locked){event.preventDefault();showLockedReason(locked.dataset.contributorLocked||'This section is not available yet.');return}
-  const action=target.closest<HTMLButtonElement>('[data-contributor-action="application"]');if(action){event.preventDefault();setCurrent(action);openApplicationFromGuide();return}
+  const action=target.closest<HTMLButtonElement>('[data-contributor-action="application"]');if(action){event.preventDefault();openApplicationFromGuide();return}
   const button=target.closest<HTMLButtonElement>('[data-contributor-section-jump]');if(button){
     revealStudentWorkspaceSection(button.dataset.sectionKey||'');
     const id=button.dataset.contributorSectionJump||'';
@@ -506,7 +526,10 @@ document.addEventListener('click',event=>{
     jumpToContributorSection(button,destination);
     return;
   }
-  if(target.closest('[data-workspace-select],[data-teacher-student-select],[data-teacher-roster-student],[data-teacher-roster-mobile],summary'))window.setTimeout(schedule,0);
+  if(target.closest('[data-workspace-select],[data-teacher-student-select],[data-teacher-roster-student],[data-teacher-roster-mobile]')){
+    selectedSection='';
+    schedule();
+  }
 },true);
 document.addEventListener('change',event=>{const target=event.target instanceof HTMLInputElement?event.target:null;if(target?.name==='applicant_type')schedule()},true);
 window.addEventListener('litlab:contributor-workspace-data',event=>{

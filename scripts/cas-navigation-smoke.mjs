@@ -36,15 +36,34 @@ try {
   else {assert.ok(layout.every((card,index)=>index===0||card.top>=layout[index-1].bottom-1),'Mobile cards stack cleanly');}
   await visible('footer.labs-home-footer a[href="#privacy"]');
   await page.locator('.labs-choice[data-lab=cas] .labs-example').click();
-  await hash('#caslab');await visible('#cas-steps');
+  await hash('#caslab#cas-steps');
+  await visible('#cas-steps');
+  const stepsInView=()=>page.waitForFunction(()=>{
+   const heading=document.getElementById('cas-steps');
+   const header=document.querySelector('.topbar');
+   const rect=heading?.getBoundingClientRect();
+   return document.activeElement===heading&&rect&&rect.top>=header.getBoundingClientRect().bottom-1&&rect.bottom<=innerHeight;
+  });
+  await stepsInView();
+  await page.reload({waitUntil:'domcontentloaded'});
+  await hash('#caslab#cas-steps');
+  await stepsInView();
   await page.goBack();await hash('#home');await visible('.labs-welcome');
   await click('.labs-choice[data-lab=cas] a.labs-primary','#caslab','.caslab-hub[data-cas-path=all]');
   await visible('.cas-landing-hero');
   assert.match(await page.locator('.cas-landing-hero h1').innerText(),/Small contributions\.\s*Real impact\./);
   assert.equal(await page.locator('.cas-path-card').count(),2);
+  if(viewport.width===390){
+   await page.getByRole('button',{name:'Toggle menu'}).click();
+   assert.equal(await page.getByRole('button',{name:'CASLab',exact:true}).getAttribute('aria-current'),'page');
+   await page.getByRole('button',{name:'Toggle menu'}).click();
+  }else{
+   await visible('.labs-shared-nav a[href="#caslab"][aria-current="page"]');
+  }
   await click('.caslab-hub a[href="#caslab/biology"]','#caslab/biology','.caslab-hub[data-cas-path=biology]');
   await click('.caslab-hub a.cas-primary','#contribute?subject=biology','#ll-contributor-root .ll-contrib-page[data-cas-subject=biology]');
   await visible('#ll-contributor-root [data-contributor-account-gate] button');
+  await visible('.cas-subject-nav a[href="#contribute?subject=biology"][aria-current="page"]');
   const publicTools=page.getByRole('region',{name:'Certificates and resources'});
   const sections=page.getByRole('navigation',{name:'Contributor page sections'});
   await sections.getByRole('button',{name:'Certificates and resources',exact:true}).click();
@@ -64,6 +83,7 @@ try {
   assert.ok(!bioSteps.join(' ').includes('LitLab'));
   await click('#ll-contributor-root .cas-subject-nav a[href="#contribute?subject=english"]','#contribute?subject=english','#ll-contributor-root .ll-contrib-page[data-cas-subject=english]');
   await visible('#ll-contributor-root [data-contributor-account-gate] button');
+  await visible('.cas-subject-nav a[href="#contribute?subject=english"][aria-current="page"]');
   assert.deepEqual(await page.locator('.cas-shared-steps article').allTextContents(),bioSteps,'Same CAS workflow for both subjects');
   await page.reload({waitUntil:'domcontentloaded'});
   await visible('#ll-contributor-root .ll-contrib-page[data-cas-subject=english]');
