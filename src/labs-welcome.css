@@ -95,3 +95,43 @@ html:has(.tutor-topbar-trigger) .litlab-tutor .tutor-launcher{display:none!impor
 @media(max-width:640px){#main>.labs-hub .labs-choices{grid-template-columns:minmax(0,1fr)}#main>.labs-hub .labs-cas-choice{grid-column:auto}}
 
 #main>.labs-hub .labs-cas-choice .labs-primary{margin-top:auto}#main>.labs-hub .labs-cas-choice .cas-signin-note{line-height:1.4;min-height:44px;display:flex;align-items:center}
+
+/* Shared homepage refinement — scoped so subject workspaces retain their own layouts. */
+#main>.labs-hub:not(.caslab-hub){max-width:1160px;padding:clamp(20px,3vw,36px) clamp(16px,3vw,32px) 18px}
+#main>.labs-hub:not(.caslab-hub)>.labs-welcome{margin-bottom:24px}
+#main>.labs-hub:not(.caslab-hub) .labs-welcome h1{font-size:clamp(2rem,4.4vw,3.35rem);line-height:1.13;margin:12px 0 8px}
+#main>.labs-hub:not(.caslab-hub) .labs-welcome>p{max-width:640px;margin:0 auto 26px;line-height:1.5;color:var(--muted);opacity:1}
+#main>.labs-hub:not(.caslab-hub) .labs-choices{gap:14px;grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}
+#main>.labs-hub:not(.caslab-hub) .labs-choice{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:clamp(16px,2vw,24px);border-radius:22px;min-width:0;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+#main>.labs-hub:not(.caslab-hub) .labs-choice-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:13px;background:color-mix(in srgb,var(--lab-ink) 8%,transparent);color:var(--lab-ink);margin-bottom:3px;flex-shrink:0}
+#main>.labs-hub:not(.caslab-hub) .labs-choice-icon svg{width:25px;height:25px}
+#main>.labs-hub:not(.caslab-hub) .labs-choice h2{font-size:clamp(1.65rem,2.5vw,2rem);line-height:1.2;letter-spacing:-.025em;margin:0 0 3px}
+#main>.labs-hub:not(.caslab-hub) .labs-choice>strong{font-size:.92rem;line-height:1.4;font-weight:750}
+#main>.labs-hub:not(.caslab-hub) .labs-choice>p{font-size:.94rem;line-height:1.55;margin:0;color:var(--lab-ink);flex:1}
+#main>.labs-hub:not(.caslab-hub) .labs-card-actions{display:grid;grid-template-rows:minmax(46px,auto) minmax(44px,auto);gap:8px;margin-top:14px;width:100%}
+#main>.labs-hub:not(.caslab-hub) .labs-card-actions a{margin:0;padding:10px 12px;border-radius:11px;min-height:46px;line-height:1.35;font-size:.89rem;letter-spacing:0;font-weight:750;transition:background .16s ease,filter .16s ease}
+#main>.labs-hub:not(.caslab-hub) .labs-card-actions .labs-example{justify-content:space-between;min-height:44px;background:transparent;border:1px solid color-mix(in srgb,var(--lab-ink) 35%,transparent)}
+#main>.labs-hub:not(.caslab-hub) .labs-card-actions .labs-example:hover{background:color-mix(in srgb,var(--lab-ink) 7%,transparent);filter:none}
+#main>.labs-hub:not(.caslab-hub) .labs-card-actions a>span{min-width:0;overflow-wrap:normal}
+#main>.labs-hub:not(.caslab-hub) .labs-home-note{margin-top:16px;font-size:.79rem;line-height:1.5;color:var(--muted);opacity:1}
+#main>.labs-hub:not(.caslab-hub) .labs-home-note>span{padding:0 4px}
+#main>.labs-hub:not(.caslab-hub) .labs-shortcuts{margin-bottom:14px}
+#main>.labs-hub:not(.caslab-hub) .labs-shortcuts h2{font-size:1.05rem;font-weight:750;letter-spacing:-.015em;margin-bottom:10px}
+#main>.labs-hub:not(.caslab-hub) .labs-help{margin:8px 0 0}
+#main>.labs-hub:not(.caslab-hub) .labs-help button{border:0;padding:7px 12px;color:var(--muted);font-size:.84rem}
+@media(hover:hover) and (pointer:fine){#main>.labs-hub:not(.caslab-hub) .labs-choice:hover{transform:translateY(-3px);border-color:color-mix(in srgb,var(--lab) 45%,transparent);box-shadow:0 8px 24px color-mix(in srgb,var(--lab) 10%,transparent)}}
+@media(min-width:801px){#main>.labs-hub:not(.caslab-hub) .labs-cas-choice{grid-column:auto}#main>.labs-hub:not(.caslab-hub) .labs-card-actions a{min-height:48px}#main>.labs-hub:not(.caslab-hub) .labs-card-actions{grid-template-rows:48px 44px}#main>.labs-hub:not(.caslab-hub) .labs-card-actions .labs-example{min-height:44px}}
+@media(max-width:800px){#main>.labs-hub:not(.caslab-hub) .labs-choices{grid-template-columns:minmax(0,1fr);gap:12px;max-width:540px;margin-inline:auto}#main>.labs-hub:not(.caslab-hub) .labs-cas-choice{grid-column:auto}#main>.labs-hub:not(.caslab-hub) .labs-choice{padding:20px;gap:7px}#main>.labs-hub:not(.caslab-hub) .labs-card-actions{margin-top:10px}#main>.labs-hub:not(.caslab-hub) .labs-welcome>p{margin-bottom:20px}}
+@media(max-width:420px){#main>.labs-hub:not(.caslab-hub) .labs-shortcut-grid{grid-template-columns:minmax(0,1fr)}#main>.labs-hub:not(.caslab-hub) .labs-home-note{font-size:.74rem}}
+@media(prefers-reduced-motion:reduce){#main>.labs-hub:not(.caslab-hub) .labs-choice,#main>.labs-hub:not(.caslab-hub) .labs-card-actions a{transition:none}#main>.labs-hub:not(.caslab-hub) .labs-choice:hover{transform:none}}
+/* Home-only footer: no subject-specific navigation or duplicate promotional links. */
+footer.labs-home-footer{width:min(1096px,calc(100% - 32px));max-width:none;margin:12px auto 0;padding:20px 0 26px;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;border-top:1px solid var(--line)}
+footer.labs-home-footer .labs-home-footer-brand{display:flex;align-items:center;gap:7px}
+footer.labs-home-footer .labs-home-footer-brand .logo img{width:128px;max-height:42px;object-fit:contain}
+footer.labs-home-footer .labs-home-footer-brand p{font-size:.82rem;color:var(--muted);margin:0}
+footer.labs-home-footer .labs-home-footer-links,footer.labs-home-footer .legal-links{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px 18px}
+footer.labs-home-footer a,footer.labs-home-footer button{font-size:.8rem;text-decoration:none;line-height:1.4;color:var(--muted)}
+footer.labs-home-footer a:hover,footer.labs-home-footer button:hover{text-decoration:underline;transform:none;color:var(--ink)}
+footer.labs-home-footer :is(a,button):focus-visible{outline:2px solid var(--violet);outline-offset:3px}
+footer.labs-home-footer .labs-home-footer-note{font-size:.72rem;line-height:1.55;color:var(--muted);margin:0;max-width:760px}
+@media(max-width:600px){footer.labs-home-footer{padding-bottom:76px;gap:10px}footer.labs-home-footer .labs-home-footer-links{gap:10px 14px}footer.labs-home-footer .legal-links{gap:10px 14px}}
