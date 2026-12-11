@@ -9,6 +9,11 @@ const SEEN_KEY='litlabAnalysisLaunchNoticeSeen:2026-08-31-v2';
 const reduceMotion=()=>window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const currentRoute=()=>location.hash.replace(/^#/,'').split('?')[0].split('#')[0].trim().toLowerCase()||'home';
 
+function announcementAllowed(){
+  const route=currentRoute();
+  return route!=='contribute'&&!isBiologyRoute(route);
+}
+
 function seen(){
   try{return localStorage.getItem(SEEN_KEY)==='1'}catch{return false}
 }
@@ -54,7 +59,7 @@ function openInsightfulAnalysis(){
 }
 
 function showLaunchNotice(){
-  if(isBiologyRoute(currentRoute())||seen()||launchNotice())return;
+  if(!announcementAllowed()||seen()||launchNotice())return;
 
   const notice=document.createElement('aside');
   notice.id=NOTICE_ID;
@@ -94,6 +99,6 @@ else start();
 
 // English announcements stay within the English experience without marking them dismissed.
 window.addEventListener('hashchange',()=>{
-  if(isBiologyRoute(currentRoute()))launchNotice()?.remove();
+  if(!announcementAllowed())launchNotice()?.remove();
   else showLaunchNotice();
 });
