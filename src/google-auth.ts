@@ -181,6 +181,7 @@ function openModal(){
     <p>One account for LitLab and BioLab.</p>
     <button type="button" class="litlab-google-button" data-auth-google><span class="litlab-google-g">G</span><b>Continue with Google</b></button>
     <button type="button" class="litlab-auth-guest" data-auth-guest>Continue as guest</button>
+    <p class="auth-policy-note">By signing in, you agree to the <a href="/#terms" target="_blank" rel="noopener noreferrer">Terms of Service</a> and acknowledge the <a href="/#privacy" target="_blank" rel="noopener noreferrer">Privacy Policy</a>.</p>
     <div class="litlab-auth-error" data-auth-error hidden></div>
   </div>`;
 
