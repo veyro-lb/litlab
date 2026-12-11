@@ -46,8 +46,8 @@ function guideEntries(host:HTMLElement){
   if(applicationButton&&usable(application))entries.push({button:applicationButton,target:application});
   return entries;
 }
-function reveal(button:HTMLButtonElement,host:HTMLElement){
-  const strip=host.querySelector<HTMLElement>('.ll-contributor-toc-links');if(!strip)return;
+function reveal(button:HTMLButtonElement){
+  const strip=button.closest<HTMLElement>('.ll-contributor-toc-links');if(!strip)return;
   const left=button.offsetLeft;
   const right=left+button.offsetWidth;
   const min=strip.scrollLeft+8;
@@ -64,7 +64,7 @@ function setCurrent(button:HTMLButtonElement|null){
   if(!button||button.matches('[data-contributor-locked]'))return;
   button.classList.add('current');
   button.setAttribute('aria-current','location');
-  reveal(button,host);
+  reveal(button);
 }
 function chooseActive(entries:GuideEntry[],host:HTMLElement){
   const anchor=Math.max(110,Math.round(host.getBoundingClientRect().bottom+28));
@@ -131,6 +131,8 @@ window.addEventListener('click',event=>{
   if(!usable(destination))return;
   event.preventDefault();
   event.stopImmediatePropagation();
+  const menu=button.closest<HTMLDetailsElement>('.cas-more-nav');
+  if(menu)menu.open=false;
   setCurrent(button);
   destination.scrollIntoView({behavior:'auto',block:'start'});
   requestAnimationFrame(()=>scheduleSync());

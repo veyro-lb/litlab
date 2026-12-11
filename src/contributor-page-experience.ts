@@ -103,41 +103,6 @@ function compactCasKit(host:HTMLElement){
   kit.innerHTML=`<details data-compact-cas-kit><summary><div><span>CAS EVIDENCE CHECKLIST</span><b>What to keep as you work</b><small>${items.length} useful evidence types • open when needed</small></div><i aria-hidden="true">+</i></summary><div class="ll-cas-kit-body"><ul>${items.map(item=>`<li>${esc(item)}</li>`).join('')}</ul></div></details>`;
 }
 
-function groupLabel(text:string,copy:string){const el=document.createElement('div');el.className='ll-contrib-form-group-label';el.innerHTML=`<span>${esc(text)}</span><p>${esc(copy)}</p>`;return el}
-function enhanceForm(host:HTMLElement){
-  const form=host.querySelector<HTMLFormElement>('#ll-contributor-form');if(!form)return;
-  const role=accountRole();
-  let guide=form.querySelector<HTMLElement>('[data-contrib-form-guide]');
-  if(!guide){guide=document.createElement('div');guide.dataset.contribFormGuide='true';guide.className='ll-contrib-form-guide';form.prepend(guide)}
-  const guideSignature=role||'guest';
-  if(guide.dataset.signature!==guideSignature){
-    guide.dataset.signature=guideSignature;
-    const roleCopy=role==='teacher'?'Teacher reviewer application':role==='student'?'Student contributor application':'Contributor application';
-    guide.innerHTML=`<div><span>${esc(roleCopy.toUpperCase())}</span><b>Short, focused and reviewed by CASLab.</b><small>Complete the required fields, keep the idea specific, then submit once.</small></div><ol><li><i>1</i>About you</li><li><i>2</i>Your contribution</li><li><i>3</i>Review & submit</li></ol>`;
-  }
-  if(!form.querySelector('[data-form-group="about"]')){
-    const firstGrid=form.querySelector<HTMLElement>('.ll-contrib-grid.two');
-    if(firstGrid){const label=groupLabel('ABOUT YOU','Only include information CASLab needs for this application.');label.dataset.formGroup='about';firstGrid.before(label)}
-  }
-  if(!form.querySelector('[data-form-group="idea"]')){
-    const type=form.querySelector<HTMLSelectElement>('select[name="contribution_type"]')?.closest('label');
-    if(type){const label=groupLabel(role==='teacher'?'REVIEW FOCUS':'YOUR CONTRIBUTION',role==='teacher'?'Tell IBDPLabs what you can review and how you can help students.':'Keep the scope specific enough that you can finish and revise it well.');label.dataset.formGroup='idea';type.before(label)}
-  }
-  if(!form.querySelector('[data-form-group="confirm"]')){
-    const credit=form.querySelector<HTMLElement>('.ll-contrib-credit');
-    if(credit){const label=groupLabel('REVIEW & SUBMIT','Check the final preferences and confirmations before sending.');label.dataset.formGroup='confirm';credit.before(label)}
-  }
-}
-
-function compactCertificate(host:HTMLElement){
-  const section=host.querySelector<HTMLElement>('.ll-contrib-certificate');if(!section||section.dataset.experienceCopy==='true')return;
-  section.dataset.experienceCopy='true';
-  const h2=section.querySelector<HTMLElement>('h2');const p=section.querySelector<HTMLElement>(':scope > div:first-child > p');
-  if(h2)h2.textContent='Approved work, clear recognition.';
-  if(p)p.textContent='Completed student contributions keep their submission and review record and can receive an IBDPLabs contribution certificate. Verified time is included only when IBDPLabs can reasonably confirm it.';
-  prepareReveal(section);
-}
-
 function fixTeacherCompletion(host:HTMLElement){
   const workspace=host.querySelector<HTMLElement>('[data-contributor-workspace]');if(!workspace)return;
   const teacher=accountRole()==='teacher'||workspace.classList.contains('ll-teacher-focused-view')||Boolean(workspace.querySelector('[data-teacher-student-center],.ll-teacher-zone'));
@@ -158,7 +123,7 @@ function prepareReveals(host:HTMLElement){
 function apply(){
   scheduled=false;if(route()!=='contribute')return;
   const host=root();if(!host)return;
-  enhanceWorkOptions(host);enhanceRoleCards(host);compactCasKit(host);enhanceForm(host);compactCertificate(host);fixTeacherCompletion(host);prepareReveals(host);
+  enhanceWorkOptions(host);enhanceRoleCards(host);compactCasKit(host);fixTeacherCompletion(host);prepareReveals(host);
 }
 function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(apply)}
 

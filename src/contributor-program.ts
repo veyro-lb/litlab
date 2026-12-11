@@ -40,15 +40,15 @@ function pageMarkup(){
     <section class="ll-contrib-hero cas-portal-intro cas-entry-studio">
       <div class="ll-contrib-hero-copy">
         <span class="ll-contrib-kicker">CASLAB · ${bio?'BIOLAB':'LITLAB'}</span>
-        <h1>Make a difference through ${bio?'Biology':'English'}.</h1>
-        <p>Share an original resource, support other students and build a record of your contribution.</p>
-        <div class="ll-contrib-actions"><a href="#contribute-apply" class="ll-contrib-primary">Start your application <span aria-hidden="true">→</span></a><a href="#caslab" class="ll-contrib-secondary">Change subject</a></div>
+        <h1>Contribute to ${lab}</h1>
+        <p>Create an original study resource or review student work.</p>
+        <div class="ll-contrib-actions"><a href="#contribute-apply" class="ll-contrib-primary">Start application</a><a href="#caslab" class="ll-contrib-secondary">Change subject</a></div>
         <p class="ll-contrib-disclaimer">Your school determines CAS recognition.</p>
       </div>
       <div class="cas-entry-art" aria-hidden="true"><svg viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg"><rect x="35" y="22" width="115" height="115" rx="24" fill="currentColor" opacity=".10"/><rect x="52" y="13" width="110" height="126" rx="14" fill="var(--llc-card)" stroke="currentColor" stroke-width="2"/><path d="M74 44h65M74 57h43M74 74h65M74 87h49" stroke="currentColor" opacity=".35" stroke-width="5" stroke-linecap="round"/><circle cx="147" cy="116" r="29" fill="currentColor"/><path d="m134 116 9 9 17-18" stroke="white" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M27 99v20m-10-10h20M174 25v16m-8-8h16" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg></div>
     </section>
     <section class="ll-contrib-section">
-      <div class="ll-contrib-section-head"><span>Two ways to help</span><h2>Choose the role that fits you.</h2></div>
+      <div class="ll-contrib-section-head"><h2>Choose your role</h2></div>
       <div class="ll-contrib-role-grid">
         <article><span class="ll-contrib-role-icon">✦</span><h3>DP Student Contributor</h3><p>Create or improve educational content for other IB students. You can focus on writing, research or reviewing existing material.</p><ul><li>DP1 or DP2 students</li><li>Content, research or review</li><li>Optional CAS-focused contribution plan</li><li>Contributor certificate after approved work</li></ul><a href="#contribute-apply" data-select-role="student">Apply as a student</a></article>
         <article><span class="ll-contrib-role-icon">✓</span><h3>Teacher Reviewer / Mentor</h3><p>Teachers can support the project by reviewing academic content, flagging unclear explanations, suggesting improvements or mentoring contributors.</p><ul><li>English and Biology teachers and CAS educators</li><li>Academic review and feedback</li><li>No website-development responsibility</li><li>Optional public acknowledgement</li></ul><a href="#contribute-apply" data-select-role="teacher">Apply as a teacher</a></article>
@@ -56,7 +56,7 @@ function pageMarkup(){
     </section>
 
     <section class="ll-contrib-section ll-contrib-cas cas-shared-pathway" id="contribute-cas">
-      <div class="ll-contrib-section-head"><span>CASLab · ${lab}</span><h2>How contributions work</h2><p>The same three steps for English and Biology.</p></div>
+      <div class="ll-contrib-section-head"><h2>How contributions work</h2></div>
       <div class="ll-contrib-steps cas-shared-steps">
         <article><b>01</b><h3>Start a contribution</h3><p>Tell us what you want to create. If this is for CAS, agree your plan with your school coordinator.</p></article>
         <article><b>02</b><h3>Create and submit</h3><p>Follow your approved project brief and submit your original work. Your uploads and feedback are saved automatically.</p></article>
@@ -65,13 +65,8 @@ function pageMarkup(){
       <details class="cas-pathway-record"><summary>What about CAS evidence and recognition?</summary><p>Your workspace keeps submissions, revisions and reviews. Add personal reflections and actual time worked only when useful for your school record. IBDPLabs can issue a contribution certificate after verified completion.</p><p>Your school decides CAS recognition. An IBDPLabs certificate is not an IB certificate or a guarantee of CAS approval.</p></details>
     </section>
 
-    <section class="ll-contrib-section ll-contrib-certificate">
-      <div><span class="ll-contrib-kicker">Contributor recognition</span><h2>Recognition for verified work</h2><p>After final approval, the IBDPLabs team can issue a certificate describing your contribution. Time is included only when it can be verified.</p></div>
-      <div class="ll-contrib-cert-preview"><span>IBDPLABS</span><small>Certificate of Contribution</small><h3>Student Name</h3><p>Recognised for supporting IB learners through an IBDPLabs contribution.</p><b>Verified contribution • Date</b></div>
-    </section>
-
     <section class="ll-contrib-section ll-contrib-apply" id="contribute-apply">
-      <div class="ll-contrib-section-head"><span>Apply</span><h2>Apply to contribute</h2><p>Tell us your idea. We’ll review it before you start.</p></div>
+      <div class="ll-contrib-section-head"><h2>Apply to contribute</h2><p>Tell us your idea. We’ll review it before you start.</p></div>
       <form id="ll-contributor-form" class="ll-contributor-form" hidden>
         <fieldset class="ll-contrib-role-choice"><legend>I am applying as</legend><label><input type="radio" name="applicant_type" value="student" checked/><span><b>DP student</b><small>I want to create, research or review content.</small></span></label><label><input type="radio" name="applicant_type" value="teacher"/><span><b>Teacher</b><small>I want to review or mentor academic content.</small></span></label></fieldset>
 

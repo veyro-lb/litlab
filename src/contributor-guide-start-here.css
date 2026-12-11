@@ -177,3 +177,55 @@ html[data-theme="dark"] .ll-contributor-toc-state{
 @media(prefers-reduced-motion:reduce){
   .ll-contributor-state-guide,.ll-contributor-toc-links button{transition:none!important}
 }
+
+
+.ll-contributor-state-guide > .ll-contributor-toc-links {
+  position: relative;
+  align-self: stretch;
+}
+.ll-contributor-state-guide .ll-contributor-toc-links button:is(.locked, [hidden]) {
+  display: none !important;
+}
+.ll-contributor-state-guide button,
+.ll-contributor-state-guide .cas-more-nav summary {
+  font-size: .875rem !important;
+}
+.ll-contributor-state-guide .cas-more-nav {
+  position: relative;
+  flex: 0 0 auto;
+}
+.ll-contributor-state-guide .cas-more-nav summary {
+  cursor: pointer;
+  padding: .65rem .6rem;
+  border-radius: .65rem;
+  color: var(--text, var(--ink, #151925));
+  font-weight: 750;
+}
+.ll-contributor-state-guide .cas-more-nav summary:focus-visible {
+  outline: 2px solid var(--violet, #7357f6);
+  outline-offset: 2px;
+}
+.ll-contributor-state-guide .cas-more-nav > .ll-contributor-toc-links {
+  display: none !important;
+}
+.ll-contributor-state-guide .cas-more-nav[open] > .ll-contributor-toc-links {
+  position: absolute;
+  inset-inline-end: 0;
+  top: calc(100% + .5rem);
+  display: grid !important;
+  gap: .15rem !important;
+  width: max-content;
+  max-width: min(17rem, calc(100vw - 3rem)) !important;
+  max-height: 45vh;
+  overflow-y: auto !important;
+  padding: .35rem !important;
+  background: var(--card, var(--surface, #fff));
+  border: 1px solid var(--border, var(--line, #e4e6eb));
+  border-radius: .75rem;
+  box-shadow: var(--shadow, 0 8px 24px #14192b18);
+}
+.ll-contributor-state-guide .cas-more-nav button {
+  justify-content: start !important;
+  white-space: normal !important;
+  text-align: start;
+}

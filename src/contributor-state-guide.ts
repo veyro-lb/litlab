@@ -34,7 +34,7 @@ function role():ContributorRole{
   const selected=document.querySelector<HTMLInputElement>('#ll-contributor-form input[name="applicant_type"]:checked')?.value||'';
   return selected==='student'||selected==='teacher'?selected:'';
 }
-function visible<T extends HTMLElement>(el:T|null|undefined):el is T{return Boolean(el&&el.isConnected&&!el.hidden&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden')}
+function visible<T extends HTMLElement>(el:T|null|undefined):el is T{return Boolean(el&&el.isConnected&&!el.closest('[hidden]')&&getComputedStyle(el).display!=='none'&&getComputedStyle(el).visibility!=='hidden')}
 function first<T extends HTMLElement>(selector:string,scope:ParentNode=document){return Array.from(scope.querySelectorAll<T>(selector)).find(visible)||null}
 function stableKey(value:string){return value.toLowerCase().replace(/[^a-z0-9-]+/g,'-').replace(/^-+|-+$/g,'')||'section'}
 function ensureId(el:HTMLElement,key:string){
@@ -183,7 +183,7 @@ function studentSections(host:HTMLElement,app:WorkspaceRow|null){
     return links;
   }
 
-  addOpenOrLocked(links,'Status',statusSection(host),'status','Your contributor status is still loading.');
+  addOpen(links,'Overview',host.querySelector<HTMLElement>('[data-dashboard-overview]')||statusSection(host),'overview');
   addStudentApplication(links);
   addOpenOrLocked(links,'Journey',journeySection(host),'journey','Your contributor journey is still loading.');
   addOpenOrLocked(links,'Orientation',orientationSection(host),'orientation','The contributor orientation is still loading.');
@@ -211,13 +211,20 @@ function studentSections(host:HTMLElement,app:WorkspaceRow|null){
   if(flow==='revision')addOpenOrLocked(links,'Revisions',revisionsSection(host),'revisions','The revision request is loading.');
   else addOpenOrLocked(links,'Revisions',revisionsSection(host),'revisions','No revision section is available yet.');
 
-  if(flow==='waiting-teacher')addLocked(links,'Submission','submission','Your latest DOCX is with your teacher. Wait for the teacher response before uploading again.');
-  else if(flow==='waiting-admin')addLocked(links,'Submission','submission','Teacher review is complete and the IBDPLabs team is doing final review. Upload again only if the IBDPLabs team requests changes.');
-  else if(flow==='submitted')addLocked(links,'Submission','submission','A submission is already in review. Wait for feedback before sending another version.');
-  else if(flow==='completed')addOpenOrLocked(links,'Submission history',submissionSection(host),'submission','No saved submission history is available.');
-  else addOpenOrLocked(links,'Submission',submissionSection(host),'submission','The submission area is not available yet.');
+  if (flow === 'completed' || ['submitted', 'waiting-teacher', 'waiting-admin'].includes(flow)) {
+    addOpenOrLocked(links,'Submitted work',submissionSection(host),'submission','No saved submission is available yet.');
+  } else {
+    addOpenOrLocked(links,'Submit work',submissionSection(host),'submission','The submission area is not available yet.');
+  }
 
-  if(visible(feedbackSection(host)))addOpen(links,'Teacher feedback',feedbackSection(host),'teacher-feedback');
+  const revision = openRevision(host);
+  if(revision && !visible(feedbackSection(host))) {
+    const target = revisionsSection(host);
+    const index = links.findIndex(item => item.key === 'revisions');
+    if (index >= 0) links.splice(index, 1);
+    addOpen(links,'Requested changes',target,'teacher-feedback');
+  }
+  else if(visible(feedbackSection(host)))addOpen(links,'Feedback',feedbackSection(host),'teacher-feedback');
   else if(flow==='completed')addLocked(links,'Teacher feedback','teacher-feedback','No teacher feedback record is available for this contribution.');
   else addLocked(links,'Teacher feedback','teacher-feedback',flow==='waiting-teacher'?'Your teacher has not submitted feedback yet.':'Teacher notes and grades appear here after a teacher review.');
 
@@ -225,7 +232,7 @@ function studentSections(host:HTMLElement,app:WorkspaceRow|null){
   else if(flow!=='completed')addLocked(links,'Evidence','evidence','Evidence tools are not available at this stage.');
 
   if(flow==='completed'){
-    addOpenOrLocked(links,'Completion',completionSection(host),'completion','The completion record is loading.');
+    addOpenOrLocked(links,'Completion record',completionSection(host),'completion','The completion record is loading.');
     addOpenOrLocked(links,'History',historySection(host),'history','The contribution history is loading.');
     if(visible(impactSection(host)))addOpen(links,'Impact',impactSection(host),'impact');
   }else addLocked(links,'Completion','completion',flow==='waiting-admin'?'Available after LitLab finishes final review.':'Available after the contribution is fully approved and completed.');
@@ -298,11 +305,31 @@ function renderGuide(){
     const hero=p.querySelector('.ll-contrib-hero');hero?.after(guide);if(!guide.isConnected)p.prepend(guide);
   }
   const info=flowInfo(activeRole,host,app);guide.dataset.tone=info.tone;guide.dataset.flow=info.flow;
-  const compact=activeRole==='student'&&Boolean(app);
-  const primaryKeys=new Set(['status','submission','teacher-feedback','completion','application','messages']);
-  const secondary=compact?links.filter(item=>!primaryKeys.has(item.key)):[];const main=compact?links.filter(item=>primaryKeys.has(item.key)):links;
-  const html=`<span class="ll-contributor-toc-heading">${compact?'My CASLab':activeRole?'Workspace':'CASLab'}</span><em class="ll-contributor-toc-state">${esc(info.label)}</em><div class="ll-contributor-toc-links">${main.map(buttonMarkup).join('')}${secondary.length?`<details class="cas-more-nav"><summary>More</summary><div>${secondary.map(buttonMarkup).join('')}</div></details>`:''} </div><div class="ll-contributor-toc-toast" data-contributor-toc-toast role="status" aria-live="polite" hidden></div>`;
-  if(guide.dataset.signature!==html){guide.dataset.signature=html;guide.innerHTML=html}
+  const primaryKeys = activeRole === 'teacher'
+    ? ['status', 'assigned-students', 'review-student', 'application']
+    : ['overview', 'submission', 'teacher-feedback', 'completion', 'application'];
+  const main = app
+    ? primaryKeys.flatMap(key => links.filter(item => item.key === key))
+    : links;
+  const secondary = app ? links.filter(item => !primaryKeys.includes(item.key)) : [];
+  const hasSecondary = secondary.some(item => !item.locked);
+  const html = `<div class="ll-contributor-toc-links">${main.map(buttonMarkup).join('')}</div>${hasSecondary ? `<details class="cas-more-nav"><summary>Workspace details</summary><div class="ll-contributor-toc-links">${secondary.map(buttonMarkup).join('')}</div></details>` : ''}<div class="ll-contributor-toc-toast" data-contributor-toc-toast role="status" aria-live="polite" hidden></div>`;
+  if (guide.dataset.signature !== html) {
+    const details = guide.querySelector<HTMLDetailsElement>('.cas-more-nav');
+    const focused = document.activeElement;
+    const focusedKey = focused instanceof HTMLButtonElement && guide.contains(focused)
+      ? focused.dataset.sectionKey : undefined;
+    const focusedSummary = focused?.parentElement === details;
+    guide.dataset.signature = html;
+    guide.innerHTML = html;
+    const nextDetails = guide.querySelector<HTMLDetailsElement>('.cas-more-nav');
+    if (nextDetails && details?.open) nextDetails.open = true;
+    const nextFocus = focusedKey
+      ? guide.querySelector<HTMLButtonElement>(`[data-section-key="${CSS.escape(focusedKey)}"]:not([aria-disabled="true"])`)
+      : null;
+    if (nextFocus) nextFocus.focus({preventScroll:true});
+    else if (focusedSummary || focusedKey) nextDetails?.querySelector('summary')?.focus({preventScroll:true});
+  }
   if(activeRole==='student')window.dispatchEvent(new CustomEvent('litlab:contributor-guide-rendered'));
   else requestAnimationFrame(syncCurrentFromScroll);
 }
@@ -325,7 +352,7 @@ function setCurrent(button:HTMLButtonElement|null){
   if(previous===button)return;
   buttons.forEach(item=>{const active=item===button;item.classList.toggle('current',active);if(active)item.setAttribute('aria-current','location');else item.removeAttribute('aria-current')});
   if(!button)return;
-  const strip=guide.querySelector<HTMLElement>('.ll-contributor-toc-links');if(!strip)return;
+  const strip=button.closest<HTMLElement>('.ll-contributor-toc-links');if(!strip)return;
   const left=button.offsetLeft-strip.clientWidth/2+button.offsetWidth/2;
   strip.scrollTo({left:Math.max(0,left),behavior:'auto'});
 }
@@ -367,6 +394,21 @@ function openApplicationFromGuide(){
   },90);
 }
 
+window.addEventListener('click', event => {
+  if (!(event.target instanceof Element)) return;
+  const menu = document.querySelector<HTMLDetailsElement>('.cas-more-nav[open]');
+  if (!menu || event.target.closest('.cas-more-nav summary')) return;
+  if (!menu.contains(event.target) || event.target.closest('button:not([aria-disabled="true"])')) {
+    menu.open = false;
+  }
+}, true);
+document.addEventListener('keydown', event => {
+  if (event.key !== 'Escape' || !(event.target instanceof Element)) return;
+  const menu = event.target.closest<HTMLDetailsElement>('.cas-more-nav[open]');
+  if (!menu) return;
+  menu.open = false;
+  menu.querySelector('summary')?.focus();
+});
 document.addEventListener('click',event=>{
   const target=event.target instanceof Element?event.target:null;if(!target)return;
   const locked=target.closest<HTMLButtonElement>('[data-contributor-locked]');if(locked){event.preventDefault();showLockedReason(locked.dataset.contributorLocked||'This section is not available yet.');return}

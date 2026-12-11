@@ -30,6 +30,14 @@ try {
   await click('.caslab-hub a[href="#caslab/biology"]','#caslab/biology','.caslab-hub[data-cas-path=biology]');
   await click('.caslab-hub a.cas-primary','#contribute?subject=biology','#ll-contributor-root .ll-contrib-page[data-cas-subject=biology]');
   await visible('#ll-contributor-root [data-contributor-account-gate] button');
+  const publicTools=page.getByRole('region',{name:'Certificates and resources'});
+  const verifyCertificate=publicTools.getByText('Verify a certificate',{exact:true});
+  await verifyCertificate.waitFor();
+  assert.equal(await publicTools.getByLabel('Certificate code').isVisible(),false);
+  await verifyCertificate.click();
+  await publicTools.getByLabel('Certificate code').waitFor();
+  await verifyCertificate.click();
+  assert.equal(await publicTools.getByLabel('Certificate code').isVisible(),false);
   const bioSteps=await page.locator('.cas-shared-steps article').allTextContents();
   assert.equal(bioSteps.length,3);
   assert.ok(bioSteps.join(' ').includes('IBDPLabs team'));
