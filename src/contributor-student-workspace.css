@@ -1,0 +1,118 @@
+[data-student-workspace-tabs] {
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  width: 100%;
+}
+#ll-contributor-root [data-student-workspace-tab] [data-contributor-state-guide] {
+  max-width: 1040px !important;
+  background: var(--llc-card) !important;
+}
+#ll-contributor-root [data-student-workspace-tab] [data-contributor-state-guide] > :is(.ll-contributor-toc-links, .cas-more-nav) {
+  display: none !important;
+}
+#ll-contributor-root [data-student-workspace-tabs] button {
+  appearance: none;
+  flex: 1;
+  min-height: 44px;
+  padding: .4rem .2rem;
+  border: 0;
+  border-radius: .6rem;
+  background: transparent;
+  color: var(--llc-ink);
+  font: inherit;
+  font-weight: 750;
+  cursor: pointer;
+}
+#ll-contributor-root [data-student-workspace-tabs] button:hover,
+#ll-contributor-root [data-student-workspace-tabs] button[aria-selected="true"] {
+  color: var(--llc-ink);
+  background: var(--llc-soft);
+}
+#ll-contributor-root [data-student-workspace-tabs] button[aria-selected="true"] {
+  box-shadow: inset 0 -2px var(--llc-purple);
+}
+#ll-contributor-root [data-student-workspace-tab] > [data-contributor-workspace] {
+  scroll-margin-top: var(--cas-guide-offset, 144px) !important;
+  padding-block: 0 1.5rem !important;
+}
+#ll-contributor-root [data-student-workspace-tab] [data-dashboard-experience] {
+  margin-block: 0 1rem !important;
+}
+.cas-workspace-heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .6rem;
+  padding: clamp(.9rem, 3vw, 1.5rem);
+  border: 1px solid var(--llc-line);
+  border-radius: 1rem;
+  background: var(--llc-card);
+}
+.cas-workspace-heading p,
+.cas-workspace-heading h2 {
+  margin: 0;
+}
+.cas-workspace-heading h2 {
+  font-size: clamp(1.25rem, 2.5vw, 1.8rem);
+  overflow-wrap: anywhere;
+}
+#ll-contributor-root .cas-workspace-heading .cas-student-status {
+  margin: 0;
+  background: var(--llc-soft);
+  color: var(--llc-ink);
+  border-color: var(--llc-line);
+}
+#ll-contributor-root .cas-workspace-progress {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35rem .5rem;
+  padding: 0;
+  margin: 1rem 0 0;
+  list-style: none;
+}
+.cas-workspace-progress li {
+  padding: .35rem .65rem;
+  border-radius: 999px;
+  font-size: .875rem;
+  color: var(--llc-ink);
+}
+.cas-workspace-progress li[aria-current="step"] {
+  background: var(--llc-soft);
+  font-weight: 750;
+}
+#ll-contributor-root [data-student-workspace-tab] > [data-account-role-summary],
+#ll-contributor-root [data-student-workspace-tab] [data-contributor-workspace] > :is(.ll-workspace-status, [data-v3-journey]),
+#ll-contributor-root [data-student-workspace-tab]:not([data-student-workspace-tab="records"]) > :is([data-my-contributions], [data-v3-public-tools]),
+#ll-contributor-root [data-student-workspace-tab]:not([data-student-workspace-tab="work"]) [data-student-workspace-area="work"],
+#ll-contributor-root [data-student-workspace-tab]:not([data-student-workspace-tab="feedback"]) :is([data-student-workspace-area="feedback"], [data-dashboard-updates], [data-role-feedback-card], [data-student-teacher-feedback], [data-promotion-supervisor-panel]),
+#ll-contributor-root [data-student-workspace-tab]:not([data-student-workspace-tab="reflections"]) :is([data-student-workspace-area="reflections"], [data-v3-reflections], [data-v3-evidence], [data-clarity-evidence-primary]),
+#ll-contributor-root [data-student-workspace-tab]:not([data-student-workspace-tab="records"]) :is([data-student-workspace-area="records"], [data-v3-history], [data-v3-impact], [data-contributor-completion-archive], [data-lifecycle-complete-card], [data-promotion-completed-record], .ll-recognition) {
+  display: none !important;
+}
+/* Workspace sections supplied by the upload and evidence modules stay in place. */
+#ll-contributor-root [data-student-workspace-tab]:not([data-student-workspace-tab="work"]) :is([data-v3-standard], [data-promotion-plan-card], [data-student-workspace-resource-guide]),
+#ll-contributor-root [data-student-workspace-tab]:not([data-student-workspace-tab="work"]):not([data-student-workspace-status="completed"]) :is(.ll-workspace-docs, [data-docx-upload-session], [data-promotion-submission-page]),
+#ll-contributor-root [data-student-workspace-tab][data-student-workspace-status="completed"]:not([data-student-workspace-tab="records"]) :is(.ll-workspace-docs, [data-docx-upload-session], [data-promotion-submission-page]),
+#ll-contributor-root [data-student-workspace-tab][data-student-workspace-status="new"] :is([data-v3-standard], [data-promotion-plan-card], .ll-workspace-brief, .ll-workspace-wait, .ll-workspace-docs, [data-docx-upload-session], [data-promotion-submission-page], [data-student-workspace-resource-guide]),
+#ll-contributor-root [data-student-workspace-tab][data-student-workspace-type="promotion"] [data-student-workspace-resource-guide],
+#ll-contributor-root [data-student-workspace-tab] [data-student-workspace-empty="true"] {
+  display: none !important;
+}
+#ll-contributor-root [data-student-workspace-tab="work"] .ll-workspace-grid > :is(.ll-workspace-brief, .ll-workspace-wait) {
+  order: -2;
+}
+#ll-contributor-root [data-student-workspace-tab="work"] .ll-workspace-grid > [data-student-workspace-resource-guide] {
+  order: 2;
+}
+ 
+#ll-contributor-root [data-student-workspace-tab="work"] .ll-workspace-grid > [data-promotion-plan-card] {
+  order: -1;
+}
+#ll-contributor-root [data-student-workspace-tab="work"] .ll-workspace-grid > [data-v3-standard]:not(:has([data-v3-onboard])) {
+  order: 3;
+}
+#ll-contributor-root [data-student-workspace-type="promotion"]:has([data-student-outreach-feedback]) [data-role-feedback-card]:not(:has([data-student-teacher-feedback])) {
+  display: none !important;
+}

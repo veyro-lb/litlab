@@ -73,6 +73,37 @@ function patchGuide(app:Workspace,page:HTMLElement){
   if(feedback&&feedback.textContent!=='Supervisor feedback')feedback.textContent='Supervisor feedback';
 }
 
+function syncOutreachFeedback(page:HTMLElement, context:Row){
+  const review=context.latest_supervisor_review;
+  const current=page.parentElement?.querySelector<HTMLElement>('[data-student-outreach-feedback]');
+  if(!review){
+    current?.remove();
+    return;
+  }
+  const parts=[
+    ['Feedback',review.summary],
+    ['What went well',review.strengths],
+    ['What to improve',review.improvements],
+    ['Next steps',review.specific_corrections]
+  ];
+  const status=review.recommendation==='approve'?'Evidence approved':'Changes requested';
+  const content=`<div class="ll-card-title"><h3>Supervisor feedback</h3><em>${status}</em></div>${parts.filter(([,value])=>value).map(([label,value])=>`<p><strong>${label}</strong><br/>${esc(value)}</p>`).join('')}`;
+  if(current){
+    if(current.dataset.feedbackContent!==content){
+      current.dataset.feedbackContent=content;
+      current.innerHTML=content;
+    }
+    return;
+  }
+  const card=document.createElement('article');
+  card.className='ll-workspace-card ll-promotion-review-summary';
+  card.dataset.studentOutreachFeedback='true';
+  card.dataset.studentWorkspaceArea='feedback';
+  card.dataset.feedbackContent=content;
+  card.innerHTML=content;
+  page.after(card);
+}
+
 async function mountStudent(){
   if(route()!=='contribute')return;
   const app=current();
@@ -106,6 +137,14 @@ async function mountStudent(){
   if(!page.isConnected||current()?.id!==app.id)return;
   const context=contexts.get(app.id);
   if(!context)return;
+  syncOutreachFeedback(page,context);
+  const stage=String(context.stage||'');
+  const submitted=Boolean(context.evidence?.length||Number(context.evidence_count)>0);
+  const progressSignature=JSON.stringify([app.id,stage,submitted]);
+  if(page.dataset.outreachProgress!==progressSignature){
+    page.dataset.outreachProgress=progressSignature;
+    window.dispatchEvent(new CustomEvent('litlab:student-outreach-progress',{detail:{id:app.id,stage,submitted}}));
+  }
   const signature=JSON.stringify([app.status,context.evidence_count,context.evidence_file_count,context.latest_evidence_at,context.latest_supervisor_review?.id,context.activity?.length]);
   if(page.dataset.signature===signature)return;
   page.dataset.signature=signature;

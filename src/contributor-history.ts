@@ -1,3 +1,4 @@
+import {showStudentWorkspaceTab} from './contributor-student-workspace';
 import {contributionsForSubject} from './contributor-subject';
 export {};
 import './contributor-history.css';
@@ -141,6 +142,7 @@ async function saveHistoryEvidence(id:string,button:HTMLButtonElement){const ori
 async function saveHistoryCertificate(id:string,button:HTMLButtonElement){const original=button.textContent||'Download certificate PDF';button.disabled=true;button.textContent='Creating PDF…';try{const cert=await rpc<CertificateRecord|null>('get_my_litlab_contributor_certificate',{p_application_id:id});if(!cert)throw new Error('Certificate is not available yet.');await saveCertificatePdf(certificatePdfData(cert));await markCertificateRead(id)}finally{if(button.isConnected){button.disabled=false;button.textContent=original}}}
 
 function focusContribution(id:string){
+  showStudentWorkspaceTab('records');
   const details=document.querySelector<HTMLDetailsElement>(`[data-history-contribution="${CSS.escape(id)}"]`);if(!details)return false;details.open=true;void hydrateDetails(id);if(certFor(id)?.is_unread)void markCertificateRead(id);details.scrollIntoView({behavior:'smooth',block:'center'});return true;
 }
 function focusRequestedContribution(){let id='';try{id=sessionStorage.getItem(FOCUS_KEY)||''}catch{}if(!id)return;try{sessionStorage.removeItem(FOCUS_KEY)}catch{}window.setTimeout(()=>focusContribution(id),120)}
@@ -156,7 +158,10 @@ document.addEventListener('click',event=>{
   const target=event.target instanceof Element?event.target:null;if(!target)return;
   const evidence=target.closest<HTMLButtonElement>('[data-history-save-evidence]');if(evidence){event.preventDefault();event.stopPropagation();void saveHistoryEvidence(evidence.dataset.historySaveEvidence||'',evidence).catch(error=>{console.error(error);window.alert('The evidence PDF could not be created right now.')});return}
   const certificate=target.closest<HTMLButtonElement>('[data-history-download-certificate]');if(certificate){event.preventDefault();event.stopPropagation();void saveHistoryCertificate(certificate.dataset.historyDownloadCertificate||'',certificate).catch(error=>{console.error(error);window.alert('The certificate PDF could not be created right now.')});return}
-  const openWorkspace=target.closest<HTMLButtonElement>('[data-history-open-workspace]');if(openWorkspace){window.setTimeout(()=>document.querySelector<HTMLElement>('[data-contributor-workspace]')?.scrollIntoView({behavior:'smooth',block:'start'}),50)}
+  const openWorkspace=target.closest<HTMLButtonElement>('[data-history-open-workspace]');if(openWorkspace){window.setTimeout(()=>{
+    if(showStudentWorkspaceTab('work',true))return;
+    document.querySelector<HTMLElement>('[data-contributor-workspace]')?.scrollIntoView({behavior:'smooth',block:'start'});
+  },100)}
 },true);
 window.addEventListener('litlab:open-contribution-detail',event=>{const id=String((event as CustomEvent<{applicationId?:string}>).detail?.applicationId||'');if(id){if(!focusContribution(id)){try{sessionStorage.setItem(FOCUS_KEY,id)}catch{}setTimeout(()=>void loadMine(true),120)}}});
 window.addEventListener('litlab:certificate-read',event=>{const id=String((event as CustomEvent<{applicationId?:string}>).detail?.applicationId||'');const summary=certFor(id);if(summary){summary.is_unread=false;certificates.set(id,summary)}});

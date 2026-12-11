@@ -101,19 +101,29 @@ function appTabs(){if(workspaces.length<=1)return '';return `<div class="ll-work
 
 function briefMarkup(app:Workspace){
   const b=app.brief;
-  if(!b)return `<article class="ll-workspace-card ll-workspace-wait"><span>PROJECT BRIEF</span><h3>${app.status==='accepted'?'Your project brief is being prepared.':'Your brief appears after your application is accepted.'}</h3><p>Use Messages if you need help.</p></article>`;
-  return `<article class="ll-workspace-card ll-workspace-brief"><div class="ll-card-title"><div><span>PROJECT BRIEF</span><h3>${esc(b.project_title||app.topics||'IBDPLabs contribution')}</h3></div><em>${esc(fmtDate(b.due_at))}</em></div><dl><div><dt>Goal</dt><dd>${esc(b.goal||app.contribution_idea)}</dd></div><div><dt>Audience</dt><dd>${esc(b.audience)}</dd></div><div><dt>Deliverable</dt><dd>${esc(b.deliverable)}</dd></div><div><dt>Quality standard</dt><dd>${esc(b.quality_requirements)}</dd></div><div><dt>Sources & originality</dt><dd>${esc(b.source_guidance)}</dd></div></dl></article>`;
+  if(!b)return `<article class="ll-workspace-card ll-workspace-wait" data-student-workspace-area="work"><span>PROJECT BRIEF</span><h3>${app.status==='accepted'?'Your project brief is being prepared.':'Your brief appears after your application is accepted.'}</h3><p>Use Messages if you need help.</p></article>`;
+  const details=[
+    ['Goal',b.goal||app.contribution_idea],
+    ['Deliverable',b.deliverable],
+    ['Audience',b.audience],
+    ['Quality standard',b.quality_requirements],
+    ['Sources and originality',b.source_guidance]
+  ].filter(([,value])=>value);
+  return `<article class="ll-workspace-card ll-workspace-brief" data-student-workspace-area="work">
+    <div class="ll-card-title"><div><h3>Project brief</h3></div>${b.due_at?`<em>Due ${esc(fmtDate(b.due_at))}</em>`:''}</div>
+    <dl>${details.map(([name,value])=>`<div><dt>${name}</dt><dd>${esc(value)}</dd></div>`).join('')}</dl>
+  </article>`;
 }
 
 function tasksMarkup(app:Workspace){
   const tasks=app.tasks||[];
-  return `<article class="ll-workspace-card"><div class="ll-card-title"><div><span>CURRENT WORK</span><h3>Tasks & progress</h3></div><em>${tasks.filter(t=>t.status==='approved').length}/${tasks.length} approved</em></div>${tasks.length?`<div class="ll-task-list">${tasks.map(task=>`<div class="ll-task ${esc(task.status)}"><i>${task.status==='approved'?'✓':'•'}</i><div><b>${esc(task.title)}</b>${task.instructions?`<p>${esc(task.instructions)}</p>`:''}<small>${esc(taskLabel(task.status))}${task.due_at?` • Due ${esc(fmtDate(task.due_at))}`:''}</small></div></div>`).join('')}</div>`:'<p class="ll-muted">No tasks assigned yet. Check your dashboard for your next action.</p>'}</article>`;
+  return `<article class="ll-workspace-card" data-student-workspace-area="work" data-student-workspace-empty="${!tasks.length}"><div class="ll-card-title"><div><span>CURRENT WORK</span><h3>Tasks & progress</h3></div><em>${tasks.filter(t=>t.status==='approved').length}/${tasks.length} approved</em></div>${tasks.length?`<div class="ll-task-list">${tasks.map(task=>`<div class="ll-task ${esc(task.status)}"><i>${task.status==='approved'?'✓':'•'}</i><div><b>${esc(task.title)}</b>${task.instructions?`<p>${esc(task.instructions)}</p>`:''}<small>${esc(taskLabel(task.status))}${task.due_at?` • Due ${esc(fmtDate(task.due_at))}`:''}</small></div></div>`).join('')}</div>`:'<p class="ll-muted">No tasks assigned yet. Check your dashboard for your next action.</p>'}</article>`;
 }
 
 function revisionsMarkup(app:Workspace){
   const revisions=app.revisions||[];
-  if(!revisions.length)return `<article class="ll-workspace-card"><div class="ll-card-title"><div><span>FEEDBACK</span><h3>Revision requests</h3></div><em>None open</em></div><p class="ll-muted">Specific changes requested by IBDPLabs will appear here and stay attached to the contribution.</p></article>`;
-  return `<article class="ll-workspace-card"><div class="ll-card-title"><div><span>FEEDBACK</span><h3>Revision requests</h3></div><em>${revisions.filter(r=>r.status!=='resolved').length} open</em></div><div class="ll-revision-list">${revisions.map(r=>{const items=checklistItems(r.checklist);return `<section class="ll-revision ${esc(r.status)}"><header><b>${esc(r.title)}</b><span>${esc(label(r.status))}</span></header>${r.details?`<p>${esc(r.details)}</p>`:''}${items.length?`<ul>${items.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`:''}${r.contributor_response?`<blockquote><b>Your response</b><p>${esc(r.contributor_response)}</p></blockquote>`:''}${r.status==='open'?`<form data-revision-response="${esc(r.id)}"><textarea required maxlength="5000" rows="3" placeholder="Explain what you changed or ask a focused question…"></textarea><button type="submit">Send revision response</button><small data-form-state></small></form>`:''}</section>`}).join('')}</div></article>`;
+  if(!revisions.length)return `<article class="ll-workspace-card" data-student-workspace-area="feedback"><div class="ll-card-title"><div><span>FEEDBACK</span><h3>Revision requests</h3></div><em>None open</em></div><p class="ll-muted">Any changes requested by your reviewer or IBDPLabs will appear here.</p></article>`;
+  return `<article class="ll-workspace-card" data-student-workspace-area="feedback"><div class="ll-card-title"><div><span>FEEDBACK</span><h3>Revision requests</h3></div><em>${revisions.filter(r=>r.status!=='resolved').length} open</em></div><div class="ll-revision-list">${revisions.map(r=>{const items=checklistItems(r.checklist);return `<section class="ll-revision ${esc(r.status)}"><header><b>${esc(r.title)}</b><span>${esc(label(r.status))}</span></header>${r.details?`<p>${esc(r.details)}</p>`:''}${items.length?`<ul>${items.map(item=>`<li>${esc(item)}</li>`).join('')}</ul>`:''}${r.contributor_response?`<blockquote><b>Your response</b><p>${esc(r.contributor_response)}</p></blockquote>`:''}${r.status==='open'?`<form data-revision-response="${esc(r.id)}"><textarea required maxlength="5000" rows="3" placeholder="Explain what you changed or ask a focused question…"></textarea><button type="submit">Send revision response</button><small data-form-state></small></form>`:''}</section>`}).join('')}</div></article>`;
 }
 
 function qualityChecklist(){return `<div class="ll-quality-check cas-originality"><label><input type="checkbox" required/><span><b>I confirm this work is ready for review.</b><small>It is original, contains no copied protected material, uses accurate terminology and includes sources where needed.</small></span></label></div>`}
@@ -137,12 +147,12 @@ function templatesMarkup(app:Workspace){
       : bio
         ? ['Syllabus topic and level (SL / HL)','Clear scientific explanation','Labelled diagram or worked example','Common mistakes','Sources']
         : ['Literary work or assessment focus','Central interpretation and authorial choices','Precise textual evidence and explanation','How students can apply the skill','Sources and edition details'];
-  return `<article class="ll-workspace-card"><div class="ll-card-title"><div><span>STARTER STRUCTURE</span><h3>Resource writing guide</h3></div><em>${esc(label(type))}</em></div><p class="ll-muted">Use this suggested structure if you need help planning your document.</p><ol class="cas-resource-outline">${structure.map(item=>`<li>${esc(item)}</li>`).join('')}</ol></article>`;
+  return `<article class="ll-workspace-card" data-student-workspace-resource-guide><div class="ll-card-title"><div><span>STARTER STRUCTURE</span><h3>Resource writing guide</h3></div><em>${esc(label(type))}</em></div><p class="ll-muted">Use this suggested structure if you need help planning your document.</p><ol class="cas-resource-outline">${structure.map(item=>`<li>${esc(item)}</li>`).join('')}</ol></article>`;
 }
 
 function casMarkup(app:Workspace){
   if(app.applicant_type!=='student')return '';
-  return `<article class="ll-workspace-card"><div class="ll-card-title"><div><span>OPTIONAL STUDENT RECORD</span><h3>CAS evidence & activity log</h3></div><em>School approval required</em></div><p class="ll-muted">Record what you did and the time you actually spent. Your school determines CAS approval.</p><form class="ll-activity-form" data-activity-form="${esc(app.id)}"><label><span>Date</span><input type="date" name="date" required value="${new Date().toISOString().slice(0,10)}"/></label><label><span>Minutes worked</span><input type="number" name="minutes" min="1" max="1440" required placeholder="45"/></label><label class="wide"><span>What did you actually work on?</span><input name="description" maxlength="1200" required placeholder="Researched examples, revised analysis after feedback…"/></label><button type="submit">Add activity</button><small data-form-state></small></form><div data-activity-list="${esc(app.id)}"><button type="button" class="ll-quiet-button" data-load-activity="${esc(app.id)}">View activity log</button></div></article>`;
+  return `<article class="ll-workspace-card" data-student-workspace-area="reflections"><div class="ll-card-title"><div><span>OPTIONAL STUDENT RECORD</span><h3>CAS evidence & activity log</h3></div><em>School approval required</em></div><p class="ll-muted">Record what you did and the time you actually spent. Your school determines CAS approval.</p><form class="ll-activity-form" data-activity-form="${esc(app.id)}"><label><span>Date</span><input type="date" name="date" required value="${new Date().toISOString().slice(0,10)}"/></label><label><span>Minutes worked</span><input type="number" name="minutes" min="1" max="1440" required placeholder="45"/></label><label class="wide"><span>What did you actually work on?</span><input name="description" maxlength="1200" required placeholder="Researched examples, revised analysis after feedback…"/></label><button type="submit">Add activity</button><small data-form-state></small></form><div data-activity-list="${esc(app.id)}"><button type="button" class="ll-quiet-button" data-load-activity="${esc(app.id)}">View activity log</button></div></article>`;
 }
 
 function recognitionMarkup(app:Workspace){
@@ -267,7 +277,10 @@ window.addEventListener('focus',()=>{if(route()==='contribute'){void load(true);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){clearPoll();return}if(route()==='contribute'){void load(true);schedulePoll()}});
 window.addEventListener('online',()=>{if(route()==='contribute')void load(true)});
 window.addEventListener('storage',event=>{if(event.key===SESSION_KEY){developerAccess=null;workspaces=[];assignments=[];selectedId='';renderFingerprint='';void load(true)}});
-window.addEventListener('litlab:contributor-submitted',()=>setTimeout(()=>void load(true),400));
+window.addEventListener('litlab:contributor-submitted',()=>{
+  selectedId='';
+  setTimeout(()=>void load(true),400);
+});
 window.addEventListener('litlab:contributor-workspace-updated',()=>setTimeout(()=>void load(true),180));
 
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',routeWork,{once:true});else routeWork();

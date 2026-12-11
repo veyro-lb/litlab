@@ -1,4 +1,5 @@
 import './contributor-dashboard-action-guard.css';
+import {revealStudentWorkspaceSection} from './contributor-student-workspace';
 
 let noticeTimer=0;
 let syncScheduled=false;
@@ -38,7 +39,7 @@ function targetFor(key:string){
   if(key==='overview')return firstVisible<HTMLElement>('[data-dashboard-overview]',workspace);
   if(key==='orientation')return firstVisible<HTMLElement>('[data-v3-standard]',workspace);
   if(key==='project')return firstVisible<HTMLElement>('.ll-workspace-brief,.ll-workspace-wait',workspace);
-  if(key==='journey')return firstVisible<HTMLElement>('[data-v3-journey],.ll-v3-journey',workspace);
+  if(key==='journey')return firstVisible<HTMLElement>('[data-v3-journey],.ll-v3-journey,[data-dashboard-overview]',workspace);
   if(key==='tasks')return firstVisible<HTMLElement>('.ll-task-list',workspace)?.closest<HTMLElement>('.ll-workspace-card')||null;
   if(key==='documents')return firstVisible<HTMLElement>('[data-docx-upload-session] .ll-workspace-docs')||firstVisible<HTMLElement>('[data-promotion-submission-page],.ll-workspace-docs',workspace)||cardByLabel('CURRENT DOCUMENT');
   if(key==='evidence')return firstVisible<HTMLElement>('[data-promotion-submission-page], [data-clarity-evidence-primary],[data-v3-evidence],.ll-activity-form',workspace);
@@ -80,6 +81,11 @@ function jump(key:string){
   if(!key)return;
   if(key==='application'){openApplication();return}
   if(key==='messages'){openMessages();return}
+  const inWorkspace=revealStudentWorkspaceSection(key);
+  if(inWorkspace&&(key==='feedback'||key==='history')){
+    host()?.scrollIntoView({behavior:'instant',block:'start'});
+    return;
+  }
   if(key==='review'&&openTeacherReview())return;
   if(key==='students'){const roster=targetFor('students');if(roster){scrollToTarget(roster);return}}
   if(key==='review-history'){const history=targetFor(key);if(history){scrollToTarget(history);return}}

@@ -1,3 +1,4 @@
+import {showStudentWorkspaceTab} from './contributor-student-workspace';
 import {contributionsForSubject} from './contributor-subject';
 import './contributor-chat.css';
 
@@ -297,6 +298,7 @@ function mountShortcut(){
   button.className='ll-contrib-shortcut';
   button.dataset.contributorShortcut='true';
   button.addEventListener('click',()=>{
+    if(showStudentWorkspaceTab('work',true))return;
     const target=hubApps.length?(userHubRoot()||document.querySelector<HTMLElement>('[data-my-contributions]')):document.querySelector<HTMLElement>('#contribute-apply');
     target?.scrollIntoView({behavior:'smooth',block:'start'});
   });
@@ -318,8 +320,9 @@ function renderShortcut(){
   const subtitle=!latest?'Apply first to unlock live chat':`${statusLabel(latest.status)}${hasUnread?` • ${hubUnreadCount} unread`:''}`;
   button.classList.toggle('has-unread',hasUnread);
   button.classList.toggle('is-locked',!hasApplication);
-  button.setAttribute('aria-label',hasUnread?`My contributions, ${hubUnreadCount} unread message${hubUnreadCount===1?'':'s'}`:'My contributions');
-  button.innerHTML=`<span class="ll-contrib-shortcut-icon">${hasUnread?'●':hasApplication?'✦':'🔒'}</span><span class="ll-contrib-shortcut-copy"><b>My contributions</b><small>${esc(subtitle)}</small></span>${hasUnread?`<span class="ll-contrib-shortcut-badge">${hubUnreadCount}</span>`:''}`;
+  const label=hasApplication&&document.getElementById('ll-contributor-root')?.dataset.contributorAccountRole==='student'?'My workspace':'My contributions';
+  button.setAttribute('aria-label',hasUnread?`${label}, ${hubUnreadCount} unread message${hubUnreadCount===1?'':'s'}`:label);
+  button.innerHTML=`<span class="ll-contrib-shortcut-icon">${hasUnread?'●':hasApplication?'✦':'🔒'}</span><span class="ll-contrib-shortcut-copy"><b>${label}</b><small>${esc(subtitle)}</small></span>${hasUnread?`<span class="ll-contrib-shortcut-badge">${hubUnreadCount}</span>`:''}`;
 }
 
 function mountUserHub(){

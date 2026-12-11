@@ -1,4 +1,5 @@
 import './contributor-state-guide.css';
+import {revealStudentWorkspaceSection,showStudentWorkspaceTab,syncStudentWorkspaceTabs} from './contributor-student-workspace';
 import {contributionsForSubject} from './contributor-subject';
 
 type ContributorRole=''|'student'|'teacher';
@@ -378,6 +379,11 @@ function renderGuide(){
     hero?.after(guide);
     if(!guide.isConnected)p.prepend(guide);
   }
+  syncStudentWorkspaceTabs(guide,activeRole==='student'?host:null,activeRole==='student'?app:null);
+  if(activeRole==='student'&&host&&app?.status==='new'&&p.hasAttribute('data-student-workspace-awaiting')&&p.dataset.studentWorkspaceAwaiting!==app.id){
+    delete p.dataset.studentWorkspaceAwaiting;
+    requestAnimationFrame(()=>showStudentWorkspaceTab('work',true));
+  }
   const info=flowInfo(activeRole,host,app);
   if(guide.dataset.tone!==info.tone)guide.dataset.tone=info.tone;
   if(guide.dataset.flow!==info.flow)guide.dataset.flow=info.flow;
@@ -522,6 +528,7 @@ document.addEventListener('click',event=>{
   const locked=target.closest<HTMLButtonElement>('[data-contributor-locked]');if(locked){event.preventDefault();showLockedReason(locked.dataset.contributorLocked||'This section is not available yet.');return}
   const action=target.closest<HTMLButtonElement>('[data-contributor-action="application"]');if(action){event.preventDefault();setCurrent(action);openApplicationFromGuide();return}
   const button=target.closest<HTMLButtonElement>('[data-contributor-section-jump]');if(button){
+    revealStudentWorkspaceSection(button.dataset.sectionKey||'');
     const id=button.dataset.contributorSectionJump||'';
     const destination=id?document.getElementById(id):null;
     if(!visible(destination)){schedule();return}
@@ -541,6 +548,10 @@ window.addEventListener('litlab:contributor-workspace-data',event=>{
     selectedSection='';
   }
   schedule();
+});
+window.addEventListener('litlab:contributor-submitted',()=>{
+  const p=page();
+  if(p&&role()==='student')p.dataset.studentWorkspaceAwaiting=current()?.id||'';
 });
 for(const name of ['litlab:contributor-account-role','litlab:contributor-workspace-updated','litlab:contributor-submitted','litlab:contributor-admin-updated'])window.addEventListener(name,schedule);
 // Capture scrolls from the document and from a workspace scroll container.

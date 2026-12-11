@@ -1,4 +1,5 @@
 import './contributor-dashboard-experience.css';
+import {revealStudentWorkspaceSection} from './contributor-student-workspace';
 import {activeContributionSubject} from './contributor-subject';
 
 type Role='student'|'teacher'|'';
@@ -7,6 +8,8 @@ type Workspace=Row&{id:string;created_at?:string;status?:string;status_updated_a
 type Assignment=Row&{application_id:string;student_name?:string;topics?:string;contribution_type?:string;status?:string;documents?:Row[];reviews?:Row[]};
 type WorkspaceEvent={selectedId?:string;workspaces?:Workspace[];assignments?:Assignment[]};
 type NextAction={title:string;copy:string;target?:string;tone:'action'|'waiting'|'success'|'danger'};
+type OutreachProgress={id:string;stage:string;submitted:boolean};
+let outreachProgress:OutreachProgress|null=null;
 type ActivityItem={at:number;title:string;copy:string};
 
 let workspaces:Workspace[]=[];
@@ -33,7 +36,7 @@ function latestDoc(value:Workspace|Assignment|null|undefined){return latest(docs
 function latestReview(value:Workspace|Assignment|null|undefined){return latest(reviews(value))}
 function openRevisions(app:Workspace|null){return revisions(app).filter(item=>['open','responded'].includes(String(item.status||'').toLowerCase()))}
 function status(app:Workspace|null){return String(app?.status||'').toLowerCase()}
-function appTitle(app:Workspace|null){return app?.topics?.replace(/^\[(BioLab|LitLab)\s*[—–-]\s*(Biology|English)\]\s*/i,'')||label(app?.contribution_type)||'Your contribution'}
+function appTitle(app:Workspace|null){return app?.brief?.project_title||app?.topics?.replace(/^\[(BioLab|LitLab)\s*[—–-]\s*(Biology|English)\]\s*/i,'')||label(app?.contribution_type)||'Your contribution'}
 
 function assignmentState(item:Assignment){
   if(String(item.status||'').toLowerCase()==='completed')return 'done';
@@ -142,21 +145,35 @@ function simpleStudentDashboard(app:Workspace|null){
  const state=status(app), promotion=String(app?.contribution_type||'').toLowerCase()==='promotion', title=appTitle(app);
  const lab=activeContributionSubject()==='biology'?'BioLab · Biology':'LitLab · English';
  const v=app?.v3;
+ const outreach=promotion&&outreachProgress?.id===app?.id?outreachProgress:null;
+ const awaitingOutreachReview=Boolean(outreach?.submitted&&outreach.stage!=='student_revision');
  let next:NextAction=studentNext(app);
  if(app&&['accepted','reviewing'].includes(state)){
    if(v&&(!v.onboarding||Number(v.onboarding.handbook_version)<1))next={title:'Confirm the guidelines',copy:'A one-time confirmation before you begin.',target:'orientation',tone:'action'};
    else if(v&&app.brief&&!v.brief_agreement?.is_current)next={title:'Confirm your project brief',copy:'Read the agreed goal and accept the current brief before submitting.',target:'project',tone:'action'};
-   else if(promotion&&!openRevisions(app).length)next={title:'Submit outreach evidence',copy:'Add proof of your activity when ready, or check your feedback.',target:'documents',tone:'action'};
+   else if(promotion&&outreach?.stage==='student_revision')next={title:'Update your outreach evidence',copy:'Read the changes your supervisor requested before adding new evidence.',target:'feedback',tone:'action'};
+   else if(promotion&&awaitingOutreachReview)next={title:outreach?.stage==='admin_review'?'Awaiting final review':'Evidence submitted',copy:'Your evidence is saved. Check Feedback for the reviewer’s response.',target:'feedback',tone:'waiting'};
+   else if(promotion&&!openRevisions(app).length)next={title:'Submit outreach evidence',copy:'Follow your project brief, then add a link or file showing what you did.',target:'documents',tone:'action'};
    else if(next.target==='documents'&&!latestDoc(app))next={title:'Upload your first draft',copy:'Choose your Word document, confirm the quality checks and submit.',target:'documents',tone:'action'};
  }
  if(state==='new')next={title:'Application under review',copy:'You don’t need to submit anything else right now.',tone:'waiting'};
  if(state==='completed')next={title:'Contribution complete',copy:'Your completed work and recognition records are saved.',target:'certificate',tone:'success'};
- const stage=state==='completed'?3:state==='new'||!app||state==='declined'?1:latestDoc(app)?3:2;
- const paths:Record<string,string>={messages:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.7-4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/>',documents:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z"/><path d="M14 2v6h6M12 18v-6m-3 3 3-3 3 3"/>',feedback:'<path d="M21 11.5a8.5 8.5 0 0 1-8.5 8.5H4l1.7-4A8.5 8.5 0 1 1 21 11.5Z"/><path d="M8 10h8M8 14h5"/>',evidence:'<rect x="5" y="3" width="15" height="18" rx="2"/><path d="M9 3v18M2 7h5M2 12h5M2 17h5m5-7h5m-5 4h5"/>',certificate:'<circle cx="12" cy="9" r="6"/><path d="m8 14-2 8 6-3 6 3-2-8"/>',arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>'};
- const icon=(key:string)=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${paths[key]||paths.arrow}</svg>`;
+ const stage=state==='completed'?3:state==='new'||!app||state==='declined'?1:(latestDoc(app)||awaitingOutreachReview)?3:2;
  const action=next.target?({documents:promotion?'Submit evidence':next.tone==='waiting'?'View submission':'Upload work',orientation:'Read guidelines',project:'Open project brief',feedback:'Read feedback',messages:'Open messages',tasks:'View tasks',certificate:'View completion',application:'Start application',history:'View history'} as Record<string,string>)[next.target]||'Continue':'';
  const stateLabel=app?({new:'Pending review',reviewing:'In review',accepted:'Accepted',declined:'Closed',completed:'Completed'} as Record<string,string>)[state]||label(state):'Not started';
- return `<section data-dashboard-experience class="ll-dashboard-experience cas-simple-dashboard cas-student-studio"><header class="cas-student-welcome" data-dashboard-overview><div class="cas-student-welcome-copy"><span class="cas-dashboard-subject">${esc(lab)} · CASLab</span><h2>My contribution</h2></div><span class="cas-student-status">${esc(stateLabel)}</span><div class="cas-student-project"><small>YOUR PROJECT</small><h3>${esc(title)}</h3><ol class="cas-student-steps" aria-label="Contribution progress">${['Start','Create & submit','Review & complete'].map((name,i)=>`<li class="${i<stage-1||state==='completed'?'is-done':i===stage-1?'is-current':''}" ${i===stage-1&&state!=='completed'&&state!=='declined'?'aria-current="step"':''}><i>${i<stage-1||state==='completed'?'✓':i+1}</i><span>${name}</span></li>`).join('')}</ol></div></header><article class="cas-next-step"><div class="cas-next-icon">${icon(next.target==='feedback'?'feedback':next.target==='certificate'?'certificate':'arrow')}</div><div class="cas-next-copy"><small>YOUR NEXT STEP</small><h3>${esc(next.title)}</h3><p>${esc(next.copy)}</p></div>${next.target?`<button class="btn primary" type="button" data-dashboard-jump="${esc(next.target)}">${esc(action)} ${icon('arrow')}</button>`:''}</article></section>`;
+ return `<section data-dashboard-experience class="ll-dashboard-experience cas-simple-dashboard cas-student-studio">
+   <header class="cas-workspace-heading" data-dashboard-overview>
+     <div><p class="cas-dashboard-subject">${esc(lab)}</p><h2>${esc(title)}</h2></div>
+     <span class="cas-student-status">${esc(stateLabel)}</span>
+   </header>
+   <div data-student-workspace-area="work">
+     <ol class="cas-workspace-progress" aria-label="Contribution progress">${['Apply', 'Create & submit', 'Review & complete'].map((name,i)=>`<li${i===stage-1&&state!=='completed'&&state!=='declined'?' aria-current="step"':''}>${i<stage-1||state==='completed'?'✓ ':''}${name}</li>`).join('')}</ol>
+     <article class="cas-next-step">
+       <div class="cas-next-copy"><small>Next step</small><h3>${esc(next.title)}</h3><p>${esc(next.copy)}</p></div>
+       ${next.target?`<button class="btn primary" type="button" data-dashboard-jump="${esc(next.target)}">${esc(action)}</button>`:''}
+     </article>
+   </div>
+ </section>`;
 }
 function experienceMarkup(accountRole:Role,app:Workspace|null){
   if(accountRole==='student')return simpleStudentDashboard(app);
@@ -170,7 +187,7 @@ function experienceMarkup(accountRole:Role,app:Workspace|null){
   return `<section class="ll-dashboard-experience cas-teacher-dashboard cas-teacher-studio" data-dashboard-experience><header data-dashboard-overview><div class="cas-teacher-heading"><div class="cas-teacher-emblem">${icon('students')}</div><div><span class="cas-dashboard-subject">${esc(lab)} · Teacher workspace</span><h2>Mentoring studio</h2><p>${esc(intro)}</p></div></div><span class="cas-studio-account">${hasStudents?'Reviewer':state==='new'?'Pending review':state==='accepted'?'Accepted':state==='declined'?'Closed':'Reviewer setup'}</span></header><div class="cas-studio-bottom"><div class="cas-studio-count"><strong>${assignments.length}</strong><span>Assigned<br/>students</span></div><div class="cas-teacher-actions">${next?`<button class="btn primary" type="button" data-dashboard-jump="${next}">${action} ${icon('arrow')}</button>`:''}<button type="button" class="btn secondary" data-dashboard-jump="messages">${icon('messages')} Messages</button>${hasStudents?`<button type="button" class="btn secondary" data-dashboard-jump="review-history">${icon('history')} Past reviews</button>`:''}</div></div></section>`;
 }
 
-function dataSignature(accountRole:Role,app:Workspace|null){try{return JSON.stringify({role:accountRole,selectedId,app:app?{id:app.id,status:app.status,status_updated_at:app.status_updated_at,brief:Boolean(app.brief),orientation:app.v3?.onboarding?.handbook_version,briefAgreed:app.v3?.brief_agreement?.is_current,tasks:tasks(app).map(item=>[item.id,item.status]),docs:docs(app).map(item=>[item.id,item.storage_path,item.created_at,item.version_label]),revisions:revisions(app).map(item=>[item.id,item.status,item.created_at]),reviews:reviews(app).map(item=>[item.created_at,item.recommendation,item.summary])}:null,assignments:assignments.map(item=>[item.application_id,item.status,docs(item).map(doc=>[doc.storage_path,doc.created_at]),reviews(item).map(review=>[review.created_at,review.recommendation])])})}catch{return String(Date.now())}}
+function dataSignature(accountRole:Role,app:Workspace|null){try{return JSON.stringify({role:accountRole,selectedId,app:app?{id:app.id,title:appTitle(app),status:app.status,status_updated_at:app.status_updated_at,outreach:outreachProgress?.id===app.id?outreachProgress:null,brief:Boolean(app.brief),orientation:app.v3?.onboarding?.handbook_version,briefAgreed:app.v3?.brief_agreement?.is_current,tasks:tasks(app).map(item=>[item.id,item.status]),docs:docs(app).map(item=>[item.id,item.storage_path,item.created_at,item.version_label]),revisions:revisions(app).map(item=>[item.id,item.status,item.created_at]),reviews:reviews(app).map(item=>[item.created_at,item.recommendation,item.summary])}:null,assignments:assignments.map(item=>[item.application_id,item.status,docs(item).map(doc=>[doc.storage_path,doc.created_at]),reviews(item).map(review=>[review.created_at,review.recommendation])])})}catch{return String(Date.now())}}
 
 function enhanceDocumentHistory(app:Workspace|null){
   const list=workspaceHost()?.querySelector<HTMLElement>('.ll-doc-list');if(!list||list.dataset.dashboardVersioned==='true')return;list.dataset.dashboardVersioned='true';
@@ -186,8 +203,12 @@ function schedule(){if(scheduled)return;scheduled=true;requestAnimationFrame(ren
 
 function guideButton(key:string){return document.querySelector<HTMLButtonElement>(`[data-contributor-state-guide] [data-section-key="${CSS.escape(key)}"]`)}
 function targetFor(key:string){const selectors:Record<string,string>={overview:'[data-dashboard-overview]',journey:'[data-v3-journey],.ll-v3-journey',tasks:'.ll-task-list',documents:'.ll-workspace-docs',feedback:'[data-student-teacher-feedback],.ll-teacher-feedback-panel,.ll-revision-list,.ll-review-history',messages:'[data-contributor-chat-hub]',history:'[data-my-contributions],[data-v3-history],.ll-v3-history',students:'[data-teacher-student-roster],[data-teacher-student-browser],.ll-teacher-zone',review:'form[data-teacher-review]:not([hidden]),.ll-teacher-assignment',application:'[data-contributor-application-launcher],#contribute-apply',orientation:'[data-v3-standard]',project:'.ll-workspace-brief,.ll-workspace-wait',evidence:'[data-clarity-evidence-primary],[data-v3-evidence],.ll-activity-form',certificate:'.ll-recognition,[data-contributor-completion-archive],[data-lifecycle-complete-card]'};return document.querySelector<HTMLElement>(selectors[key]||'')}
-function jump(key:string){const mapped:Record<string,string>={documents:'submission',feedback:'teacher-feedback',certificate:'completion',students:'assigned-students',review:'review-student'};const guide=guideButton(mapped[key]||key);if(guide){guide.click();return}const target=targetFor(key);if(!target){if(key==='certificate')window.alert('Your certificate becomes available after verified completion.');else window.alert('This section is not available at your current contribution stage.');return}target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
+function jump(key:string){revealStudentWorkspaceSection(key);const mapped:Record<string,string>={documents:'submission',feedback:'teacher-feedback',certificate:'completion',students:'assigned-students',review:'review-student'};const guide=guideButton(mapped[key]||key);if(guide){guide.click();return}const target=targetFor(key);if(!target){if(key==='certificate')window.alert('Your certificate becomes available after verified completion.');else window.alert('This section is not available at your current contribution stage.');return}target.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'})}
 
+window.addEventListener('litlab:student-outreach-progress',event=>{
+  outreachProgress=(event as CustomEvent<OutreachProgress>).detail;
+  schedule();
+});
 window.addEventListener('litlab:contributor-workspace-data',event=>{const detail=(event as CustomEvent<WorkspaceEvent>).detail||{};workspaces=Array.isArray(detail.workspaces)?detail.workspaces:[];assignments=Array.isArray(detail.assignments)?detail.assignments:[];selectedId=String(detail.selectedId||workspaces[0]?.id||'');schedule()});
 window.addEventListener('litlab:contributor-account-role',schedule);
 window.addEventListener('litlab:contributor-workspace-updated',schedule);

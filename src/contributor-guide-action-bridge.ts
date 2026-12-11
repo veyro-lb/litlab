@@ -1,3 +1,5 @@
+import {revealStudentWorkspaceSection} from './contributor-student-workspace';
+
 type Row=Record<string,any>;
 type Assignment=Row&{application_id?:string;documents?:Row[];reviews?:Row[]};
 type WorkspaceEvent={assignments?:Assignment[]};
@@ -48,6 +50,7 @@ function selectStudentNeedingReview(){
   return true;
 }
 function activate(key:string,attempt=0){
+  revealStudentWorkspaceSection(key);
   if(key==='review-student'&&attempt===0&&selectStudentNeedingReview()){
     window.setTimeout(()=>activate(key,1),120);
     return;

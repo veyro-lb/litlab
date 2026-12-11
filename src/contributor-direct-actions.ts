@@ -1,3 +1,4 @@
+import {showStudentWorkspaceTab} from './contributor-student-workspace';
 import {activeContributionSubject, contributionLink, contributionSubject, type ContributionSubject} from './contributor-subject';
 const SUPABASE_URL='https://qdqseajcukfdbfikjptu.supabase.co';
 const SUPABASE_PUBLISHABLE_KEY='sb_publishable_FNjxRB0rtl5TwnC8NtCDGg_RHEpSZLN';
@@ -74,12 +75,18 @@ function perform(intent:Intent){
   }
   if(intent.kind==='user-workspace'){
     const tab=document.querySelector<HTMLButtonElement>(`[data-workspace-select="${id}"]`);
-    if(tab){tab.click();const root=document.querySelector<HTMLElement>('[data-contributor-workspace]');if(root)scrollTo(root);return true}
+    if(tab){
+      tab.click();
+      if(showStudentWorkspaceTab('work',true))return true;
+      const root=document.querySelector<HTMLElement>('[data-contributor-workspace]');
+      if(root)scrollTo(root);
+      return true;
+    }
     const archive=document.querySelector<HTMLElement>(`[data-contributor-completion-archive][data-application-id="${id}"]`);
-    if(archive){scrollTo(archive);return true}
+    if(archive){showStudentWorkspaceTab('records');scrollTo(archive);return true}
     const proof=document.querySelector<HTMLElement>(`[data-chat-open][data-chat-mode="user"][data-application-id="${id}"]`);
     const root=document.querySelector<HTMLElement>('[data-contributor-workspace]');
-    if(proof&&root){scrollTo(root);return true}
+    if(proof&&root){if(!showStudentWorkspaceTab('work',true))scrollTo(root);return true}
     return false;
   }
   const card=document.querySelector<HTMLDetailsElement>(`.admin-contrib-card[data-app-id="${id}"]`);
@@ -193,7 +200,7 @@ document.addEventListener('click',event=>{
   const accountEntry=target.closest<HTMLButtonElement>('[data-contributor-account-status]');
   if(accountEntry){event.preventDefault();event.stopImmediatePropagation();void resolveClick(accountEntry,'user-entry');return}
   const shortcut=target.closest<HTMLButtonElement>('[data-contributor-shortcut].has-unread');
-  if(shortcut){event.preventDefault();event.stopImmediatePropagation();void resolveClick(shortcut,'user-entry');return}
+  if(shortcut&&!shortcut.closest('[data-student-workspace-tab]')){event.preventDefault();event.stopImmediatePropagation();void resolveClick(shortcut,'user-entry');return}
   const adminDashboard=target.closest<HTMLButtonElement>('[data-open-admin-contributors],[data-open-contributors-from-analytics]');
   if(adminDashboard){event.preventDefault();event.stopImmediatePropagation();location.hash='admin-contributors';return}
 },true);
