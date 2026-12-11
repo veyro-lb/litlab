@@ -45,7 +45,7 @@ function stabilizeGuide(){
     submission.removeAttribute('data-promotion-submission-jump');
     submission.dataset.promotionV2Jump='true';
     if(promotionOpen()){
-      submission.classList.remove('locked');
+      if(submission.classList.contains('locked'))submission.classList.remove('locked');
       submission.removeAttribute('aria-disabled');
       submission.removeAttribute('data-contributor-locked');
       submission.dataset.contributorSectionJump=page.id;
