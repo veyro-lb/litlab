@@ -23,6 +23,21 @@ try {
   };
   await page.goto(base+'/#home',{waitUntil:'domcontentloaded'});
   await visible('.labs-welcome');
+  const cards=page.locator('.labs-choices .labs-choice');
+  assert.equal(await cards.count(),3,'Exactly three study spaces');
+  assert.equal(await page.locator('.labs-card-actions .labs-primary').count(),3);
+  assert.equal(await page.locator('.labs-card-actions .labs-example').count(),3);
+  assert.equal(await page.locator('.labs-choice[data-lab=english] .labs-example').getAttribute('href'),'#books');
+  assert.equal(await page.locator('.labs-choice[data-lab=biology] .labs-example').getAttribute('href'),'#biology?resource=cheat-sheets');
+  assert.equal(await page.locator('.labs-choice[data-lab=cas] .labs-example').getAttribute('href'),'#caslab#cas-steps');
+  const layout=await cards.evaluateAll(elements=>elements.map(el=>{const card=el.getBoundingClientRect(),primary=el.querySelector('.labs-primary').getBoundingClientRect(),secondary=el.querySelector('.labs-example').getBoundingClientRect();return {left:card.left,right:card.right,top:card.top,bottom:card.bottom,primary:primary.top,secondary:secondary.top}}));
+  assert.ok(layout.every(card=>card.left>=-1&&card.right<=viewport.width+1),'Homepage cards stay within viewport');
+  if(viewport.width>=801){assert.ok(layout.every(card=>Math.abs(card.primary-layout[0].primary)<=1&&Math.abs(card.secondary-layout[0].secondary)<=1),'Desktop actions align across all three cards');}
+  else {assert.ok(layout.every((card,index)=>index===0||card.top>=layout[index-1].bottom-1),'Mobile cards stack cleanly');}
+  await visible('footer.labs-home-footer a[href="#privacy"]');
+  await page.locator('.labs-choice[data-lab=cas] .labs-example').click();
+  await hash('#caslab');await visible('#cas-steps');
+  await page.goBack();await hash('#home');await visible('.labs-welcome');
   await click('.labs-choice[data-lab=cas] a.labs-primary','#caslab','.caslab-hub[data-cas-path=all]');
   await visible('.cas-landing-hero');
   assert.match(await page.locator('.cas-landing-hero h1').innerText(),/Small contributions\.\s*Real impact\./);
