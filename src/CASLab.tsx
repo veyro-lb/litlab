@@ -115,6 +115,7 @@ export default function CASLab({page}: {page: string}) {
 
     <div className="cas-footer">
       <a href="#home">Back to IBDPLabs</a>
+      <a href="#contributor-agreement">Contributor Agreement</a>
     </div>
   </div>;
 }
