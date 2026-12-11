@@ -430,7 +430,7 @@ function syncCurrentFromScroll(){
   scrollScheduled=false;
   const guide=page()?.querySelector<HTMLElement>('[data-contributor-state-guide]');
   if(!guide||route()!=='contribute')return;
-  if(guide.querySelector('[data-student-workspace-tabs]')){
+  if(guide.closest('[data-student-workspace-tab]')){
     setCurrent(null);
     return;
   }

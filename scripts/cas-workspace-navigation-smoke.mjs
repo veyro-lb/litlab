@@ -73,19 +73,16 @@ try{
    await reviewButton.waitFor();
    await evidence.waitFor({state:'hidden'});
   }else{
-   const tabs=p.getByRole('tablist',{name:'Workspace'});
-   const work=tabs.getByRole('tab',{name:'Work'});
-   await work.waitFor();
-   assert.equal(await work.getAttribute('aria-selected'),'true');
-   await work.press('ArrowRight');
-   assert.equal(await tabs.getByRole('tab',{name:'Feedback'}).getAttribute('aria-selected'),'true');
-   await tabs.getByRole('tab',{name:'Reflections'}).click();
-   const reflections=p.locator('[data-student-workspace-area="reflections"]').first();
-   await reflections.waitFor();
-   await tabs.getByRole('tab',{name:'Records'}).click();
-   await reflections.waitFor({state:'hidden'});
+   const workspace=p.locator('[data-contributor-workspace]');
+   await workspace.getByRole('heading',{name:'Test resource'}).first().waitFor();
+   assert.equal(await p.getByRole('tablist',{name:'Workspace'}).count(),0);
+   const details=workspace.getByText('Reflections and records',{exact:true});
+   await details.click();
+   await workspace.locator('[data-v3-reflections]').waitFor();
    await p.getByRole('region',{name:'Certificates and resources'}).waitFor();
-   assert.equal(await p.getByRole('tabpanel').getAttribute('aria-labelledby'),'cas-workspace-tab-records');
+   await details.click();
+   await workspace.locator('[data-v3-reflections]').waitFor({state:'hidden'});
+   await workspace.getByRole('heading',{name:'Test resource'}).first().waitFor();
   }
   console.log('PASS: '+role+' workspace at '+width+'px');
   await c.close();

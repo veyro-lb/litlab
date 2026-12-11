@@ -1,5 +1,5 @@
 import './contributor-dashboard-action-guard.css';
-import {revealStudentWorkspaceSection} from './contributor-student-workspace';
+import {revealStudentWorkspaceSection,showStudentWorkspaceTab} from './contributor-student-workspace';
 
 let noticeTimer=0;
 let syncScheduled=false;
@@ -83,7 +83,7 @@ function jump(key:string){
   if(key==='messages'){openMessages();return}
   const inWorkspace=revealStudentWorkspaceSection(key);
   if(inWorkspace&&(key==='feedback'||key==='history')){
-    host()?.scrollIntoView({behavior:'instant',block:'start'});
+    showStudentWorkspaceTab(key==='feedback'?'feedback':'records',true);
     return;
   }
   if(['students','review','review-history'].includes(key)){

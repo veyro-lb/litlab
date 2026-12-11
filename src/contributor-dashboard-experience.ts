@@ -152,14 +152,13 @@ function simpleStudentDashboard(app:Workspace|null){
  if(app&&['accepted','reviewing'].includes(state)){
    if(v&&(!v.onboarding||Number(v.onboarding.handbook_version)<1))next={title:'Confirm the guidelines',copy:'A one-time confirmation before you begin.',target:'orientation',tone:'action'};
    else if(v&&app.brief&&!v.brief_agreement?.is_current)next={title:'Confirm your project brief',copy:'Read the agreed goal and accept the current brief before submitting.',target:'project',tone:'action'};
-   else if(promotion&&outreach?.stage==='student_revision')next={title:'Update your outreach evidence',copy:'Read the changes your supervisor requested before adding new evidence.',target:'feedback',tone:'action'};
-   else if(promotion&&awaitingOutreachReview)next={title:outreach?.stage==='admin_review'?'Awaiting final review':'Evidence submitted',copy:'Your evidence is saved. Check Feedback for the reviewer’s response.',target:'feedback',tone:'waiting'};
+   else if(promotion&&outreach?.stage==='student_revision')next={title:'Update your outreach evidence',copy:'Your supervisor’s feedback is below. Update your evidence when ready.',target:'feedback',tone:'action'};
+   else if(promotion&&awaitingOutreachReview)next={title:outreach?.stage==='admin_review'?'Awaiting final review':'Evidence submitted',copy:'Your evidence is saved. The reviewer will respond here.',target:'feedback',tone:'waiting'};
    else if(promotion&&!openRevisions(app).length)next={title:'Submit outreach evidence',copy:'Follow your project brief, then add a link or file showing what you did.',target:'documents',tone:'action'};
    else if(next.target==='documents'&&!latestDoc(app))next={title:'Upload your first draft',copy:'Choose your Word document, confirm the quality checks and submit.',target:'documents',tone:'action'};
  }
  if(state==='new')next={title:'Application under review',copy:'You don’t need to submit anything else right now.',tone:'waiting'};
  if(state==='completed')next={title:'Contribution complete',copy:'Your completed work and recognition records are saved.',target:'certificate',tone:'success'};
- const stage=state==='completed'?3:state==='new'||!app||state==='declined'?1:(latestDoc(app)||awaitingOutreachReview)?3:2;
  const action=next.target?({documents:promotion?'Submit evidence':next.tone==='waiting'?'View submission':'Upload work',orientation:'Read guidelines',project:'Open project brief',feedback:'Read feedback',messages:'Open messages',tasks:'View tasks',certificate:'View completion',application:'Start application',history:'View history'} as Record<string,string>)[next.target]||'Continue':'';
  const stateLabel=app?({new:'Pending review',reviewing:'In review',accepted:'Accepted',declined:'Closed',completed:'Completed'} as Record<string,string>)[state]||label(state):'Not started';
  return `<section data-dashboard-experience class="ll-dashboard-experience cas-simple-dashboard cas-student-studio">
@@ -168,7 +167,6 @@ function simpleStudentDashboard(app:Workspace|null){
      <span class="cas-student-status">${esc(stateLabel)}</span>
    </header>
    <div data-student-workspace-area="work">
-     <ol class="cas-workspace-progress" aria-label="Contribution progress">${['Apply', 'Create & submit', 'Review & complete'].map((name,i)=>`<li${i===stage-1&&state!=='completed'&&state!=='declined'?' aria-current="step"':''}>${i<stage-1||state==='completed'?'✓ ':''}${name}</li>`).join('')}</ol>
      <article class="cas-next-step">
        <div class="cas-next-copy"><small>Next step</small><h3>${esc(next.title)}</h3><p>${esc(next.copy)}</p></div>
        ${next.target?`<button class="btn primary" type="button" data-dashboard-jump="${esc(next.target)}">${esc(action)}</button>`:''}

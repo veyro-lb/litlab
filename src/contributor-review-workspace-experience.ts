@@ -31,8 +31,8 @@ function getContext(form:HTMLFormElement):ReviewContext{
 }
 function esc(value:string){return value.replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]||ch))}
 
-function sectionHead(kicker:string,title:string,copy:string){
-  return `<header class="ll-review-section-head"><span>${esc(kicker)}</span><div><h3>${esc(title)}</h3><p>${esc(copy)}</p></div></header>`;
+function sectionHead(title:string,copy:string){
+  return `<header class="ll-review-section-head"><div><h3>${esc(title)}</h3><p>${esc(copy)}</p></div></header>`;
 }
 
 function ensureSectionHeads(form:HTMLFormElement,ctx:ReviewContext){
@@ -41,16 +41,16 @@ function ensureSectionHeads(form:HTMLFormElement,ctx:ReviewContext){
   if(rubric){
     rubric.dataset.reviewStep='rubric';
     let head=rubric.querySelector<HTMLElement>(':scope > .ll-review-section-head');
-    if(!head){rubric.insertAdjacentHTML('afterbegin',sectionHead('STEP 1',...copy.rubric));head=rubric.querySelector(':scope > .ll-review-section-head')}
-    else if(head.dataset.copyContext!==ctx)head.outerHTML=sectionHead('STEP 1',...copy.rubric);
+    if(!head){rubric.insertAdjacentHTML('afterbegin',sectionHead(...copy.rubric));head=rubric.querySelector(':scope > .ll-review-section-head')}
+    else if(head.dataset.copyContext!==ctx)head.outerHTML=sectionHead(...copy.rubric);
     const rubricHead=rubric.querySelector<HTMLElement>(':scope > .ll-review-section-head');if(rubricHead)rubricHead.dataset.copyContext=ctx;
   }
   const feedback=form.querySelector<HTMLElement>('.ll-role-feedback-sections');
   if(feedback){
     feedback.dataset.reviewStep='feedback';
     let head=feedback.querySelector<HTMLElement>(':scope > .ll-review-section-head');
-    if(!head){feedback.insertAdjacentHTML('afterbegin',sectionHead('STEP 2',...copy.feedback));head=feedback.querySelector(':scope > .ll-review-section-head')}
-    else if(head.dataset.copyContext!==ctx)head.outerHTML=sectionHead('STEP 2',...copy.feedback);
+    if(!head){feedback.insertAdjacentHTML('afterbegin',sectionHead(...copy.feedback));head=feedback.querySelector(':scope > .ll-review-section-head')}
+    else if(head.dataset.copyContext!==ctx)head.outerHTML=sectionHead(...copy.feedback);
     const feedbackHead=feedback.querySelector<HTMLElement>(':scope > .ll-review-section-head');if(feedbackHead)feedbackHead.dataset.copyContext=ctx;
   }
   const summary=form.querySelector<HTMLTextAreaElement>('textarea[name="summary"]')?.closest<HTMLLabelElement>('label');
@@ -60,8 +60,8 @@ function ensureSectionHeads(form:HTMLFormElement,ctx:ReviewContext){
     decision.classList.add('ll-review-decision-card');decision.dataset.reviewStep='decision';
     let head=decision.previousElementSibling as HTMLElement|null;
     if(!head?.matches('[data-review-decision-head]')){
-      decision.insertAdjacentHTML('beforebegin',`<div class="ll-review-decision-head" data-review-decision-head>${sectionHead('STEP 3',...copy.decision)}</div>`);
-    }else if(head.dataset.copyContext!==ctx){head.innerHTML=sectionHead('STEP 3',...copy.decision);head.dataset.copyContext=ctx;}
+      decision.insertAdjacentHTML('beforebegin',`<div class="ll-review-decision-head" data-review-decision-head>${sectionHead(...copy.decision)}</div>`);
+    }else if(head.dataset.copyContext!==ctx){head.innerHTML=sectionHead(...copy.decision);head.dataset.copyContext=ctx;}
   }
   const declaration=form.querySelector<HTMLElement>('[data-role-specific-declaration]');
   if(declaration)declaration.dataset.reviewStep='confirm';

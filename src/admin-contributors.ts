@@ -53,7 +53,6 @@ async function checkAdmin(force=false){
   try{adminAccess=Boolean(await rpc<boolean>('is_litlab_admin'));return adminAccess}catch{adminAccess=false;return false}
 }
 
-function stat(labelText:string,value:number,note:string,key:string){return `<article data-contrib-stat="${esc(key)}"><span>${esc(labelText)}</span><strong>${value}</strong><small>${esc(note)}</small></article>`}
 function detail(labelText:string,value:unknown,wide=false){const text=String(value??'').trim();if(!text)return '';return `<div class="admin-contrib-detail${wide?' wide':''}"><span>${esc(labelText)}</span><p>${esc(text)}</p></div>`}
 
 function applicationCard(app:Application){
@@ -68,11 +67,11 @@ function applicationCard(app:Application){
   return `<details class="admin-contrib-card" data-app-id="${esc(app.id)}" data-cas-subject="${contributionSubject(app)}" data-contribution-type="${esc(app.contribution_type)}">
     <summary>
       <div class="admin-contrib-person"><span class="admin-contrib-avatar">${esc((app.full_name||'?').trim().charAt(0).toUpperCase())}</span><div><b>${esc(app.full_name)}</b><small>${esc(app.email)}</small></div></div>
-      <div class="admin-contrib-summary-meta"><span>${lab}</span><span>${esc(role)}</span><span>${esc(label(app.contribution_type))}</span><span class="status ${esc(app.status)}">${esc(statusLabel(app.status))}</span><time>${esc(fmtDate(app.created_at))}</time></div>
+      <div class="admin-contrib-summary-meta"><span>${lab}</span><span>${esc(role)}</span><span>${esc(label(app.contribution_type))}</span><span class="status ${esc(app.status)}">${esc(statusLabel(app.status))}</span><time>${esc(fmtDate(app.created_at))}</time>${app.applicant_type==='student'&&['accepted','reviewing','completed'].includes(app.status)?'<button type="button" class="admin-manage-workspace" data-admin-manage-workspace>Open work</button>':''}</div>
       <span class="admin-contrib-chevron">⌄</span>
     </summary>
     <div class="admin-contrib-body">
-      <div class="admin-contrib-status-row"><div><span>Application status</span><small>Update the application as you review and work with the contributor.</small></div><select data-contributor-status data-id="${esc(app.id)}" aria-label="Application status for ${esc(app.full_name)}">
+      <div class="admin-contrib-status-row"><div><span>Decision</span></div><select data-contributor-status data-id="${esc(app.id)}" aria-label="Application status for ${esc(app.full_name)}">
         ${(['new','reviewing','accepted','declined','completed'] as ContributorStatus[]).map(s=>`<option value="${s}"${app.status===s?' selected':''}>${esc(statusLabel(s))}</option>`).join('')}
       </select><span class="admin-contrib-save-state" role="status"></span></div>
       <small class="admin-contrib-notify-note">Status changes are saved to the applicant’s ibdplabs account and can appear as an in-site notification while they are signed in.</small>
@@ -106,30 +105,12 @@ function renderList(root:HTMLElement){
   const list=root.querySelector<HTMLElement>('[data-contrib-list]');
   if(!list)return;
   const openIds=new Set(Array.from(list.querySelectorAll<HTMLDetailsElement>('details[open][data-app-id]')).map(card=>card.dataset.appId||''));
-  const rows=filtered(root);
+  const order={new:0,reviewing:1,accepted:2,completed:3,declined:4};
+  const rows=filtered(root).sort((a,b)=>order[a.status]-order[b.status]);
   const next=rows.length?rows.map(applicationCard).join(''):'<div class="admin-contrib-empty">No contributor applications match these filters.</div>';
   if(list.dataset.renderKey!==next){list.dataset.renderKey=next;list.innerHTML=next}
   list.querySelectorAll<HTMLDetailsElement>('details[data-app-id]').forEach(card=>{if(openIds.has(card.dataset.appId||''))card.open=true});
   root.querySelector<HTMLElement>('[data-contrib-result-count]')?.replaceChildren(document.createTextNode(`${rows.length} shown`));
-}
-
-function stats(){
-  return {
-    total:applications.length,
-    fresh:applications.filter(a=>a.status==='new').length,
-    students:applications.filter(a=>a.applicant_type==='student').length,
-    teachers:applications.filter(a=>a.applicant_type==='teacher').length,
-    cas:applications.filter(a=>a.applicant_type==='student'&&(a.cas_intent==='yes'||a.cas_intent==='maybe')).length
-  };
-}
-
-function updateStats(root:HTMLElement){
-  const values=stats();
-  for(const [key,copy] of [['new',values.fresh+' pending'],['active',applications.filter(a=>['accepted','reviewing'].includes(a.status)).length+' active'],['completed',applications.filter(a=>a.status==='completed').length+' completed']]){const item=root.querySelector<HTMLElement>(`[data-cas-queue-count="${key}"]`);if(item)item.textContent=copy;}
-  (Object.keys(values) as Array<keyof typeof values>).forEach(key=>{
-    const strong=root.querySelector<HTMLElement>(`[data-contrib-stat="${key}"] strong`);
-    if(strong)strong.textContent=String(values[key]);
-  });
 }
 
 function renderAccessState(main:HTMLElement,kind:'loading'|'signin'|'denied'|'error'){
@@ -146,16 +127,13 @@ function renderAccessState(main:HTMLElement,kind:'loading'|'signin'|'denied'|'er
 }
 
 function renderPage(main:HTMLElement){
-  const values=stats();
   main.innerHTML=`<section class="admin-page admin-contributors-page" data-litlab-admin-contributors-page>
     <header class="admin-hero admin-contrib-page-hero">
-      <div><span class="admin-kicker">IBDPLABS • CONTRIBUTOR DASHBOARD</span><h1>CASLab contributions</h1><p>Review applications, active contributions and completed records for both subjects.</p></div>
+      <div><span class="admin-kicker">IBDPLABS • CONTRIBUTOR DASHBOARD</span><h1>CASLab contributions</h1><p>Review applications and submitted work for both labs.</p></div>
       <div class="admin-hero-actions"><button type="button" data-contrib-refresh>Refresh applications</button><button type="button" class="quiet" data-contrib-analytics>Developer analytics</button><button type="button" class="quiet" data-contrib-home>Back to site</button></div>
     </header>
-    <section class="admin-contrib-quick-queues" aria-label="Contribution queues"><button type="button" data-cas-admin-queue="new"><strong>Applications</strong><span data-cas-queue-count="new">${values.fresh} pending</span></button><button type="button" data-cas-admin-queue="active"><strong>Active reviews</strong><span data-cas-queue-count="active">${applications.filter(a=>['accepted','reviewing'].includes(a.status)).length} active</span></button><button type="button" data-cas-admin-queue="completed"><strong>Completed records</strong><span data-cas-queue-count="completed">${applications.filter(a=>a.status==='completed').length} completed</span></button></section>
-    <section class="admin-contrib-stats">${stat('Total applications',values.total,'All submitted applications','total')}${stat('Pending',values.fresh,'Waiting for first review','fresh')}${stat('DP students',values.students,'Student contributor applicants','students')}${stat('Teachers',values.teachers,'Teacher reviewers / mentors','teachers')}${stat('CAS interest',values.cas,'Yes or maybe','cas')}</section>
     <section class="admin-panel admin-contrib-workspace">
-      <header class="admin-contrib-head"><div><span>APPLICATIONS</span><h2>Contributor applications</h2><p>Search applications, inspect every submitted answer and move each person through your review workflow.</p></div><small data-contrib-result-count>${values.total} shown</small></header>
+      <header class="admin-contrib-head"><div><h2>Review queue</h2></div><small data-contrib-result-count>${applications.length} shown</small></header>
       <div class="admin-contrib-toolbar"><label><span>Search</span><input data-contrib-search type="search" placeholder="Name, email, school, topic…"/></label><label><span>Subject</span><select data-contrib-subject-filter><option value="all">All subjects</option><option value="biology">BioLab</option><option value="english">LitLab</option></select></label><label><span>Role</span><select data-contrib-role-filter><option value="all">All roles</option><option value="student">DP students</option><option value="teacher">Teachers</option></select></label><label><span>Status</span><select data-contrib-status-filter><option value="all">All statuses</option><option value="active">Active contributions</option><option value="new">Pending</option><option value="reviewing">Needs review</option><option value="accepted">Accepted</option><option value="declined">Rejected</option><option value="completed">Completed</option></select></label></div>
       <div class="admin-contrib-list" data-contrib-list></div>
     </section>
@@ -171,7 +149,6 @@ function renderPage(main:HTMLElement){
     if(target.matches('[data-contrib-subject-filter],[data-contrib-role-filter],[data-contrib-status-filter]'))renderList(page);
     else if(target.matches('[data-contributor-status]'))void updateStatus(target);
   });
-  page.querySelectorAll<HTMLButtonElement>('[data-cas-admin-queue]').forEach(button=>button.addEventListener('click',()=>{const filter=page.querySelector<HTMLSelectElement>('[data-contrib-status-filter]');if(filter){filter.value=button.dataset.casAdminQueue||'all';filter.dispatchEvent(new Event('change',{bubbles:true}));}}));
   renderList(page);
 }
 
@@ -188,7 +165,6 @@ async function updateStatus(select:HTMLSelectElement){
     const badge=card?.querySelector<HTMLElement>('.admin-contrib-summary-meta .status');
     if(badge){badge.className=`status ${updated.status}`;badge.textContent=statusLabel(updated.status)}
     const page=document.querySelector<HTMLElement>('[data-litlab-admin-contributors-page]');
-    if(page)updateStats(page);
     if(state){state.textContent='Saved';state.dataset.state='ok'}
     window.dispatchEvent(new CustomEvent('litlab:contributor-admin-updated',{detail:{id,status:updated.status}}));
     window.setTimeout(()=>{if(state?.isConnected)state.textContent=''},1600);
@@ -216,7 +192,6 @@ async function refreshApplications(manual=false){
     if(nextSignature!==dataSignature){
       applications=next;
       dataSignature=nextSignature;
-      updateStats(page);
       renderList(page);
     }
     if(manual&&button?.isConnected)button.textContent='Up to date';
