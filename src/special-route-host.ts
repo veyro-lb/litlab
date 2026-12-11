@@ -176,6 +176,7 @@ function ensureSpecialSurface(){
 function resetRouteScroll(route:string){
   if(scrollFrame){cancelAnimationFrame(scrollFrame);scrollFrame=0}
   if(scrollFrameTwo){cancelAnimationFrame(scrollFrameTwo);scrollFrameTwo=0}
+  if(route==='caslab'||route.startsWith('caslab/')||route==='contribute')return;
   window.scrollTo({top:0,left:0,behavior:'auto'});
   document.documentElement.scrollTop=0;
   document.body.scrollTop=0;

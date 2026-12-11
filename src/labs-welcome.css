@@ -48,7 +48,7 @@
 /* Persistent study-space identity and clear shared navigation. */
 .app-shell[data-workspace=hub] .topbar .labs-shared-nav{display:flex!important;align-items:center;gap:6px}
 .labs-shared-nav a{display:inline-flex;align-items:center;padding:10px 14px;color:var(--muted);text-decoration:none;border-radius:12px;font-weight:750}
-.labs-shared-nav a[aria-current=page]{background:var(--surface-2);color:var(--ink)}
+.labs-shared-nav a[aria-current=page],.app-shell[data-workspace=hub] .mobile-menu button[aria-current=page]{background:var(--surface-2);color:var(--ink)}
 .app-shell>.subject-bar{width:min(1200px,100%);box-sizing:border-box;min-width:0;justify-content:flex-start;gap:12px;padding:14px clamp(16px,3vw,32px)}
 .workspace-home-link{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font-size:12px;font-weight:750;text-decoration:none;padding:9px 10px;border-radius:10px;white-space:nowrap}
 .workspace-home-link:hover{background:var(--surface-2);color:var(--ink)}

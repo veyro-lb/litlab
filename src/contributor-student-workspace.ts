@@ -12,7 +12,7 @@ type StudentApplication = {id:string; status?:string; contribution_type?:string}
 
 const tabBySection: Partial<Record<string,WorkspaceTab>> = {
   overview:'work', status:'work', journey:'work', orientation:'work', project:'work',
-  tasks:'work', submission:'work', documents:'work',
+  tasks:'work',
   feedback:'feedback', 'teacher-feedback':'feedback', updates:'feedback', revisions:'feedback',
   reflections:'reflections', evidence:'reflections',
   history:'records', completion:'records', certificate:'records', contributions:'records',
@@ -48,7 +48,9 @@ export function revealStudentWorkspaceSection(section:string){
   const page=portal();
   if(!page?.dataset.studentWorkspaceTab)return false;
   const recorded=page.dataset.studentWorkspaceStatus==='completed';
-  const tab=recorded&&['submission','documents'].includes(section)?'records':tabBySection[section];
+  const submission=section==='submission'||section==='documents'
+    || (section==='evidence'&&page.dataset.studentWorkspaceType==='promotion');
+  const tab=submission?(recorded?'records':'work'):tabBySection[section];
   return tab?showStudentWorkspaceTab(tab):false;
 }
 
@@ -72,7 +74,7 @@ function ensureTablist(guide:HTMLElement){
     if(index<0)return;
     event.preventDefault();
     const next=event.key==='Home'?0:event.key==='End'?buttons.length-1:(index+(event.key==='ArrowRight'?1:-1)+buttons.length)%buttons.length;
-    buttons[next].focus();
+    buttons[next].focus({preventScroll:true});
     showStudentWorkspaceTab(buttons[next].dataset.workspaceTabButton as WorkspaceTab,true);
   });
   guide.prepend(tablist);

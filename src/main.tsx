@@ -30,14 +30,34 @@ const iconMap:{[k:string]:React.ComponentType<{size?:number}>}={FlaskConical,Fil
 function Logo(){return <span className="logo"><img className="litlab-brand-horizontal" src="/ibdplabs-logo.avif?v=2" alt="IBDPLabs"/></span>}
 
 function App(){
- const parse=()=>location.hash.slice(1).split('#')[0]||'home';
- const [page,setPage]=useState(parse),[dark,setDark]=useState(localStorage.litlabTheme==='dark'),[menu,setMenu]=useState(false),[searchOpen,setSearchOpen]=useState(false),[query,setQuery]=useState(''),[done,setDone]=useState<string[]>(()=>stored('litlabDone'));
+ const [hash,setHash]=useState(()=>location.hash.slice(1)),[dark,setDark]=useState(localStorage.litlabTheme==='dark'),[menu,setMenu]=useState(false),[searchOpen,setSearchOpen]=useState(false),[query,setQuery]=useState(''),[done,setDone]=useState<string[]>(()=>stored('litlabDone'));
  useEffect(()=>{document.documentElement.dataset.theme=dark?'dark':'light';localStorage.litlabTheme=dark?'dark':'light'},[dark]);
- useEffect(()=>{const fn=()=>{setPage(parse());setMenu(false);setSearchOpen(false);if(!(isBiologyRoute(parse())&&parse().includes('?understanding=')))requestAnimationFrame(()=>scrollTo({top:0,behavior:'smooth'}))};addEventListener('hashchange',fn);setPage(parse());return()=>removeEventListener('hashchange',fn)},[]);
+ const [route,anchor]=hash.split('#');
+ const page=route||'home';
+ const casPage=page==='caslab'||page.startsWith('caslab/');
+ const contributionPage=page.split('?')[0]==='contribute';
+ useEffect(()=>{
+  const onHashChange=()=>{
+   const next=location.hash.slice(1);
+   const [route]=next.split(/[?#]/);
+   setHash(next);setMenu(false);setSearchOpen(false);
+   if(route==='caslab'||route.startsWith('caslab/')||route==='contribute')return;
+   if(isBiologyRoute(next)&&next.includes('?understanding='))return;
+   requestAnimationFrame(()=>{if(location.hash.slice(1)===next)scrollTo({top:0,behavior:'smooth'})});
+  };
+  addEventListener('hashchange',onHashChange);
+  setHash(location.hash.slice(1));
+  return()=>removeEventListener('hashchange',onHashChange);
+ },[]);
  useEffect(()=>{const fn=(e:KeyboardEvent)=>{if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){e.preventDefault();setSearchOpen(true)}if(e.key==='Escape'){setSearchOpen(false);setMenu(false)}};addEventListener('keydown',fn);return()=>removeEventListener('keydown',fn)},[]);
  useEffect(()=>{const header=document.querySelector<HTMLElement>('.topbar');if(!header)return;const sync=()=>document.documentElement.style.setProperty('--litlab-header-height',header.getBoundingClientRect().height+'px');sync();const observer=new ResizeObserver(sync);observer.observe(header);return()=>observer.disconnect()},[]);
  const biology=isBiologyRoute(page);
- const shared=isLegalRoute(page)||page==='home'||page==='about'||page==='caslab'||page.startsWith('caslab/')||page.split('?')[0]==='contribute';
+ const shared=isLegalRoute(page)||page==='home'||page==='about'||casPage||contributionPage;
+ const sharedLinks=[
+  {route:'home',label:'Home',current:page==='home'},
+  {route:'about',label:'About',current:page==='about'},
+  {route:'caslab',label:'CASLab',current:casPage||contributionPage},
+ ];
  useEffect(()=>{rememberEnglish(page)},[page]);
  const biologyTheme=page.match(/^biology\/(?:theme|topic)\/([A-D])/i)?.[1]?.toUpperCase();
  const courseLinks=biology&&<>
@@ -47,14 +67,14 @@ function App(){
   )}
  </>;
  useEffect(()=>{document.documentElement.dataset.litlabSubject=biology?'biology':'english'},[biology]);
- const go:Go=(to)=>{const [p,anchor]=to.split('#');if(parse()!==p) location.hash=p;else setPage(p);setMenu(false);setSearchOpen(false);setTimeout(()=>{if(anchor)document.getElementById(anchor)?.scrollIntoView({behavior:'smooth',block:'start'});else scrollTo({top:0,behavior:'smooth'})},80)};
+ const go:Go=(to)=>{const [p,anchor]=to.split('#');if(page!==p) location.hash=p;setMenu(false);setSearchOpen(false);setTimeout(()=>{if(anchor)document.getElementById(anchor)?.scrollIntoView({behavior:'smooth',block:'start'});else scrollTo({top:0,behavior:'smooth'})},80)};
  const mark=(id:string)=>setDone(v=>{const n=v.includes(id)?v:[...v,id];localStorage.litlabDone=JSON.stringify(n);return n});
 
  return <div className="app-shell" data-workspace={shared?'hub':biology?'biology':'english'}>
   <a className="skip" href="#main" onClick={e=>{e.preventDefault();const main=document.getElementById('main');main?.focus();main?.scrollIntoView({block:'start'});}}>Skip to content</a>
   <header className="topbar" data-subject={biology?'biology':'english'}>
    <button className="brand-btn" onClick={()=>go('home')} aria-label="IBDPLabs home"><Logo/></button>
-   {shared?<nav key="shared" className="labs-shared-nav" aria-label="IBDPLabs navigation"><a href="#home" aria-current={page==='home'?'page':undefined}>Home</a><a href="#about" aria-current={page==='about'?'page':undefined}>About</a></nav>:biology
+   {shared?<nav key="shared" className="labs-shared-nav" aria-label="IBDPLabs navigation">{sharedLinks.map(({route,label,current})=><a key={route} href={'#'+route} aria-current={current?'page':undefined}>{label}</a>)}</nav>:biology
     ? <nav key="biology" className="biolab-section-navigation" aria-label="BioLab course navigation">{courseLinks}</nav>
     : <nav key="english" aria-label="Primary navigation">{nav.map(([slug,label])=><button key={slug} className={(page===slug||(slug==='home'&&page==='litlab'))?'active':''} onClick={()=>go(slug==='home'?'litlab':slug)}>{slug==='home'?'Overview':label}</button>)}</nav>}
    <div className="top-actions">
@@ -72,11 +92,11 @@ function App(){
    </nav>
   </div>}
   <FirstVisitGuide page={page} go={go}/>
-  {menu&&(shared?<div className="mobile-menu"><button onClick={()=>go('home')}>Home<ChevronRight/></button><button onClick={()=>go('about')}>About<ChevronRight/></button></div>:biology
+  {menu&&(shared?<div className="mobile-menu">{sharedLinks.map(({route,label,current})=><button key={route} onClick={()=>go(route)} aria-current={current?'page':undefined}>{label}<ChevronRight/></button>)}</div>:biology
    ? <nav className="mobile-menu biolab-section-navigation" aria-label="BioLab course navigation">{courseLinks}</nav>
    : <div className="mobile-menu">{nav.map(([slug,label])=><button key={slug} onClick={()=>go(slug==='home'?'litlab':slug)}>{slug==='home'?'Overview':label}<ChevronRight/></button>)}<button onClick={()=>setSearchOpen(true)}>Search<Search/></button></div>)}
   {searchOpen&&<SearchModal query={query} setQuery={setQuery} close={()=>setSearchOpen(false)} go={go}/>} 
-  <main id="main" tabIndex={-1}>{isLegalRoute(page)?<LegalPage key={page} route={page}/>:biology?<BiologyBoundary key={page.split('?')[0]}><Suspense fallback={<p role="status" style={{padding:'3rem'}}>Loading Biology…</p>}><BiologyEntry hash={page}/></Suspense></BiologyBoundary>:page.split('?')[0]==='contribute'?<section className="section" aria-label="CASLab workspace"><h1>CASLab</h1><p role="status">Loading your contribution workspace…</p><p><a href="#caslab">Return to CASLab</a> · <button type="button" className="btn secondary" onClick={()=>location.reload()}>Retry loading</button></p></section>:page==='home'?<Home go={go}/>:page==='caslab'||page.startsWith('caslab/')?<CASLab page={page}/>:page==='litlab'?<EnglishHome go={go}/>:page==='start'?<StartHere go={go} done={done} mark={mark}/>:page==='papers'?<Papers go={go}/>:page==='paper-1'?<PaperPage kind="Paper 1" go={go} done={done} mark={mark}/>:page==='paper-2'?<PaperPage kind="Paper 2" go={go} done={done} mark={mark}/>:page==='io'?<IOPage go={go} done={done} mark={mark}/>:page.split('?')[0]==='books'?<BooksPage go={go} done={done} mark={mark}/>:page==='ee'?<EEPage go={go} done={done} mark={mark}/>:page==='glossary'?<GlossaryPage/>:<AboutPage/>}</main>
+  <main id="main" tabIndex={-1}>{isLegalRoute(page)?<LegalPage key={page} route={page}/>:biology?<BiologyBoundary key={page.split('?')[0]}><Suspense fallback={<p role="status" style={{padding:'3rem'}}>Loading Biology…</p>}><BiologyEntry hash={page}/></Suspense></BiologyBoundary>:contributionPage?<section className="section" aria-label="CASLab workspace"><h1>CASLab</h1><p role="status">Loading your contribution workspace…</p><p><a href="#caslab">Return to CASLab</a> · <button type="button" className="btn secondary" onClick={()=>location.reload()}>Retry loading</button></p></section>:page==='home'?<Home/>:casPage?<CASLab page={page} anchor={anchor}/>:page==='litlab'?<EnglishHome go={go}/>:page==='start'?<StartHere go={go} done={done} mark={mark}/>:page==='papers'?<Papers go={go}/>:page==='paper-1'?<PaperPage kind="Paper 1" go={go} done={done} mark={mark}/>:page==='paper-2'?<PaperPage kind="Paper 2" go={go} done={done} mark={mark}/>:page==='io'?<IOPage go={go} done={done} mark={mark}/>:page.split('?')[0]==='books'?<BooksPage go={go} done={done} mark={mark}/>:page==='ee'?<EEPage go={go} done={done} mark={mark}/>:page==='glossary'?<GlossaryPage/>:<AboutPage/>}</main>
   {biology?<div className="legal-footer"><LegalLinks/><p>© {new Date().getFullYear()} IBDPLabs</p></div>:<Footer go={go} home={page==='home'}/>}
  </div>
 }
@@ -85,7 +105,7 @@ type SearchScope='all'|'english'|'biology';
 const globalSearchItems=[...searchItems.map(item=>({...item,subject:'english' as const})),{title:"The World's Wife",preview:"Carol Ann Duffy · Poetry guide",category:'Books',to:'books?work=carol-ann-duffy',subject:'english' as const},...topics.filter(t=>t.lessonId).flatMap(t=>[{title:t.id+' '+t.title,preview:'IB Biology · '+(t.level==='HL'?'HL only':'SL & HL'),category:'Lessons',to:'biology/topic/'+t.id+'/learn',subject:'biology' as const},{title:t.id+' '+t.title+' cheat sheet',preview:'Key concepts and revision',category:'Cheat sheets',to:'biology/topic/'+t.id+'/cheat-sheets',subject:'biology' as const}])];
 function SearchModal({query,setQuery,close,go}:{query:string;setQuery:(v:string)=>void;close:()=>void;go:Go}){const[scope,setScope]=useState<SearchScope>('all');const norm=(s:string)=>s.toLowerCase().replace(/['’]/g,'');const words=norm(query.trim()).split(/\s+/).filter(Boolean);const matching=globalSearchItems.filter(x=>(scope==='all'||x.subject===scope)&&words.every(w=>norm(x.title+' '+x.preview+' '+x.category+' '+x.subject).includes(w)));const results=matching.slice(0,16);return <div className="modal" role="dialog" aria-modal="true" aria-label="Search LitLab" onMouseDown={close}><div className="search-modal" onMouseDown={e=>e.stopPropagation()}><div className="search-row"><Search/><input autoFocus value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search English or Biology…" aria-label="Search IBDPLabs"/><button className="icon-btn" onClick={close} aria-label="Close search"><X/></button></div><div className="global-search-filters" role="group" aria-label="Subject filter">{([['all','All subjects'],['english','English'],['biology','Biology']] as const).map(([id,label])=><button type="button" key={id} aria-pressed={scope===id} onClick={()=>setScope(id)}>{label}</button>)}</div><div className="search-results">{results.length?results.map((r,i)=><button key={r.to+r.title+i} onClick={()=>go(r.to)}><span><b>{r.title}</b><small>{r.subject==='biology'?'BioLab':'LitLab'} · {r.category} · {r.preview}</small></span><ChevronRight/></button>):<div className="no-results"><Search/><b>No match yet.</b><span>Try a topic code, book title or exam paper.</span></div>}</div></div></div>}
 
-function Home({go}:{go:Go}){
+function Home(){
  const labs=[
   {name:'LitLab',subject:'IB English A',description:'Literary analysis, book guides and exam preparation.',route:'litlab',cta:'Study English',shortcut:'Browse book guides',shortcutRoute:'books',Icon:BookOpen,kind:'english'},
   {name:'BioLab',subject:'IB Biology SL & HL',description:'Lessons, diagrams, flashcards and exam practice.',route:'biology',cta:'Study Biology',shortcut:'Browse cheat sheets',shortcutRoute:'biology?resource=cheat-sheets',Icon:FlaskConical,kind:'biology'},
@@ -102,7 +122,7 @@ function Home({go}:{go:Go}){
      <h2>{name}</h2><strong>{subject}</strong><p>{description}</p>
      <div className="labs-card-actions">
       <a className="labs-primary" href={'#'+route}><span>{cta}</span><ArrowRight size={18} aria-hidden="true"/></a>
-      <a className="labs-example" href={'#'+shortcutRoute} onClick={kind==='cas'?event=>{if(event.button===0&&!event.metaKey&&!event.ctrlKey&&!event.shiftKey&&!event.altKey){event.preventDefault();go(shortcutRoute)}}:undefined}><span>{shortcut}</span><ChevronRight size={16} aria-hidden="true"/></a>
+      <a className="labs-example" href={'#'+shortcutRoute}><span>{shortcut}</span><ChevronRight size={16} aria-hidden="true"/></a>
      </div>
     </article>)}</div>
    <small className="labs-home-note">Free study resources <span aria-hidden="true">·</span> Independent <span aria-hidden="true">·</span> Student-led</small>

@@ -1,4 +1,5 @@
 import {jumpToContributorSection} from './contributor-state-guide';
+import {revealStudentWorkspaceSection} from './contributor-student-workspace';
 
 type Row=Record<string,any>;
 

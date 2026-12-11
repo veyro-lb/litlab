@@ -9,7 +9,7 @@ type Assignment=Row&{
 };
 type WorkspaceEvent={assignments?:Assignment[]};
 type PromotionStage='loading'|'waiting_evidence'|'waiting_supervisor'|'supervisor_review'|'student_revision'|'admin_review'|'complete';
-type PromotionState={label:string;detail:string;top:string;tone:'waiting'|'action'|'success';action:boolean;cssKey:string;lockedReason:string};
+type PromotionState={label:string;detail:string;action:boolean;cssKey:string};
 
 const SELECTED_KEY='litlabTeacherSelectedStudent';
 let assignments:Assignment[]=[];
@@ -55,13 +55,13 @@ function stageFor(card:HTMLElement|null,a:Assignment):PromotionStage{
   return card.querySelector('[data-promotion-supervisor-panel]')?'waiting_evidence':'loading';
 }
 function stateFor(stage:PromotionStage):PromotionState{
-  if(stage==='supervisor_review')return {label:'Needs review',detail:'Promotion evidence is ready. Open the submitted links and files, check the student’s process, then complete the CAS supervisor review.',top:'CAS supervisor · promotion review needed',tone:'action',action:true,cssKey:'needs-review',lockedReason:''};
-  if(stage==='student_revision')return {label:'Waiting for revision',detail:'You requested changes. Wait for the student to add or update their Promotion evidence before reviewing again.',top:'CAS supervisor · waiting for revised evidence',tone:'waiting',action:false,cssKey:'waiting-revision',lockedReason:'Waiting for the student to submit revised Promotion evidence.'};
-  if(stage==='admin_review')return {label:'Sent to IBDPLabs',detail:'You approved the current Promotion evidence. IBDPLabs team now owns the final review.',top:'CAS supervisor · Promotion sent to IBDPLabs',tone:'waiting',action:false,cssKey:'sent-admin',lockedReason:'Your Promotion review is complete and the contribution is with IBDPLabs team.'};
-  if(stage==='complete')return {label:'Complete',detail:'This Promotion contribution is complete. Your supervisor review remains attached to the student’s record.',top:'CAS supervisor · Promotion completed',tone:'success',action:false,cssKey:'complete',lockedReason:'This Promotion contribution is complete.'};
-  if(stage==='waiting_supervisor')return {label:'Review setup pending',detail:'IBDPLabs is preparing the supervisor-review step for this Promotion contribution.',top:'CAS supervisor · review setup pending',tone:'waiting',action:false,cssKey:'waiting-doc',lockedReason:'The Promotion supervisor-review step is still being prepared.'};
-  if(stage==='loading')return {label:'Checking evidence',detail:'IBDPLabs is checking the current Promotion evidence and review status.',top:'CAS supervisor · checking evidence status',tone:'waiting',action:false,cssKey:'waiting-doc',lockedReason:'Promotion evidence status is still being checked.'};
-  return {label:'Waiting for evidence',detail:'The student has not submitted Promotion evidence yet. You do not need to do anything until their evidence is ready for review.',top:'CAS supervisor · waiting for promotion evidence',tone:'waiting',action:false,cssKey:'waiting-doc',lockedReason:'Waiting for the student to submit Promotion evidence.'};
+  if(stage==='supervisor_review')return {label:'Needs review',detail:'Promotion evidence is ready. Open the submitted links and files, check the student’s process, then complete the CAS supervisor review.',action:true,cssKey:'needs-review'};
+  if(stage==='student_revision')return {label:'Waiting for revision',detail:'You requested changes. Wait for the student to add or update their Promotion evidence before reviewing again.',action:false,cssKey:'waiting-revision'};
+  if(stage==='admin_review')return {label:'Sent to IBDPLabs',detail:'You approved the current Promotion evidence. IBDPLabs team now owns the final review.',action:false,cssKey:'sent-admin'};
+  if(stage==='complete')return {label:'Complete',detail:'This Promotion contribution is complete. Your supervisor review remains attached to the student’s record.',action:false,cssKey:'complete'};
+  if(stage==='waiting_supervisor')return {label:'Review setup pending',detail:'IBDPLabs is preparing the supervisor-review step for this Promotion contribution.',action:false,cssKey:'waiting-doc'};
+  if(stage==='loading')return {label:'Checking evidence',detail:'IBDPLabs is checking the current Promotion evidence and review status.',action:false,cssKey:'waiting-doc'};
+  return {label:'Waiting for evidence',detail:'The student has not submitted Promotion evidence yet. You do not need to do anything until their evidence is ready for review.',action:false,cssKey:'waiting-doc'};
 }
 function setStateClass(el:HTMLElement|null,state:PromotionState){
   if(!el)return;
@@ -69,19 +69,6 @@ function setStateClass(el:HTMLElement|null,state:PromotionState){
   const current=Array.from(el.classList).filter(name=>name.startsWith('is-'));
   if(current.length!==1||current[0]!==wanted){current.forEach(name=>el.classList.remove(name));el.classList.add(wanted)}
   text(el,state.label);
-}
-function ensureTargetId(el:HTMLElement,id:string){if(!el.id)el.id=id;return el.id}
-function lockGuideButton(button:HTMLButtonElement,state:PromotionState){
-  if(!button.classList.contains('locked'))button.classList.add('locked');
-  if(button.getAttribute('aria-disabled')!=='true')button.setAttribute('aria-disabled','true');
- button.dataset.contributorLocked=state.lockedReason||'This Promotion review is not available yet.';
-  delete button.dataset.contributorSectionJump;
-  button.removeAttribute('aria-current');if(button.classList.contains('current'))button.classList.remove('current');
-}
-function openGuideButton(button:HTMLButtonElement,target:HTMLElement){
-  if(button.classList.contains('locked'))button.classList.remove('locked');
-  button.removeAttribute('aria-disabled');delete button.dataset.contributorLocked;
-  button.dataset.contributorSectionJump=ensureTargetId(target,`ll-promotion-supervisor-review-${target.closest<HTMLElement>('.ll-teacher-assignment')?.dataset.promotionApplicationId||'current'}`);
 }
 function ensurePromotionPlaceholder(card:HTMLElement,a:Assignment){
   const real=card.querySelector<HTMLElement>('[data-promotion-supervisor-panel]');
@@ -131,27 +118,6 @@ function patchSelectedHeader(root:HTMLElement,a:Assignment,state:PromotionState)
   if(p&&p.innerHTML!==html)p.innerHTML=html;
   setStateClass(head.querySelector<HTMLElement>('.ll-teacher-selected-actions em'),state);
 }
-function patchGuide(root:HTMLElement,a:Assignment,state:PromotionState,card:HTMLElement|null){
-  const guide=document.querySelector<HTMLElement>('[data-contributor-state-guide]');if(!guide)return;
-  if(guide.dataset.tone!==state.tone)guide.dataset.tone=state.tone;
-  text(guide.querySelector('.ll-contributor-toc-state'),state.top);
-  const review=guide.querySelector<HTMLButtonElement>('[data-section-key="review-student"]');
-  if(review){
-    text(review,'Review evidence');
-    const target=card?.querySelector<HTMLElement>('[data-promotion-supervisor-review]')||card?.querySelector<HTMLElement>('[data-promotion-supervisor-panel]')||null;
-    if(state.action&&target)openGuideButton(review,target);else lockGuideButton(review,state);
-  }
-  const history=guide.querySelector<HTMLButtonElement>('[data-section-key="review-history"]');
-  if(history){
-    text(history,'Supervisor history');
-    const target=card?.querySelector<HTMLElement>('.ll-promotion-review-summary')||null;
-    if(target)openGuideButton(history,target);else{
-      if(!history.classList.contains('locked'))history.classList.add('locked');
-      if(history.getAttribute('aria-disabled')!=='true')history.setAttribute('aria-disabled','true');
-     history.dataset.contributorLocked='Supervisor review history appears after you submit a Promotion review.';delete history.dataset.contributorSectionJump;
-    }
-  }
-}
 function setHiddenForPromotion(el:HTMLElement|null,hide:boolean){
   if(!el)return;
   if(hide){
@@ -186,14 +152,13 @@ function apply(){
   const root=host();if(!root)return;
   const promotionRows=promotionAssignments();
   if(!assignments.length||!promotionRows.length){patchGenericTeacherSurfaces(root,false);return}
-  const states=new Map<string,{card:HTMLElement|null;state:PromotionState}>();
-  promotionRows.forEach(a=>{const card=patchPromotionCard(root,a);const state=stateFor(stageFor(card,a));states.set(a.application_id,{card,state});patchRoster(root,a,state)});
+  const states=new Map<string,PromotionState>();
+  promotionRows.forEach(a=>{const card=patchPromotionCard(root,a);const state=stateFor(stageFor(card,a));states.set(a.application_id,state);patchRoster(root,a,state)});
   refreshRosterCounts(root);
   const selectedId=selectedApplicationId(root);const selected=assignmentById(selectedId);const promotionSelected=isPromotion(selected);
   patchGenericTeacherSurfaces(root,promotionSelected);
   if(!selected||!promotionSelected)return;
-  const data=states.get(selected.application_id)||{card:cardFor(root,selected.application_id),state:stateFor('loading')};
-  patchSelectedHeader(root,selected,data.state);patchGuide(root,selected,data.state,data.card);
+  patchSelectedHeader(root,selected,states.get(selected.application_id)||stateFor('loading'));
 }
 function schedule(){if(scheduled)return;scheduled=true;queueMicrotask(apply)}
 function startObserver(){
