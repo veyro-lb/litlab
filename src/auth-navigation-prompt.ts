@@ -3,7 +3,7 @@ import {shouldShowSignInReminder} from './google-auth';
 const routesBeforeClick=new WeakMap<MouseEvent,string>();
 
 function openSignInReminder(destination:string,attempt=0){
-  if(location.hash!==destination||!shouldShowSignInReminder())return;
+  if(location.hash!==destination||!shouldShowSignInReminder()||/^#(?:privacy|terms|disclaimer|contributor-agreement)(?:$|[?#])/.test(destination))return;
   if(document.querySelector('[data-auth-modal]'))return;
 
   const signIn=document.querySelector<HTMLButtonElement>('[data-auth-open]');
